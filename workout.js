@@ -283,11 +283,22 @@
     return (extraCopy[languageCode()] || extraCopy.en)[key] || extraCopy.en[key] || key;
   }
 
-  const videoSearchTerms = {
-    en: "exercise tutorial proper form", ar: "شرح طريقة أداء التمرين", he: "הדרכה טכניקה נכונה",
-    es: "tutorial técnica correcta", fr: "tutoriel bonne technique", de: "Anleitung richtige Ausführung",
-    tr: "doğru form hareket anlatımı", pt: "tutorial execução correta", ru: "техника выполнения упражнения", it: "tutorial tecnica corretta"
+  const videoText = {
+    en: { watch: "Watch free demonstration", browse: "Find videos on Wikimedia Commons", credit: "Video credit", license: "License" },
+    ar: { watch: "شاهد عرض التمرين المجاني", browse: "ابحث عن فيديو في ويكيميديا كومنز", credit: "مصدر الفيديو", license: "الترخيص" },
+    he: { watch: "צפה בהדגמת תרגיל חינמית", browse: "חפש סרטונים בוויקישיתוף", credit: "קרדיט לסרטון", license: "רישיון" },
+    es: { watch: "Ver demostración gratuita", browse: "Buscar videos en Wikimedia Commons", credit: "Crédito del video", license: "Licencia" },
+    fr: { watch: "Voir la démonstration gratuite", browse: "Chercher des vidéos sur Wikimedia Commons", credit: "Crédit vidéo", license: "Licence" },
+    de: { watch: "Kostenlose Übung ansehen", browse: "Videos auf Wikimedia Commons suchen", credit: "Videonachweis", license: "Lizenz" },
+    tr: { watch: "Ücretsiz hareket gösterimini izle", browse: "Wikimedia Commons'ta video ara", credit: "Video kaynağı", license: "Lisans" },
+    pt: { watch: "Ver demonstração gratuita", browse: "Pesquisar vídeos no Wikimedia Commons", credit: "Crédito do vídeo", license: "Licença" },
+    ru: { watch: "Смотреть бесплатный показ", browse: "Искать видео в Wikimedia Commons", credit: "Автор видео", license: "Лицензия" },
+    it: { watch: "Guarda la dimostrazione gratuita", browse: "Cerca video su Wikimedia Commons", credit: "Fonte del video", license: "Licenza" }
   };
+
+  function videoTr(key) {
+    return (videoText[languageCode()] || videoText.en)[key];
+  }
 
   let profile = null;
   let userId = null;
@@ -627,6 +638,10 @@
         margin-top: 10px;
       }
 
+      .bmw-open-video { display:block; width:100%; max-height:420px; margin-top:12px; background:#090909; border-radius:12px; }
+      .bmw-video-credit { margin:7px 0 0; color:#aaa; font-size:11px; }
+      .bmw-video-credit a { color:#e8bc50; text-decoration:underline; }
+
       .bmw-select {
         display: block;
         width: 100%;
@@ -690,49 +705,6 @@
     document.head.appendChild(style);
   }
 
-  function safeVideoURL(value) {
-    if (!value) return "";
-
-    try {
-      const url = new URL(value);
-
-      if (url.protocol !== "https:") return "";
-
-      const host = url.hostname.toLowerCase();
-
-      if (
-        host === "www.youtube.com" ||
-        host === "youtube.com" ||
-        host === "www.youtube-nocookie.com" ||
-        host === "youtube-nocookie.com"
-      ) {
-        if (url.pathname.startsWith("/embed/")) {
-          return url.href;
-        }
-
-        if (url.pathname === "/watch") {
-          const id = url.searchParams.get("v");
-
-          if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) {
-            return "https://www.youtube-nocookie.com/embed/" + id;
-          }
-        }
-      }
-
-      if (host === "youtu.be") {
-        const id = url.pathname.slice(1);
-
-        if (/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-          return "https://www.youtube-nocookie.com/embed/" + id;
-        }
-      }
-    } catch (error) {
-      console.warn("Invalid exercise video URL", error);
-    }
-
-    return "";
-  }
-
   function addGuide(card, name) {
     const text = tr();
     const details = create("details", "bmw-details");
@@ -789,29 +761,42 @@
       addList(text.steps, guide.steps, true);
       addList(text.mistakes, guide.mistakes, false);
 
-      const video = safeVideoURL(guide.video);
+      if (guide.openVideo) {
+        const video = create("video", "bmw-open-video");
+        video.controls = true;
+        video.preload = "none";
+        video.playsInline = true;
+        video.setAttribute("aria-label", videoTr("watch") + ": " + name);
+        const source = create("source");
+        source.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(guide.openVideo.file);
+        source.type = "video/webm";
+        video.appendChild(source);
+        content.appendChild(video);
 
-      if (video) {
-        const iframe = create("iframe");
-        iframe.src = video;
-        iframe.title = name + " tutorial";
-        iframe.loading = "lazy";
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        iframe.allow =
-          "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-
-        content.appendChild(iframe);
+        const attribution = create("p", "bmw-video-credit");
+        attribution.appendChild(create("span", "", videoTr("credit") + ": "));
+        const creator = create("a", "", guide.openVideo.author + " · Wikimedia Commons");
+        creator.href = guide.openVideo.page;
+        creator.target = "_blank";
+        creator.rel = "noopener noreferrer";
+        attribution.appendChild(creator);
+        attribution.appendChild(create("span", "", " · "));
+        const license = create("a", "", guide.openVideo.license);
+        license.href = guide.openVideo.licenseUrl;
+        license.target = "_blank";
+        license.rel = "noopener noreferrer";
+        attribution.appendChild(license);
+        content.appendChild(attribution);
+      } else {
+        const videoSearch = new URL("https://commons.wikimedia.org/wiki/Special:MediaSearch");
+        videoSearch.searchParams.set("type", "video");
+        videoSearch.searchParams.set("search", name);
+        const videoLink = create("a", "bmw-video-link", "▶ " + videoTr("browse"));
+        videoLink.href = videoSearch.href;
+        videoLink.target = "_blank";
+        videoLink.rel = "noopener noreferrer";
+        content.appendChild(videoLink);
       }
-
-      const videoSearch = new URL("https://www.youtube.com/results");
-      videoSearch.searchParams.set("search_query", `${name} ${videoSearchTerms[languageCode()] || videoSearchTerms.en}`);
-      videoSearch.searchParams.set("hl", languageCode());
-      const videoLink = create("a", "bmw-video-link", "▶ " + extra("video"));
-      videoLink.href = videoSearch.href;
-      videoLink.target = "_blank";
-      videoLink.rel = "noopener noreferrer";
-      content.appendChild(videoLink);
     }
 
     details.appendChild(content);
@@ -943,6 +928,11 @@
       );
 
       permanentButton.type = "button";
+
+      select.addEventListener("change", () => {
+        temporaryChanges[key] = select.value;
+        renderPlan(profile);
+      });
 
       const status = create("p", "bmw-status");
 

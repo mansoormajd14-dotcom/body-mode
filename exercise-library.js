@@ -10,6 +10,70 @@
 
   const T = (en, ar, he) => ({ en, ar, he });
 
+  // Short, unmodified CC BY clips from Wikimedia Commons. The creator, file
+  // page and license are shown with each player; unverified clips are never embedded.
+  const openLicensedVideos = {
+    "Bench Press": {
+      file: "Bench_press_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Bent-over Row": {
+      file: "Bent-over_row_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Deadlift": {
+      file: "Deadlift_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Deadlift_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Pull-up": {
+      file: "Pull-ups_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Squat": {
+      file: "Squat_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Shoulder Press": {
+      file: "Shoulder_press_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Biceps Curl": {
+      file: "Video_of_EZ_Bar_Curl_and_Straight_Bar_Curl.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Video_of_EZ_Bar_Curl_and_Straight_Bar_Curl.webm",
+      author: "Colossus Fitness",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    }
+  };
+
+  const openVideoAliases = {
+    "Bodyweight Squat": "Squat",
+    "Goblet Squat": "Squat",
+    "Dumbbell Shoulder Press": "Shoulder Press"
+  };
+
+  function openVideoFor(name) {
+    return openLicensedVideos[name] || openLicensedVideos[openVideoAliases[name]] || null;
+  }
+
   // The detailed entries below are written in English, Arabic, and Hebrew.
   // These compact movement-family guides keep the coaching usable in every
   // language offered by the site without sending profile data to a translator.
@@ -83,7 +147,8 @@
       muscles: words.muscles[family],
       steps: [words.setup, words.start[family], words.move[family]],
       mistakes: words.mistakes,
-      video: item.video || ""
+      video: item.video || "",
+      openVideo: openVideoFor(name)
     };
   }
 
@@ -903,7 +968,8 @@
         mistakes: item.mistakes.map(mistake =>
           translate(mistake, code)
         ),
-        video: item.video || ""
+        video: item.video || "",
+        openVideo: openVideoFor(name)
       };
     },
 
