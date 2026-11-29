@@ -266,6 +266,29 @@
     }
   };
 
+  const extraCopy = {
+    en: { split: "Training style", auto: "Recommended for me", full_body: "Full body", upper_lower: "Upper / lower", ppl: "Push / pull / legs (PPL)", arnold: "Arnold split", goal: "Goal-based plan", goalNote: "Sets and reps are adjusted to your goal. For fat loss, nutrition and daily activity matter too.", video: "Find a video demo", strength: "Strength focus", muscle: "Muscle growth focus", fat_loss: "Fat-loss support", fitness: "General fitness", maintain: "Maintenance" },
+    ar: { split: "نظام التمرين", auto: "الأنسب إليّ", full_body: "الجسم كامل", upper_lower: "علوي / سفلي", ppl: "دفع / سحب / أرجل (PPL)", arnold: "تقسيمة أرنولد", goal: "خطة حسب هدفك", goalNote: "تم ضبط المجموعات والتكرارات حسب هدفك. خسارة الدهون تعتمد أيضًا على التغذية والنشاط اليومي.", video: "ابحث عن فيديو لشرح التمرين", strength: "زيادة القوة", muscle: "بناء العضلات", fat_loss: "دعم خسارة الدهون", fitness: "لياقة عامة", maintain: "المحافظة على المستوى" },
+    he: { split: "סגנון אימון", auto: "מומלץ עבורי", full_body: "כל הגוף", upper_lower: "עליון / תחתון", ppl: "דחיפה / משיכה / רגליים (PPL)", arnold: "חלוקת ארנולד", goal: "תוכנית לפי מטרה", goalNote: "הסטים והחזרות מותאמים למטרה שלך. ירידה בשומן תלויה גם בתזונה ובפעילות היומית.", video: "חפש סרטון הדגמה", strength: "דגש על כוח", muscle: "דגש על בניית שריר", fat_loss: "תמיכה בירידה בשומן", fitness: "כושר כללי", maintain: "שמירה על הכושר" },
+    es: { split: "Estilo de entrenamiento", auto: "Recomendado para mí", full_body: "Cuerpo completo", upper_lower: "Superior / inferior", ppl: "Empuje / tirón / piernas (PPL)", arnold: "Rutina Arnold", goal: "Plan según tu objetivo", goalNote: "Las series y repeticiones se ajustan a tu objetivo. La pérdida de grasa también depende de la alimentación y la actividad diaria.", video: "Buscar video de demostración", strength: "Enfoque en fuerza", muscle: "Enfoque en músculo", fat_loss: "Apoyo para perder grasa", fitness: "Condición física general", maintain: "Mantenimiento" },
+    fr: { split: "Style d’entraînement", auto: "Recommandé pour moi", full_body: "Corps entier", upper_lower: "Haut / bas", ppl: "Poussée / tirage / jambes (PPL)", arnold: "Routine Arnold", goal: "Programme selon votre objectif", goalNote: "Les séries et répétitions suivent votre objectif. La perte de graisse dépend aussi de l’alimentation et de l’activité quotidienne.", video: "Chercher une vidéo de démonstration", strength: "Objectif force", muscle: "Objectif prise de muscle", fat_loss: "Soutien à la perte de graisse", fitness: "Condition physique générale", maintain: "Maintien" },
+    de: { split: "Trainingsstil", auto: "Für mich empfohlen", full_body: "Ganzkörper", upper_lower: "Oberkörper / Unterkörper", ppl: "Drücken / Ziehen / Beine (PPL)", arnold: "Arnold-Split", goal: "Plan passend zu deinem Ziel", goalNote: "Sätze und Wiederholungen sind auf dein Ziel abgestimmt. Fettverlust hängt auch von Ernährung und täglicher Aktivität ab.", video: "Trainingsvideo suchen", strength: "Kraftfokus", muscle: "Muskelaufbau", fat_loss: "Unterstützung beim Fettabbau", fitness: "Allgemeine Fitness", maintain: "Erhalt" },
+    tr: { split: "Antrenman tarzı", auto: "Bana önerilen", full_body: "Tüm vücut", upper_lower: "Üst / alt", ppl: "İtiş / çekiş / bacak (PPL)", arnold: "Arnold bölünmesi", goal: "Hedefine göre plan", goalNote: "Set ve tekrarlar hedefine göre ayarlanır. Yağ kaybı beslenme ve günlük hareketliliğe de bağlıdır.", video: "Hareket videosu ara", strength: "Güç odaklı", muscle: "Kas gelişimi odaklı", fat_loss: "Yağ kaybı desteği", fitness: "Genel kondisyon", maintain: "Koruma" },
+    pt: { split: "Estilo de treino", auto: "Recomendado para mim", full_body: "Corpo inteiro", upper_lower: "Superior / inferior", ppl: "Empurrar / puxar / pernas (PPL)", arnold: "Divisão Arnold", goal: "Plano conforme o objetivo", goalNote: "Séries e repetições são ajustadas ao objetivo. A perda de gordura também depende da alimentação e da atividade diária.", video: "Pesquisar vídeo demonstrativo", strength: "Foco em força", muscle: "Foco em ganho muscular", fat_loss: "Apoio à perda de gordura", fitness: "Condicionamento geral", maintain: "Manutenção" },
+    ru: { split: "Стиль тренировок", auto: "Рекомендовано для меня", full_body: "Всё тело", upper_lower: "Верх / низ", ppl: "Жим / тяга / ноги (PPL)", arnold: "Сплит Арнольда", goal: "План по вашей цели", goalNote: "Подходы и повторы подобраны под цель. Снижение жира также зависит от питания и ежедневной активности.", video: "Найти видео с техникой", strength: "Акцент на силу", muscle: "Акцент на рост мышц", fat_loss: "Поддержка снижения жира", fitness: "Общая физическая форма", maintain: "Поддержание" },
+    it: { split: "Stile di allenamento", auto: "Consigliato per me", full_body: "Corpo intero", upper_lower: "Parte alta / bassa", ppl: "Spinta / tirata / gambe (PPL)", arnold: "Split Arnold", goal: "Programma in base all’obiettivo", goalNote: "Serie e ripetizioni sono adattate al tuo obiettivo. La perdita di grasso dipende anche da alimentazione e attività quotidiana.", video: "Cerca un video dimostrativo", strength: "Focus forza", muscle: "Focus crescita muscolare", fat_loss: "Supporto alla perdita di grasso", fitness: "Forma fisica generale", maintain: "Mantenimento" }
+  };
+
+  function extra(key) {
+    return (extraCopy[languageCode()] || extraCopy.en)[key] || extraCopy.en[key] || key;
+  }
+
+  const videoSearchTerms = {
+    en: "exercise tutorial proper form", ar: "شرح طريقة أداء التمرين", he: "הדרכה טכניקה נכונה",
+    es: "tutorial técnica correcta", fr: "tutoriel bonne technique", de: "Anleitung richtige Ausführung",
+    tr: "doğru form hareket anlatımı", pt: "tutorial execução correta", ru: "техника выполнения упражнения", it: "tutorial tecnica corretta"
+  };
+
   let profile = null;
   let userId = null;
   let loadVersion = 0;
@@ -283,11 +306,13 @@
           : localStorage.getItem("bodymode_language") || "en";
     } catch (_) {}
 
-    return translations[value] ? value : "en";
+    return ["en", "ar", "he", "es", "fr", "de", "tr", "pt", "ru", "it"].includes(value)
+      ? value
+      : "en";
   }
 
   function tr() {
-    return translations[languageCode()];
+    return translations[languageCode()] || translations.en;
   }
 
   function create(tag, className, text) {
@@ -314,6 +339,10 @@
 
   function splitFor(days, selected) {
     const count = clamp(Math.floor(Number(days) || 3), 1, 7);
+
+    if ((selected === "ppl" || selected === "arnold") && count < 3) {
+      return Array(count).fill("full");
+    }
 
     if (selected === "full_body") {
       return Array(count).fill("full");
@@ -383,12 +412,28 @@
 
     exercises = exercises.slice(0, maxExercises);
 
-    if (data.experience === "beginner") {
-      exercises = exercises.map(exercise => ({
-        ...exercise,
-        sets: Math.min(exercise.sets, 3)
-      }));
-    }
+    const goal = data.goal || "muscle";
+    const isIsolation = name => /curl|raise|fly|pushdown|extension|calf/i.test(name);
+    exercises = exercises.map(exercise => {
+      const isolation = isIsolation(exercise.name);
+      let sets = exercise.sets;
+      let reps = exercise.reps;
+      if (goal === "strength") {
+        sets = isolation ? 3 : 4;
+        reps = isolation ? "8–12" : "4–6";
+      } else if (goal === "fat_loss" || goal === "fitness") {
+        sets = isolation ? 2 : 3;
+        reps = isolation ? "12–15" : "8–15";
+      } else if (goal === "maintain") {
+        sets = isolation ? 2 : 3;
+        reps = "8–12";
+      } else {
+        sets = isolation ? 3 : 3;
+        reps = isolation ? "10–15" : "8–12";
+      }
+      if (data.experience === "beginner") sets = Math.min(sets, 3);
+      return { ...exercise, sets, reps };
+    });
 
     if (data.location === "home") {
       exercises = exercises.map(exercise => ({
@@ -459,6 +504,13 @@
         font-size: clamp(23px, 4vw, 34px);
         font-weight: 900;
       }
+
+      .bmw-plan-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
+      .bmw-plan-controls label { color:#f2dfae; font-weight:700; }
+      .bmw-plan-controls select { min-width:220px; padding:11px 14px; color:#fff; background:#202024; border:1px solid #75613a; border-radius:10px; font:inherit; }
+      .bmw-goal-note { flex-basis:100%; margin:0; color:#c9c4b8; font-size:.92rem; }
+      .bmw-video-link { display:inline-flex; margin-top:10px; padding:9px 12px; color:#17140d; background:#e8bc50; border-radius:9px; font-weight:800; text-decoration:none; }
+      .bmw-video-link:hover { filter:brightness(1.08); }
 
       .bmw-subtitle {
         margin: 10px 0 24px;
@@ -751,6 +803,15 @@
 
         content.appendChild(iframe);
       }
+
+      const videoSearch = new URL("https://www.youtube.com/results");
+      videoSearch.searchParams.set("search_query", `${name} ${videoSearchTerms[languageCode()] || videoSearchTerms.en}`);
+      videoSearch.searchParams.set("hl", languageCode());
+      const videoLink = create("a", "bmw-video-link", "▶ " + extra("video"));
+      videoLink.href = videoSearch.href;
+      videoLink.target = "_blank";
+      videoLink.rel = "noopener noreferrer";
+      content.appendChild(videoLink);
     }
 
     details.appendChild(content);
@@ -970,8 +1031,7 @@
     }
 
     section.replaceChildren();
-    section.dir =
-      languageCode() === "en" ? "ltr" : "rtl";
+    section.dir = ["ar", "he"].includes(languageCode()) ? "rtl" : "ltr";
 
     const text = tr();
 
@@ -1007,6 +1067,39 @@
       1,
       7
     );
+
+    const controls = create("div", "bmw-plan-controls");
+    const splitLabel = create("label", "", extra("split"));
+    const splitSelect = create("select");
+    splitSelect.setAttribute("aria-label", extra("split"));
+    ["auto", "full_body", "upper_lower", "ppl", "arnold"].forEach(value => {
+      const option = create("option", "", extra(value));
+      option.value = value;
+      option.selected = (data.split || "auto") === value;
+      splitSelect.appendChild(option);
+    });
+    splitLabel.appendChild(splitSelect);
+    controls.appendChild(splitLabel);
+    controls.appendChild(create("p", "bmw-goal-note", `${extra("goal")}: ${extra(data.goal || "muscle")} — ${extra("goalNote")}`));
+    splitSelect.addEventListener("change", async () => {
+      splitSelect.disabled = true;
+      try {
+        const sb = getClient();
+        if (!sb || !userId) throw new Error("تعذر حفظ الاختيار.");
+        const { error } = await sb.from("fitness_profiles")
+          .update({ answers: { ...profile, split: splitSelect.value } })
+          .eq("user_id", userId);
+        if (error) throw error;
+        profile = { ...profile, split: splitSelect.value };
+        renderPlan(profile);
+      } catch (error) {
+        console.error("Could not save workout style:", error);
+        splitSelect.disabled = false;
+        splitSelect.value = data.split || "auto";
+        controls.appendChild(create("p", "bmw-status", text.error));
+      }
+    });
+    section.appendChild(controls);
 
     const split = splitFor(days, data.split);
     const schedule = Array(7).fill(null);

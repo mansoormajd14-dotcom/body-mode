@@ -10,6 +10,83 @@
 
   const T = (en, ar, he) => ({ en, ar, he });
 
+  // The detailed entries below are written in English, Arabic, and Hebrew.
+  // These compact movement-family guides keep the coaching usable in every
+  // language offered by the site without sending profile data to a translator.
+  const localizedCoaching = {
+    es: {
+      muscles: { push: "Pecho y tríceps", pull: "Espalda y bíceps", legs: "Piernas y glúteos", hinge: "Glúteos e isquiotibiales", isolation: "Músculo objetivo", core: "Abdomen y zona media" },
+      setup: "Colócate de forma estable y mantén el tronco firme.",
+      start: { push: "Sujeta el peso a la altura del pecho.", pull: "Sujeta el agarre y deja los hombros relajados.", legs: "Apoya los pies firmes y alinea las rodillas con ellos.", hinge: "Flexiona ligeramente las rodillas y lleva la cadera hacia atrás.", isolation: "Ajusta el cuerpo y mantén los codos controlados.", core: "Alinea cabeza, espalda y cadera." },
+      move: { push: "Empuja el peso con control y vuelve despacio.", pull: "Lleva los codos hacia atrás y regresa lentamente.", legs: "Baja hasta donde mantengas buena postura y vuelve a subir.", hinge: "Lleva la cadera hacia delante para volver a la posición inicial.", isolation: "Mueve solo la articulación necesaria, sin balancearte.", core: "Mantén la postura mientras respiras con normalidad." },
+      mistakes: ["No uses impulso ni pierdas el control.", "Detente si sientes dolor agudo."]
+    },
+    fr: {
+      muscles: { push: "Poitrine et triceps", pull: "Dos et biceps", legs: "Jambes et fessiers", hinge: "Fessiers et ischio-jambiers", isolation: "Muscle ciblé", core: "Abdominaux et sangle abdominale" },
+      setup: "Installez-vous de façon stable et gardez le tronc gainé.",
+      start: { push: "Tenez la charge au niveau de la poitrine.", pull: "Saisissez la poignée et gardez les épaules relâchées.", legs: "Ancrez les pieds et alignez les genoux avec eux.", hinge: "Pliez légèrement les genoux et reculez les hanches.", isolation: "Stabilisez le corps et gardez les coudes contrôlés.", core: "Alignez la tête, le dos et les hanches." },
+      move: { push: "Poussez avec contrôle, puis revenez lentement.", pull: "Ramenez les coudes vers l’arrière, puis revenez doucement.", legs: "Descendez en gardant une bonne posture, puis remontez.", hinge: "Avancez les hanches pour revenir à la position de départ.", isolation: "Bougez seulement l’articulation utile, sans élan.", core: "Gardez la position en respirant normalement." },
+      mistakes: ["Évitez l’élan et gardez le mouvement maîtrisé.", "Arrêtez en cas de douleur vive."]
+    },
+    de: {
+      muscles: { push: "Brust und Trizeps", pull: "Rücken und Bizeps", legs: "Beine und Gesäß", hinge: "Gesäß und hintere Oberschenkel", isolation: "Zielmuskel", core: "Bauch- und Rumpfmuskulatur" },
+      setup: "Nimm einen stabilen Stand ein und halte den Rumpf fest.",
+      start: { push: "Halte das Gewicht auf Brusthöhe.", pull: "Greife den Griff und lasse die Schultern locker.", legs: "Stelle die Füße fest auf und richte die Knie daran aus.", hinge: "Beuge die Knie leicht und schiebe die Hüfte nach hinten.", isolation: "Stabilisiere den Körper und kontrolliere die Ellbogen.", core: "Halte Kopf, Rücken und Hüfte in einer Linie." },
+      move: { push: "Drücke kontrolliert und führe das Gewicht langsam zurück.", pull: "Ziehe die Ellbogen nach hinten und kehre langsam zurück.", legs: "Gehe nur so tief, wie die Haltung stabil bleibt, dann richte dich auf.", hinge: "Schiebe die Hüfte nach vorn und kehre zum Start zurück.", isolation: "Bewege nur das nötige Gelenk und vermeide Schwung.", core: "Halte die Position und atme ruhig weiter." },
+      mistakes: ["Vermeide Schwung und verliere nicht die Kontrolle.", "Bei stechendem Schmerz sofort stoppen."]
+    },
+    tr: {
+      muscles: { push: "Göğüs ve arka kol", pull: "Sırt ve ön kol", legs: "Bacak ve kalça", hinge: "Kalça ve arka bacak", isolation: "Hedef kas", core: "Karın ve merkez bölge" },
+      setup: "Dengeli bir pozisyon al ve gövdeni sabit tut.",
+      start: { push: "Ağırlığı göğüs hizasında tut.", pull: "Tutuşu kavra ve omuzlarını rahat bırak.", legs: "Ayaklarını yere sağlam bas ve dizlerini ayaklarınla hizala.", hinge: "Dizlerini hafif bük ve kalçanı geriye gönder.", isolation: "Vücudunu sabitle ve dirseklerini kontrollü tut.", core: "Başını, sırtını ve kalçanı aynı hizada tut." },
+      move: { push: "Ağırlığı kontrollü it ve yavaşça geri dön.", pull: "Dirseklerini geriye çek ve yavaşça başlangıca dön.", legs: "Duruşun bozulmadan inebildiğin kadar alçal, sonra yüksel.", hinge: "Başlangıca dönmek için kalçanı öne getir.", isolation: "Sallanma olmadan yalnızca gereken eklemi hareket ettir.", core: "Normal nefes alırken pozisyonu koru." },
+      mistakes: ["Savrulma kullanma ve kontrolü kaybetme.", "Keskin ağrı hissedersen dur."]
+    },
+    pt: {
+      muscles: { push: "Peito e tríceps", pull: "Costas e bíceps", legs: "Pernas e glúteos", hinge: "Glúteos e posteriores da coxa", isolation: "Músculo trabalhado", core: "Abdómen e core" },
+      setup: "Fique numa posição estável e mantenha o tronco firme.",
+      start: { push: "Segure o peso à altura do peito.", pull: "Segure a pega e mantenha os ombros relaxados.", legs: "Apoie bem os pés e alinhe os joelhos com eles.", hinge: "Flexione ligeiramente os joelhos e leve a anca para trás.", isolation: "Estabilize o corpo e controle os cotovelos.", core: "Alinhe a cabeça, as costas e a anca." },
+      move: { push: "Empurre com controlo e regresse devagar.", pull: "Puxe os cotovelos para trás e regresse lentamente.", legs: "Desça mantendo uma boa postura e volte a subir.", hinge: "Leve a anca para a frente para regressar ao início.", isolation: "Mova apenas a articulação necessária, sem balanço.", core: "Mantenha a posição e respire normalmente." },
+      mistakes: ["Evite balanço e mantenha o movimento controlado.", "Pare se sentir dor aguda."]
+    },
+    ru: {
+      muscles: { push: "Грудь и трицепс", pull: "Спина и бицепс", legs: "Ноги и ягодицы", hinge: "Ягодицы и задняя поверхность бедра", isolation: "Целевая мышца", core: "Пресс и мышцы корпуса" },
+      setup: "Займите устойчивое положение и напрягите корпус.",
+      start: { push: "Держите вес на уровне груди.", pull: "Возьмитесь за рукоять и расслабьте плечи.", legs: "Упритесь стопами в пол и направьте колени по линии стоп.", hinge: "Слегка согните колени и отведите таз назад.", isolation: "Зафиксируйте корпус и контролируйте локти.", core: "Держите голову, спину и таз на одной линии." },
+      move: { push: "Выжимайте вес подконтрольно и медленно возвращайтесь.", pull: "Отведите локти назад и плавно вернитесь.", legs: "Опускайтесь, сохраняя устойчивую технику, затем поднимайтесь.", hinge: "Подайте таз вперед и вернитесь в исходное положение.", isolation: "Двигайте только нужным суставом, без раскачивания.", core: "Сохраняйте положение и дышите спокойно." },
+      mistakes: ["Не раскачивайтесь и не теряйте контроль.", "Остановитесь при резкой боли."]
+    },
+    it: {
+      muscles: { push: "Petto e tricipiti", pull: "Schiena e bicipiti", legs: "Gambe e glutei", hinge: "Glutei e posteriori della coscia", isolation: "Muscolo coinvolto", core: "Addome e core" },
+      setup: "Assumi una posizione stabile e mantieni il busto fermo.",
+      start: { push: "Tieni il peso all’altezza del petto.", pull: "Afferra la presa e lascia le spalle rilassate.", legs: "Appoggia bene i piedi e allinea le ginocchia con essi.", hinge: "Piega leggermente le ginocchia e porta i fianchi indietro.", isolation: "Stabilizza il corpo e controlla i gomiti.", core: "Allinea testa, schiena e fianchi." },
+      move: { push: "Spingi con controllo e torna lentamente.", pull: "Porta i gomiti indietro e ritorna con calma.", legs: "Scendi mantenendo una buona postura, poi risali.", hinge: "Porta i fianchi avanti per tornare alla posizione iniziale.", isolation: "Muovi solo l’articolazione necessaria, senza slancio.", core: "Mantieni la posizione e respira normalmente." },
+      mistakes: ["Evita lo slancio e mantieni il controllo.", "Fermati se senti dolore acuto."]
+    }
+  };
+
+  function movementFamily(name) {
+    const value = String(name || "").toLowerCase();
+    if (/plank|dead bug|bird dog/.test(value)) return "core";
+    if (/romanian|deadlift|hip hinge/.test(value)) return "hinge";
+    if (/squat|leg press|lunge|leg extension|leg curl|wall sit/.test(value)) return "legs";
+    if (/pulldown|pull-up|pull up|row|backpack row/.test(value)) return "pull";
+    if (/curl|raise|fly|pushdown|extension|calf/.test(value)) return "isolation";
+    return "push";
+  }
+
+  function genericGuide(item, code, name) {
+    const words = localizedCoaching[code];
+    if (!words) return null;
+    const family = movementFamily(name);
+    return {
+      muscles: words.muscles[family],
+      steps: [words.setup, words.start[family], words.move[family]],
+      mistakes: words.mistakes,
+      video: item.video || ""
+    };
+  }
+
   function add(name, muscles, steps, mistakes, video = "") {
     library[name] = {
       muscles,
@@ -793,7 +870,7 @@
         "en";
     }
 
-    return ["en", "ar", "he"].includes(code)
+    return ["en", "ar", "he", "es", "fr", "de", "tr", "pt", "ru", "it"].includes(code)
       ? code
       : "en";
   }
@@ -815,6 +892,8 @@
       if (!item) return null;
 
       const code = language();
+      const localized = genericGuide(item, code, name);
+      if (localized) return localized;
 
       return {
         muscles: translate(item.muscles, code),
