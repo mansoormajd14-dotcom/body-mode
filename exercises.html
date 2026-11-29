@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Exercises | Body Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <script src="/pwa.js" defer></script>
+  <style>
+    .page-shell{max-width:1080px;margin:auto;padding:34px 6% 72px}
+    .page-intro{padding:20px 0 8px}
+    .page-intro h1{font-size:clamp(32px,4.5vw,48px);margin:8px 0}
+    .page-intro p:last-child{color:#aaa;line-height:1.7;max-width:650px;margin-bottom:0}
+    .exercise-notice{margin:18px 0;padding:14px 17px;border:1px solid #3a3424;background:#17150f;color:#dbc98f;border-radius:12px;max-width:760px;line-height:1.6}
+    .exercise-extras{margin:16px 0;background:#121212;border:1px solid #303030;border-radius:14px;overflow:hidden}
+    .exercise-extras>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;color:#f3d27d;font-weight:750}
+    .exercise-extras>summary::-webkit-details-marker{display:none}
+    .exercise-extras>summary::after{content:"＋";font-size:19px;color:#daa82a}
+    .exercise-extras[open]>summary::after{content:"−"}
+    .exercise-extras>[id]{padding:0 18px 18px}
+    #workoutPlanSection{max-width:900px;margin:0}
+    #workoutPlanSection .bmw-heading{font-size:clamp(24px,3.5vw,34px);margin:28px 0 8px}
+    #workoutPlanSection .bmw-subtitle{font-size:14px;line-height:1.65;color:#aaa;margin-bottom:18px}
+    #workoutPlanSection .bmw-grid{gap:14px}
+    #workoutPlanSection .bmw-day{padding:18px;border-radius:14px}
+    #workoutPlanSection .bmw-exercise{padding:14px;border-radius:11px}
+    #workoutPlanSection .bmw-button{border-radius:9px;min-height:44px}
+    [dir="rtl"] .page-intro{text-align:right}
+    [dir="rtl"] .exercise-extras>summary{flex-direction:row-reverse}
+    #exerciseLoading{text-align:center;padding:70px 20px;color:#e8bc50}
+    #dashboardContent{display:none}
+    .navbar nav{flex-wrap:wrap}
+    .gold-link{background:#daa82a;color:#111!important;padding:10px 14px;border-radius:8px;font-weight:800}
+    @media(max-width:650px){.page-shell{padding:25px 5% 60px}.navbar{gap:12px}}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">⚡ BODY<span>MODE</span></a>
+    <nav>
+      <a href="dashboard.html" data-page-en="Dashboard" data-page-ar="لوحة التحكم">Dashboard</a>
+      <a href="exercises.html" aria-current="page" data-page-en="Exercises" data-page-ar="التمارين">Exercises</a>
+      <a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a>
+      <a href="billing.html" class="gold-link" data-page-en="Courses" data-page-ar="الدورات">Courses</a>
+      <select id="languageSelect" aria-label="Choose language"></select>
+    </nav>
+  </header>
+  <div id="exerciseLoading" role="status">Checking your course access…</div>
+  <main id="dashboardContent" class="page-shell">
+    <section class="page-intro">
+      <p class="eyebrow" data-page-en="YOUR WORKOUT" data-page-ar="تمرينك">YOUR WORKOUT</p>
+      <h1><span data-page-en="Today's plan" data-page-ar="خطة اليوم">Today's plan</span></h1>
+      <p data-page-en="Follow the exercises below one step at a time. Tap a movement to see its instructions, then record your sets as you go." data-page-ar="اتبع التمارين أدناه خطوة خطوة. اضغط على أي تمرين لعرض تعليماته، ثم سجّل مجموعاتك أثناء التدريب.">Follow the exercises below one step at a time. Tap a movement to see its instructions, then record your sets as you go.</p>
+    </section>
+    <div class="exercise-notice" data-page-en="Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level." data-page-ar="اختر وزنًا وعدد تكرارات يمكنك التحكم بهما. توقّف إذا شعرت بألم حاد، وعدّل الحركة بما يناسب مستواك.">Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level.</div>
+    <section id="workoutPlanSection" aria-live="polite"></section>
+    <details class="exercise-extras">
+      <summary data-page-en="Training history" data-page-ar="سجل التمارين">Training history</summary>
+      <section id="workoutHistorySection"></section>
+    </details>
+    <details class="exercise-extras">
+      <summary data-page-en="Personal records" data-page-ar="أرقامك الشخصية">Personal records</summary>
+      <section id="bodymodePersonalRecords"></section>
+    </details>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="translations.js"></script>
+  <script src="page-language.js"></script>
+  <script>
+    (async function(){
+      const loading=document.getElementById('exerciseLoading');
+      const next='exercises.html';
+      const tr=(en,ar)=>window.bodyModePageText?window.bodyModePageText(en,ar):en;
+      try{
+        const {data:{user},error}=await supabaseClient.auth.getUser();
+        if(error&&!isMissingBodyModeSession(error))throw error;
+        if(!user){location.replace('login.html?next='+encodeURIComponent(next));return;}
+        const access=await supabaseClient.rpc('has_course_access');
+        if(access.error)throw access.error;
+        if(access.data!==true){location.replace('billing.html?from=exercises');return;}
+        const page=document.getElementById('dashboardContent');
+        page.style.display='block'; loading.remove();
+        ['exercise-library.js','workout-tracker.js','workout.js','workout-history.js','personal-records.js'].forEach(src=>{
+          const script=document.createElement('script');script.src=src;script.async=false;document.body.appendChild(script);
+        });
+      }catch(error){console.error('Exercise access check failed:',error);loading.textContent=tr('We could not confirm course access. Please refresh or return to your courses.','تعذّر التحقق من صلاحية الدورات. حدّث الصفحة أو ارجع إلى الدورات.');}
+    })();
+  </script>
+</body>
+</html>

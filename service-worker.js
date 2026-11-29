@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "bodymode-shell-v2";
+const CACHE_NAME = "bodymode-shell-v3";
 const APP_SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
-  "/style.css", "/translations.js", "/supabase.js", "/pwa.js",
+  "/style.css", "/translations.js", "/supabase.js", "/pwa.js", "/page-language.js",
   "/dashboard.html", "/login.html", "/signup.html", "/onboarding.html",
-  "/ai-coach/ai.html", "/exercise-library.js", "/personal-records.js",
-  "/workout-history.js", "/workout-tracker.js", "/workout.js"
+  "/billing.html", "/exercises.html", "/community.html",
+  "/ai-coach/ai.html"
 ];
 
 self.addEventListener("install", event => {

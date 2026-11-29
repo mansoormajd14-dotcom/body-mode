@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
 
   <script src="translations.js" defer></script>
+  <script src="page-language.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase.js" defer></script>
 
@@ -45,14 +46,17 @@
     }
 
     .account-link {
-      color: #e8bc50;
+      color: #111;
       font-weight: 700;
     }
 
+    .auth-nav-btn{background:var(--gold);color:#111!important;border:1px solid var(--gold);border-radius:8px;padding:10px 14px;font-weight:800}
+    .auth-nav-btn:hover{background:#ffdb78;border-color:#ffdb78}
+
     .logout-btn {
-      background: transparent;
-      color: #fff;
-      border: 1px solid #555;
+      background: var(--gold);
+      color: #101010;
+      border: 1px solid var(--gold);
       padding: 9px 13px;
       border-radius: 8px;
       cursor: pointer;
@@ -60,8 +64,8 @@
     }
 
     .logout-btn:hover {
-      border-color: #e8bc50;
-      color: #e8bc50;
+      background: #ffdb78;
+      border-color: #ffdb78;
     }
 
     @media (max-width: 768px) {
@@ -98,10 +102,12 @@
         About
       </a>
 
+      <a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a>
+
       <a
         href="login.html"
         id="loginLink"
-        class="auth-loading"
+        class="auth-loading auth-nav-btn"
         data-i18n="login"
       >
         LOGIN
@@ -110,7 +116,7 @@
       <a
         href="signup.html"
         id="signupLink"
-        class="nav-btn auth-loading"
+        class="nav-btn auth-loading auth-nav-btn"
         data-i18n="signup"
       >
         SIGN UP
@@ -207,7 +213,7 @@
           </div>
 
           <a
-            href="signup.html?plan=beginner"
+            href="billing.html?plan=beginner"
             class="btn course-btn"
             data-join="beginner"
           >
@@ -234,7 +240,7 @@
           </div>
 
           <a
-            href="signup.html?plan=pro"
+            href="billing.html?plan=pro"
             class="btn course-btn"
             data-join="pro"
           >
@@ -256,7 +262,7 @@
           </div>
 
           <a
-            href="signup.html?plan=premium"
+            href="billing.html?plan=premium"
             class="btn course-btn"
             data-join="premium"
           >
@@ -596,7 +602,7 @@
           const plan = link.dataset.join;
 
           window.location.href =
-            "dashboard.html?plan=" + encodeURIComponent(plan);
+            "billing.html?plan=" + encodeURIComponent(plan);
         });
       });
 

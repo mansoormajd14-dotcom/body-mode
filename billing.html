@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Choose your course | Body Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <script src="/pwa.js" defer></script>
+  <style>
+    .billing-wrap{max-width:1160px;margin:auto;padding:56px 6% 90px}
+    .billing-head{text-align:center;max-width:700px;margin:0 auto 34px}
+    .billing-head h1{font-size:clamp(34px,5vw,58px);margin:12px 0}
+    .billing-head p{color:#aaa;line-height:1.75}
+    .billing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    .billing-card{background:#151515;border:1px solid #353535;border-radius:16px;padding:28px;display:flex;flex-direction:column}
+    .billing-card.selected{border-color:#daa82a;box-shadow:0 0 0 1px #daa82a44}
+    .billing-card h2{margin:0 0 10px;font-size:24px}
+    .billing-price{font-size:36px;font-weight:900;color:#e8bc50;margin:10px 0}
+    .billing-card p{color:#aaa;line-height:1.65;min-height:78px}
+    .billing-card button{width:100%;border:0;cursor:pointer;margin-top:auto}
+    .billing-state{max-width:760px;margin:28px auto 0;padding:18px 20px;border-radius:12px;background:#17150f;border:1px solid #55451d;color:#e5d8ad;line-height:1.7;text-align:center}
+    .billing-state a{color:#f2cd75;text-decoration:underline}
+    .billing-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:17px}
+    .billing-actions .btn{min-width:150px}
+    .billing-actions .secondary{background:transparent;color:#f2cd75;border:1px solid #826b30}
+    .navbar nav{flex-wrap:wrap}
+    @media(max-width:800px){.billing-grid{grid-template-columns:1fr}.billing-card p{min-height:0}.billing-wrap{padding:38px 5% 65px}}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">⚡ BODY<span>MODE</span></a>
+    <nav><a href="index.html" data-page-en="Home" data-page-ar="الرئيسية">Home</a><a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a><a href="login.html" class="nav-btn" data-page-en="Login" data-page-ar="تسجيل الدخول">Login</a><select id="languageSelect" aria-label="Choose language"></select></nav>
+  </header>
+  <main class="billing-wrap">
+    <header class="billing-head">
+      <p class="eyebrow" data-page-en="YOUR NEXT STEP" data-page-ar="خطوتك التالية">YOUR NEXT STEP</p>
+      <h1><span data-page-en="Choose your" data-page-ar="اختر">Choose your</span> <span data-page-en="course" data-page-ar="دورتك">course</span></h1>
+      <p data-page-en="Select a plan to see the checkout steps. Your exercises stay locked until a confirmed payment or complimentary access is recorded on your account." data-page-ar="اختر الخطة المناسبة. ستبقى التمارين مقفلة إلى أن يُؤكَّد الدفع أو تُسجَّل لك صلاحية مجانية على الحساب.">Select a plan to see the checkout steps. Your exercises stay locked until a confirmed payment or complimentary access is recorded on your account.</p>
+    </header>
+    <section class="billing-grid" aria-label="Course plans">
+      <article class="billing-card" data-plan-card="beginner"><h2 data-page-en="Beginner" data-page-ar="مبتدئ">Beginner</h2><div class="billing-price">₪29 <small data-page-en="/ month" data-page-ar="/ شهريًا">/ month</small></div><p data-page-en="Personalized workouts, nutrition guidance, basic coaching, and progress tracking." data-page-ar="تمارين مخصصة وإرشادات غذائية وتوجيه أساسي ومتابعة للتقدم.">Personalized workouts, nutrition guidance, basic coaching, and progress tracking.</p><button class="btn choose-plan" data-plan="beginner" data-page-en="Choose Beginner" data-page-ar="اختر مبتدئ">Choose Beginner</button></article>
+      <article class="billing-card selected" data-plan-card="pro"><h2 data-page-en="Pro" data-page-ar="احترافي">Pro</h2><div class="billing-price">₪49 <small data-page-en="/ month" data-page-ar="/ شهريًا">/ month</small></div><p data-page-en="Everything in Beginner, with meal guidance, nutrition tracking, and extra statistics." data-page-ar="كل مزايا مبتدئ، مع إرشادات للوجبات ومتابعة غذائية وإحصاءات إضافية.">Everything in Beginner, with meal guidance, nutrition tracking, and extra statistics.</p><button class="btn choose-plan" data-plan="pro" data-page-en="Choose Pro" data-page-ar="اختر احترافي">Choose Pro</button></article>
+      <article class="billing-card" data-plan-card="premium"><h2 data-page-en="Premium" data-page-ar="مميز">Premium</h2><div class="billing-price">₪79 <small data-page-en="/ month" data-page-ar="/ شهريًا">/ month</small></div><p data-page-en="Everything in Pro, with weekly reviews, advanced coaching, and more guidance." data-page-ar="كل مزايا احترافي، مع مراجعات أسبوعية وتوجيه متقدم وإرشادات أكثر.">Everything in Pro, with weekly reviews, advanced coaching, and more guidance.</p><button class="btn choose-plan" data-plan="premium" data-page-en="Choose Premium" data-page-ar="اختر مميز">Choose Premium</button></article>
+    </section>
+    <section id="billingState" class="billing-state" aria-live="polite">Loading your account…</section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="translations.js"></script><script src="page-language.js"></script>
+  <script>
+    const state=document.getElementById('billingState');
+    const params=new URLSearchParams(location.search);
+    const allowedPlans=['beginner','pro','premium'];
+    let selected=allowedPlans.includes(params.get('plan'))?params.get('plan'):'pro';
+    let currentUser=null;
+    function selectPlan(plan){if(!allowedPlans.includes(plan))return;selected=plan;document.querySelectorAll('[data-plan-card]').forEach(card=>card.classList.toggle('selected',card.dataset.planCard===plan));}
+    function localNext(){return 'billing.html?plan='+encodeURIComponent(selected);}
+    function showSignedOut(){state.textContent=bodyModePageText('You need an account to continue. Sign in or create an account, then return here to finish checkout.','تحتاج إلى حساب للمتابعة. سجّل الدخول أو أنشئ حسابًا ثم ارجع لإكمال الدفع.');const actions=document.createElement('div');actions.className='billing-actions';const login=document.createElement('a');login.className='btn';login.href='login.html?next='+encodeURIComponent(localNext());login.textContent=bodyModePageText('Login','تسجيل الدخول');const signup=document.createElement('a');signup.className='btn secondary';signup.href='signup.html?plan='+encodeURIComponent(selected)+'&next='+encodeURIComponent(localNext());signup.textContent=bodyModePageText('Create account','إنشاء حساب');actions.append(login,signup);state.appendChild(actions);}
+    async function refreshState(){try{const auth=await supabaseClient.auth.getUser();if(auth.error&&!isMissingBodyModeSession(auth.error))throw auth.error;currentUser=auth.data.user;if(!currentUser){showSignedOut();return;}const access=await supabaseClient.rpc('has_course_access');if(access.error)throw access.error;if(access.data===true){state.textContent=bodyModePageText('Your account has course access. You can open your exercises now.','حسابك لديه صلاحية للدورات. يمكنك فتح صفحة التمارين الآن.');const a=document.createElement('a');a.href='exercises.html';a.textContent=' '+bodyModePageText('Open exercises','فتح التمارين');state.appendChild(a);return;}const title=bodyModePageText('Selected course: ','الدورة المختارة: ')+selected[0].toUpperCase()+selected.slice(1)+'. ';const notice=bodyModePageText('Secure online checkout is not connected yet, so no payment has been taken and your course is still locked. Online payment options will appear once the merchant account and recurring plans are configured.','الدفع الإلكتروني الآمن غير مفعّل حاليًا، لذلك لم يُخصم أي مبلغ وما زالت الدورة مقفلة. ستظهر وسائل الدفع بعد إعداد حساب التاجر وخطط الاشتراك.');state.replaceChildren();state.append(document.createTextNode(title),document.createTextNode(notice));}catch(error){console.error('Billing page:',error);state.textContent=bodyModePageText('We could not load your account status. Refresh and try again.','تعذّر تحميل حالة حسابك. حدّث الصفحة وحاول مجددًا.');}}
+    document.querySelectorAll('.choose-plan').forEach(button=>button.addEventListener('click',()=>{selectPlan(button.dataset.plan);history.replaceState(null,'','billing.html?plan='+encodeURIComponent(selected));if(!currentUser)showSignedOut();else refreshState();}));
+    selectPlan(selected);refreshState();
+  </script>
+</body>
+</html>

@@ -137,9 +137,18 @@
 
     #logoutBtn {
       display: none;
-      color: #e8bc50;
+      color: #101010;
+      background: #daa82a;
+      border: 1px solid #daa82a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 800;
       cursor: pointer;
     }
+
+    .gold-nav-link{color:#111!important;background:#daa82a;border:1px solid #daa82a;border-radius:8px;padding:10px 14px;font-weight:800}
+
+    #logoutBtn:hover { background: #ffdb78; }
 
     #message {
       color: #ff7777;
@@ -165,11 +174,6 @@
     }
 
     [dir="rtl"] .dash-card { text-align: right; }
-
-    #workoutPlanSection {
-      max-width: 1400px;
-      margin: 40px auto 0;
-    }
 
     @media(max-width:900px) {
       .dashboard-grid { grid-template-columns: 1fr; }
@@ -205,7 +209,9 @@
 
     <nav>
       <a href="index.html" data-i18n="home">Home</a>
-      <a href="index.html#courses" data-i18n="programs">Programs</a>
+      <a href="exercises.html" data-page-en="Exercises" data-page-ar="التمارين">Exercises</a>
+      <a href="billing.html" class="gold-nav-link" data-page-en="Courses" data-page-ar="الدورات">Courses</a>
+      <a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a>
       <a href="#" id="logoutBtn" data-i18n="logout">LOGOUT</a>
 
       <select
@@ -236,16 +242,20 @@
       <div class="dash-card">
         <div class="icon">📚</div>
         <h3 data-i18n="myCourses">My Courses</h3>
-        <p data-i18n="noCourses">
-          No course purchased yet.
-        </p>
+        <p data-page-en="Choose a course and finish checkout to unlock your training library." data-page-ar="اختر دورة وأكمل الدفع لفتح مكتبة التمارين.">Choose a course and finish checkout to unlock your training library.</p>
 
         <a
-          href="index.html#courses"
-          class="btn"
-          data-i18n="viewPrograms">
-          VIEW PROGRAMS
+          href="billing.html"
+          class="btn">
+          <span data-page-en="VIEW COURSES" data-page-ar="عرض الدورات">VIEW COURSES</span>
         </a>
+      </div>
+
+      <div class="dash-card">
+        <div class="icon">💬</div>
+        <h3 data-page-en="Community" data-page-ar="المجتمع">Community</h3>
+        <p data-page-en="Share your progress and talk with other Body Mode members." data-page-ar="شارك تقدمك وتحدث مع أعضاء بودي مود.">Share your progress and talk with other Body Mode members.</p>
+        <a href="community.html" class="btn" data-page-en="JOIN THE COMMUNITY" data-page-ar="انضم للمجتمع">JOIN THE COMMUNITY</a>
       </div>
 
       <div class="dash-card">
@@ -308,9 +318,6 @@
 
     </section>
 
-    <!-- Personalized workouts render here -->
-    <section id="workoutPlanSection"></section>
-
     <p id="message" role="alert"></p>
   </main>
 
@@ -318,6 +325,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="translations.js"></script>
+  <script src="page-language.js"></script>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -729,11 +737,6 @@
 
         renderDashboard();
 
-        // Refresh the workout plan once the profile is loaded.
-        if (window.BodyModeWorkout?.reload) {
-          window.BodyModeWorkout.reload();
-        }
-
       } catch (error) {
         $("loading").textContent = dt("connectionError");
         console.error("Dashboard error:", error);
@@ -772,15 +775,6 @@
 
     checkLogin();
   </script>
-
-<script src="exercise-library.js"></script>
-<script src="workout-tracker.js"></script>
-<script src="workout.js"></script>
-<script src="workout-history.js"></script>
-<script src="personal-records.js"></script>
-
-
-
 
 </body>
 </html>

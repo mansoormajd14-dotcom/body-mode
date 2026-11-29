@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Community | Body Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <script src="/pwa.js" defer></script>
+  <style>
+    .community{max-width:850px;margin:auto;padding:44px 5% 80px}
+    .community h1{font-size:clamp(34px,5vw,54px);margin:8px 0}
+    .community-intro{color:#aaa;line-height:1.7}
+    .composer,.post{background:#151515;border:1px solid #303030;border-radius:15px;padding:20px;margin:20px 0}
+    .community textarea{width:100%;min-height:105px;resize:vertical;background:#202020;border:1px solid #444;border-radius:10px;color:#fff;font:inherit;padding:14px;line-height:1.6}
+    .composer-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;color:#999;font-size:13px}
+    .composer button,.reply-form button{border:0;cursor:pointer}
+    .feed-status{padding:14px;color:#e8bc50;text-align:center}
+    .post-head{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#aaa;font-size:13px;margin-bottom:13px}
+    .post-head strong{color:#f2cd75}.post-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin:0 0 15px}
+    .post-actions{display:flex;gap:12px;align-items:center;border-top:1px solid #2c2c2c;padding-top:14px}
+    .text-button{background:transparent;color:#e8bc50;border:0;cursor:pointer;font:inherit;padding:6px}
+    .reply-list{border-top:1px solid #292929;margin-top:10px;padding-top:4px}
+    .reply{padding:12px 0;border-bottom:1px solid #292929}.reply:last-child{border-bottom:0}.reply small{display:block;color:#999;margin-bottom:6px}.reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.6}
+    .reply-form{display:flex;gap:9px;margin-top:12px}.reply-form textarea{min-height:48px;flex:1}
+    .gold-link{background:#daa82a;color:#111!important;padding:10px 14px;border-radius:8px;font-weight:800}
+    @media(max-width:600px){.community{padding:28px 5% 60px}.composer,.post{padding:15px}.composer-footer{align-items:flex-start;flex-direction:column}.reply-form{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="navbar"><a href="index.html" class="logo">⚡ BODY<span>MODE</span></a><nav><a href="dashboard.html" data-page-en="Dashboard" data-page-ar="لوحة التحكم">Dashboard</a><a href="exercises.html" data-page-en="Exercises" data-page-ar="التمارين">Exercises</a><a href="billing.html" class="gold-link" data-page-en="Courses" data-page-ar="الدورات">Courses</a><select id="languageSelect" aria-label="Choose language"></select></nav></header>
+  <main class="community">
+    <p class="eyebrow" data-page-en="BODY MODE MEMBERS" data-page-ar="أعضاء بودي مود">BODY MODE MEMBERS</p><h1><span data-page-en="Community" data-page-ar="المجتمع">Community</span> <span data-page-en="space" data-page-ar="الرياضي">space</span></h1>
+    <p class="community-intro" data-page-en="Share a small win, ask for ideas, or encourage someone else. Keep it respectful and avoid posting private health or contact information." data-page-ar="شارك إنجازًا بسيطًا، أو اطلب نصيحة، أو شجّع غيرك. كن محترمًا وتجنب نشر معلوماتك الصحية أو بيانات التواصل الخاصة.">Share a small win, ask for ideas, or encourage someone else. Keep it respectful and avoid posting private health or contact information.</p>
+    <form id="postForm" class="composer"><label for="postText" data-page-en="What would you like to share?" data-page-ar="ماذا تريد أن تشارك؟">What would you like to share?</label><textarea id="postText" maxlength="1200" required data-placeholder-en="Share your progress or ask the community…" data-placeholder-ar="شارك تقدمك أو اسأل أعضاء المجتمع…" placeholder="Share your progress or ask the community…"></textarea><div class="composer-footer"><span id="charCount">0 / 1200</span><button class="btn" type="submit" data-page-en="Post" data-page-ar="نشر">Post</button></div></form>
+    <div id="feedStatus" class="feed-status" role="status" data-page-en="Loading the community…" data-page-ar="جارٍ تحميل المجتمع…">Loading the community…</div>
+    <section id="feed" aria-live="polite"></section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="translations.js"></script><script src="page-language.js"></script>
+  <script>
+    const feed=document.getElementById('feed'),statusBox=document.getElementById('feedStatus'),form=document.getElementById('postForm'),postText=document.getElementById('postText'),charCount=document.getElementById('charCount');let viewer=null;
+    const escDate=value=>new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+    function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+    function tx(en,ar){return window.bodyModePageText?window.bodyModePageText(en,ar):en;}
+    function memberName(id){return id===viewer?.id?tx('You','أنت'):'Body Mode '+tx('member','عضو');}
+    function renderReply(comment){const wrap=el('article','reply'),small=el('small','',memberName(comment.user_id)+' · '+escDate(comment.created_at)),body=el('p','',comment.body);wrap.append(small,body);if(comment.user_id===viewer.id){const remove=el('button','text-button',tx('Delete reply','حذف الرد'));remove.type='button';remove.addEventListener('click',()=>removeRow('community_comments',comment.id));wrap.appendChild(remove);}return wrap;}
+    function renderPost(post,comments){const card=el('article','post'),head=el('header','post-head'),author=el('strong','',memberName(post.user_id));head.append(author,el('time','',escDate(post.created_at)));card.append(head,el('p','post-body',post.body));const actions=el('div','post-actions');actions.appendChild(el('span','',comments.length+' '+tx('replies','ردود')));if(post.user_id===viewer.id){const remove=el('button','text-button',tx('Delete post','حذف المنشور'));remove.type='button';remove.addEventListener('click',()=>removeRow('community_posts',post.id));actions.appendChild(remove);}card.appendChild(actions);const replies=el('div','reply-list');comments.forEach(c=>replies.appendChild(renderReply(c)));const replyForm=el('form','reply-form'),input=el('textarea');input.maxLength=800;input.rows=2;input.required=true;input.placeholder=tx('Write a reply…','اكتب ردًا…');const send=el('button','btn');send.type='submit';send.textContent=tx('Reply','رد');replyForm.append(input,send);replyForm.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;const {error}=await supabaseClient.from('community_comments').insert({post_id:post.id,user_id:viewer.id,body:input.value.trim()});send.disabled=false;if(error){statusBox.textContent=tx('Could not send reply. Check that the community database setup is complete.','تعذّر إرسال الرد. تحقّق من إعداد قاعدة بيانات المجتمع.');return;}await loadFeed();});card.append(replies,replyForm);return card;}
+    async function removeRow(table,id){if(!confirm(tx('Delete this item?','هل تريد حذف هذا المحتوى؟')))return;const {error}=await supabaseClient.from(table).delete().eq('id',id);if(error){statusBox.textContent=tx('Could not delete this item.','تعذّر حذف المحتوى.');return;}loadFeed();}
+    async function loadFeed(){statusBox.textContent=tx('Loading the community…','جارٍ تحميل المجتمع…');feed.replaceChildren();const {data:posts,error}=await supabaseClient.from('community_posts').select('id,user_id,body,created_at').order('created_at',{ascending:false}).limit(50);if(error){console.error(error);statusBox.textContent=tx('The community needs its database setup before posts can load.','يلزم إعداد قاعدة بيانات المجتمع قبل عرض المنشورات.');return;}if(!posts?.length){statusBox.textContent=tx('No posts yet. Share the first one!','لا توجد منشورات بعد. كن أول من يشارك!');return;}statusBox.textContent='';const ids=posts.map(p=>p.id);const {data:comments,error:commentError}=await supabaseClient.from('community_comments').select('id,post_id,user_id,body,created_at').in('post_id',ids).order('created_at',{ascending:true});if(commentError){console.error(commentError);statusBox.textContent=tx('Replies could not load.','تعذّر تحميل الردود.');return;}const byPost=new Map();(comments||[]).forEach(c=>{if(!byPost.has(c.post_id))byPost.set(c.post_id,[]);byPost.get(c.post_id).push(c);});posts.forEach(p=>feed.appendChild(renderPost(p,byPost.get(p.id)||[])));}
+    postText.addEventListener('input',()=>charCount.textContent=postText.value.length+' / 1200');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;const {error}=await supabaseClient.from('community_posts').insert({user_id:viewer.id,body:postText.value.trim()});button.disabled=false;if(error){statusBox.textContent=tx('Could not post. Check that the community database setup is complete.','تعذّر النشر. تحقّق من إعداد قاعدة بيانات المجتمع.');return;}postText.value='';charCount.textContent='0 / 1200';await loadFeed();});
+    (async()=>{const {data:{user},error}=await supabaseClient.auth.getUser();if((error&&!isMissingBodyModeSession(error))||!user){location.replace('login.html?next='+encodeURIComponent('community.html'));return;}viewer=user;await loadFeed();})();
+  </script>
+</body>
+</html>
