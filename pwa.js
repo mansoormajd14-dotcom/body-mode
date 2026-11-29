@@ -2,8 +2,8 @@
   "use strict";
 
   var words = {
-    en: { install: "Install app", how: "How to install", share: "Share", timer: "Rest timer", offline: "You're offline", online: "Back online", title: "Rest timer", start: "Start", pause: "Pause", reset: "Reset", close: "Close", copied: "Link copied", ios: "In Safari, tap Share, then Add to Home Screen." },
-    ar: { install: "ثبّت التطبيق", how: "طريقة التثبيت", share: "مشاركة", timer: "مؤقّت الراحة", offline: "أنت غير متصل بالإنترنت", online: "عاد الاتصال بالإنترنت", title: "مؤقّت الراحة", start: "ابدأ", pause: "إيقاف مؤقت", reset: "إعادة", close: "إغلاق", copied: "تم نسخ الرابط", ios: "افتح الموقع في Safari، اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية." }
+    en: { install: "Install app", how: "How to install", share: "Share", timer: "Rest timer", offline: "You're offline", online: "Back online", title: "Rest timer", start: "Start", pause: "Pause", reset: "Reset", close: "Close", copied: "Link copied", ios: "In Safari, tap Share, then Add to Home Screen.", browserInstall: "Open your browser menu and choose Install Body Mode or Add to Home Screen." },
+    ar: { install: "ثبّت التطبيق", how: "طريقة التثبيت", share: "مشاركة", timer: "مؤقّت الراحة", offline: "أنت غير متصل بالإنترنت", online: "عاد الاتصال بالإنترنت", title: "مؤقّت الراحة", start: "ابدأ", pause: "إيقاف مؤقت", reset: "إعادة", close: "إغلاق", copied: "تم نسخ الرابط", ios: "افتح الموقع في Safari، اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية.", browserInstall: "افتح قائمة المتصفح واختر تثبيت Body Mode أو الإضافة إلى الشاشة الرئيسية." }
   };
   var deferredPrompt = null;
   var lang = (localStorage.getItem("bodymode_language") || document.documentElement.lang || "en").slice(0, 2);
@@ -86,7 +86,7 @@
     return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   }
   function updateInstallVisibility() {
-    install.hidden = isInstalled() || (!deferredPrompt && !isAppleMobile());
+    install.hidden = isInstalled();
   }
   function drawTime() {
     var mins = Math.floor(secondsLeft / 60);
@@ -104,7 +104,7 @@
       window.alert(text("ios"));
       return;
     }
-    if (!deferredPrompt) return;
+    if (!deferredPrompt) { window.alert(text("browserInstall")); return; }
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
