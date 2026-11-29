@@ -5,3 +5,11 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+// Make Supabase available to all Body Mode scripts
+window.supabaseClient = supabaseClient;
+
+function isMissingBodyModeSession(error) {
+  return error?.name === "AuthSessionMissingError" ||
+    error?.code === "session_not_found" ||
+    error?.code === "session_expired";
+}

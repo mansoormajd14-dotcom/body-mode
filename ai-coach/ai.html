@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>AI Coach | Body Mode</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../style.css">
 
   <style>
     * {
@@ -258,20 +258,27 @@
       }
     }
   </style>
-</head>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Body Mode">
+  <script src="/pwa.js" defer></script></head>
 
 <body>
 
   <!-- NAVBAR -->
   <header class="navbar">
-    <a href="index.html" class="logo">
+    <a href="../index.html" class="logo">
       ⚡ BODY<span>MODE</span>
     </a>
 
     <nav>
-      <a href="index.html" data-i18n="home">HOME</a>
-      <a href="index.html#courses" data-i18n="programs">PROGRAMS</a>
-      <a href="dashboard.html" data-i18n="dashboard">DASHBOARD</a>
+      <a href="../index.html" data-i18n="home">HOME</a>
+      <a href="../index.html#courses" data-i18n="programs">PROGRAMS</a>
+      <a href="../dashboard.html" data-i18n="dashboard">DASHBOARD</a>
 
       <select
         id="languageSelect"
@@ -371,7 +378,7 @@
         </p>
       </div>
 
-      <div class="chat-messages" id="chatMessages">
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions">
         <div
           class="message bot-message"
           id="welcomeMessage"
@@ -387,8 +394,10 @@
         <input
           type="text"
           id="userInput"
+          aria-label="Ask the coach"
           placeholder="Ask about workouts, nutrition, goals..."
           data-i18n-placeholder="chatPlaceholder"
+          maxlength="2000"
           autocomplete="off"
           required
         >
@@ -399,22 +408,30 @@
 
       </form>
 
-      <p class="demo-notice" data-i18n="demoNotice">
-        Demo mode — real AI responses are not connected yet.
-      </p>
+      <p class="demo-notice" id="coachStatus" role="status"></p>
 
     </section>
 
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase.js"></script>
+
   <!-- TRANSLATIONS -->
-  <script src="translations.js"></script>
+  <script src="../translations.js"></script>
 
   <!-- CHAT LOGIC -->
   <script>
     const chatMessages = document.getElementById("chatMessages");
     const userInput = document.getElementById("userInput");
     const chatForm = document.getElementById("chatForm");
+
+    function labelChatInput() {
+      userInput.setAttribute("aria-label", t("chatPlaceholder"));
+    }
+
+    labelChatInput();
+    document.addEventListener("bodymode:languagechange", labelChatInput);
 
     const coachQuestions = {
       en: {
@@ -499,22 +516,64 @@
         });
     }
 
+    const coachStatus = document.getElementById("coachStatus");
+    const sendButton = chatForm.querySelector('button[type="submit"]');
+
+    const freeMode = {
+      ar: {
+        status: "الوضع المجاني: نصائح جاهزة داخل الموقع، بدون خدمة مدفوعة.",
+        workout: "ابدأ بتمارين لكامل الجسم مرتين أو ثلاث مرات بالأسبوع. خصص 5–10 دقائق للإحماء، واختر أوزانًا تسمح لك بأداء الحركة بشكل صحيح. زد الجهد تدريجيًا، وخذ راحة إذا شعرت بألم حاد.",
+        nutrition: "حاول أن تحتوي وجباتك على مصدر بروتين، وخضار أو فاكهة، ومصدر كربوهيدرات مناسب. اشرب الماء بانتظام، وتجنب الحميات القاسية. احتياجات الطعام تختلف من شخص لآخر.",
+        progress: "سجل تمارينك وأوزانك مرة بعد كل تمرين، واختر طريقة بسيطة للمتابعة مثل الوزن أو قياس الخصر مرة أسبوعيًا. قيّم تقدمك كل 2–4 أسابيع، فالتغير يحتاج وقتًا.",
+        general: "أقدر أشاركك نصائح عامة جاهزة عن التمارين أو التغذية أو متابعة التقدم. جرّب سؤالي عن واحد منها. هذه النصائح ليست خطة شخصية أو تشخيصًا طبيًا؛ إذا عندك إصابة أو حالة صحية، استشر مختصًا."
+      },
+      en: {
+        status: "Free mode: ready-made tips run on this site, with no paid AI service.",
+        workout: "Start with full-body workouts two or three times a week. Warm up for 5–10 minutes, use a weight you can lift with good form, and increase effort gradually. Rest if you feel sharp pain.",
+        nutrition: "Aim to include a protein source, vegetables or fruit, and a suitable carbohydrate source in your meals. Drink water regularly and avoid extreme diets. Food needs vary from person to person.",
+        progress: "Record your exercises and weights after each workout. Choose a simple measure, such as body weight or waist measurement, and check it weekly. Review progress every 2–4 weeks; change takes time.",
+        general: "I can share ready-made general tips about workouts, nutrition, or tracking progress. Try asking about one of those. These tips are not a personalized plan or medical advice; consult a professional if you have an injury or health condition."
+      }
+    };
+
+    function getFreeTip(question) {
+      const lang = getLanguage() === "ar" ? "ar" : "en";
+      const tips = freeMode[lang];
+      const text = question.toLocaleLowerCase();
+      if (/workout|train|exercise|gym|تمرين|تمارين|رياضة|أتمرن/.test(text)) return tips.workout;
+      if (/food|nutrition|meal|eat|protein|diet|تغذية|أكل|اكل|وجبة|بروتين|غذاء/.test(text)) return tips.nutrition;
+      if (/progress|track|weight|measure|تقدم|أتابع|متابعة|وزن|قياس/.test(text)) return tips.progress;
+      return tips.general;
+    }
+
+    const statusText = {
+      ar: "الوضع المجاني يعطي نصائح عامة جاهزة، ولا يرسل رسائلك إلى خدمة ذكاء اصطناعي مدفوعة.",
+      en: "Free mode provides ready-made general tips and does not send your messages to a paid AI service."
+    };
+
+    function updateFreeModeStatus() {
+      const lang = getLanguage() === "ar" ? "ar" : "en";
+      coachStatus.textContent = statusText[lang];
+    }
+
+    updateFreeModeStatus();
+    document.addEventListener("bodymode:languagechange", updateFreeModeStatus);
+
     chatForm.addEventListener("submit", function(event) {
       event.preventDefault();
-
       const question = userInput.value.trim();
+      if (!question || sendButton.disabled) return;
 
-      if (!question) return;
-
+      sendButton.disabled = true;
+      userInput.readOnly = true;
       addMessage(question, "user");
-
+      addMessage(getFreeTip(question), "assistant");
       userInput.value = "";
-
-      setTimeout(function() {
-        addMessage(t("demoReply"), "bot");
-      }, 500);
-    });
-  </script>
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      sendButton.disabled = false;
+      userInput.readOnly = false;
+      userInput.focus();
+    });  </script>
 
 </body>
 </html>
