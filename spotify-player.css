@@ -1,0 +1,15 @@
+.music-room { width: min(100% - 2rem, 52rem); margin: auto; padding: 2rem 0 4rem; }
+.music-room > nav { justify-content: space-between; }
+.music-room h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); margin: 2rem 0 1.25rem; }
+.music-panel { background: #171612; border: 1px solid #49402c; border-radius: 1.2rem; padding: clamp(0.65rem, 3vw, 1.5rem); }
+.music-panel label { display: block; margin: 1rem 0 0.45rem; font-weight: 700; }
+.music-panel button, .music-panel input { font: inherit; color: inherit; padding: 0.7rem; border: 1px solid #665631; border-radius: 0.55rem; background: #242018; }
+.music-panel button { cursor: pointer; }
+.music-panel button:hover { border-color: #edc563; color: #edc563; }
+.music-panel input { width: 100%; min-width: 0; }
+.spotify-input, .spotify-links { display: flex; gap: 0.6rem; align-items: center; }
+.spotify-links { flex-wrap: wrap; margin-top: 0.75rem; }
+#spotify-player { display: block; width: 100%; border: 0; border-radius: 0.75rem; }
+#spotify-open { color: #edc563; padding: 0.55rem; }
+#spotify-status { color: #edc563; }
+#spotify-status:empty { display: none; }
