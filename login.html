@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
+    body[data-auth-page] .bm-tools { display: none !important; }
+    body[data-auth-page] { padding-bottom: 0 !important; }
     .auth-section {
       min-height: 90vh;
       display: flex;
@@ -130,7 +132,7 @@
   <meta name="apple-mobile-web-app-title" content="Body Mode">
   <script src="/pwa.js" defer></script></head>
 
-<body>
+<body data-auth-page>
 
   <header class="navbar">
     <a href="index.html" class="logo">
@@ -205,7 +207,6 @@
       <div class="social-login" aria-label="Google sign-in">
         <button type="button" data-provider="google"><span class="provider-mark provider-google" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.2H5.8a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.2l6.8 5.2C14.2 15.6 18.7 12 24 12z"/></svg></span>Google</button>
       </div>
-      <p class="auth-bottom" style="margin-bottom:0" data-page-en="Google sign-in is available after Google is enabled in Supabase." data-page-ar="يعمل تسجيل الدخول عبر Google بعد تفعيله في Supabase.">Google sign-in is available after Google is enabled in Supabase.</p>
 
       <p class="auth-bottom">
         <span data-i18n="noAccount">
@@ -235,15 +236,15 @@
     const message = document.getElementById("message");
 
     const params = new URLSearchParams(window.location.search);
-    const allowedNext = new Set(["billing.html", "exercises.html", "community.html", "dashboard.html", "onboarding.html"]);
     const requestedNext = params.get("next") || "dashboard.html";
-    const nextUrl = allowedNext.has(requestedNext.split("?")[0]) ? requestedNext : "dashboard.html";
-    const encodedNext = encodeURIComponent(nextUrl);
+    const nextUrl = bodyModeSafeNext(requestedNext);
+    const signupLink = document.querySelector('.auth-bottom a[href="signup.html"]');
+    if (signupLink) signupLink.href = 'signup.html?next=' + encodeURIComponent(nextUrl);
 
     function goNext() { window.location.replace(nextUrl); }
-    const oauthError = params.get("error_description");
+    const oauthError = params.get("error_description") || new URLSearchParams(location.hash.slice(1)).get("error_description");
     if (oauthError) {
-      message.textContent = "This sign-in option may not be enabled yet. Ask the site owner to finish its Supabase setup.";
+      message.textContent = oauthError;
       message.style.color = "#ff6666";
     }
 
@@ -264,7 +265,7 @@
       message.style.color = "#e8bc50";
 
       try {
-        if (typeof supabaseClient === "undefined") {
+        if (!supabaseClient) {
           throw new Error("Supabase is not configured.");
         }
 
@@ -275,12 +276,17 @@
           });
 
         if (error) {
-          message.textContent = error.message;
+          message.textContent = error.code === "invalid_credentials"
+            ? bodyModePageText(
+              "Email or password is incorrect. If you joined with Google, sign in with Google and set a password in your dashboard.",
+              "البريد أو كلمة المرور غير صحيحة. إذا سجلت عبر Google، ادخل عبر Google وعيّن كلمة مرور في لوحة التحكم."
+            )
+            : error.message;
           message.style.color = "#ff6666";
           return;
         }
 
-        if (data.user) {
+        if (data.session) {
           goNext();
         }
 
@@ -298,7 +304,7 @@
 
     document.querySelectorAll("[data-provider]").forEach(button => {
       button.addEventListener("click", async () => {
-        if (typeof supabaseClient === "undefined") return;
+        if (!supabaseClient) { message.textContent = t("connectionError"); return; }
         const provider = button.dataset.provider;
         document.querySelectorAll("[data-provider]").forEach(item => item.disabled = true);
         message.textContent = "Opening secure sign-in…";
@@ -307,20 +313,20 @@
           const redirectTo = bodyModeOAuthRedirect(nextUrl);
           const { error } = await supabaseClient.auth.signInWithOAuth({
             provider,
-            options: { redirectTo, ...(provider === "azure" ? { scopes: "email" } : {}) }
+            options: { redirectTo }
           });
           if (error) throw error;
         } catch (error) {
           console.error("Social sign-in error:", error);
-          message.textContent = "This provider is not ready. Enable it and add its credentials in Supabase first.";
+          message.textContent = error.message || t("connectionError");
           message.style.color = "#ff6666";
           document.querySelectorAll("[data-provider]").forEach(item => item.disabled = false);
         }
       });
     });
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session?.user && ["SIGNED_IN", "INITIAL_SESSION"].includes(event) && params.has("next")) goNext();
+    supabaseClient?.auth.onAuthStateChange((event, session) => {
+      if (session?.user && ["SIGNED_IN", "INITIAL_SESSION"].includes(event) && !oauthError) goNext();
     });
   </script>
 

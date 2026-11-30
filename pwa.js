@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  if (document.body.hasAttribute("data-auth-page")) return;
+
   var words = {
     en: { install: "Install app", how: "How to install", share: "Share", timer: "Rest timer", offline: "You're offline", online: "Back online", title: "Rest timer", start: "Start", pause: "Pause", reset: "Reset", close: "Close", copied: "Link copied", ios: "In Safari, tap Share, then Add to Home Screen.", browserInstall: "Open your browser menu and choose Install Body Mode or Add to Home Screen." },
     ar: { install: "ثبّت التطبيق", how: "طريقة التثبيت", share: "مشاركة", timer: "مؤقّت الراحة", offline: "أنت غير متصل بالإنترنت", online: "عاد الاتصال بالإنترنت", title: "مؤقّت الراحة", start: "ابدأ", pause: "إيقاف مؤقت", reset: "إعادة", close: "إغلاق", copied: "تم نسخ الرابط", ios: "افتح الموقع في Safari، اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية.", browserInstall: "افتح قائمة المتصفح واختر تثبيت Body Mode أو الإضافة إلى الشاشة الرئيسية." }

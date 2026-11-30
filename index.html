@@ -151,7 +151,7 @@
 
   <main>
 
-    <section class="hero" id="home">
+    <section class="hero bodymode-hero" id="home">
       <div class="hero-content">
 
         <p class="eyebrow" data-i18n="eyebrow">
@@ -213,7 +213,7 @@
           </div>
 
           <a
-            href="billing.html?plan=beginner"
+            href="login.html?next=courses.html%3Fplan%3Dbeginner"
             class="btn course-btn"
             data-join="beginner"
           >
@@ -230,9 +230,7 @@
           <h3 data-i18n="pro">PRO</h3>
 
           <p data-i18n="proDesc">
-            Everything in Beginner, plus meal photo
-            analysis, advanced nutrition tracking
-            and statistics.
+            Everything in Beginner, plus a four-week strength block, meal photo logging and training statistics.
           </p>
 
           <div class="price" data-price="49">
@@ -240,7 +238,7 @@
           </div>
 
           <a
-            href="billing.html?plan=pro"
+            href="login.html?next=courses.html%3Fplan%3Dpro"
             class="btn course-btn"
             data-join="pro"
           >
@@ -252,9 +250,7 @@
           <h3 data-i18n="premium">PREMIUM</h3>
 
           <p data-i18n="premiumDesc">
-            Everything in Pro, plus daily AI coaching,
-            weekly reviews, Calisthenics
-            and grocery guidance.
+            Everything in Pro, plus calisthenics, daily check-ins, weekly reviews and grocery planning.
           </p>
 
           <div class="price" data-price="79">
@@ -262,7 +258,7 @@
           </div>
 
           <a
-            href="billing.html?plan=premium"
+            href="login.html?next=courses.html%3Fplan%3Dpremium"
             class="btn course-btn"
             data-join="premium"
           >
@@ -322,8 +318,8 @@
           our: "OUR",
           programsTitle: "PROGRAMS",
           beginnerDesc: "Personalized workouts, nutrition guidance, basic AI coaching and progress tracking.",
-          proDesc: "Everything in Beginner, plus meal photo analysis, advanced nutrition tracking and statistics.",
-          premiumDesc: "Everything in Pro, plus daily AI coaching, weekly reviews, Calisthenics and grocery guidance.",
+          proDesc: "Everything in Beginner, plus a four-week strength block, meal photo logging and training statistics.",
+          premiumDesc: "Everything in Pro, plus calisthenics, daily check-ins, weekly reviews and grocery planning.",
           popular: "MOST POPULAR",
           aboutEyebrow: "MORE THAN A WORKOUT",
           about1: "TRAIN SMARTER.",
@@ -553,10 +549,13 @@
       const dashboardLink = document.getElementById("dashboardLink");
       const logoutButton = document.getElementById("logoutButton");
 
-      let signedIn = false;
+      const courseLinks = document.querySelectorAll("[data-join]");
 
       function updateAuthUI(isSignedIn) {
-        signedIn = isSignedIn;
+        courseLinks.forEach(link => {
+          const next = "courses.html?plan=" + encodeURIComponent(link.dataset.join);
+          link.href = isSignedIn ? next : "login.html?next=" + encodeURIComponent(next);
+        });
 
         loginLink.style.display = isSignedIn ? "none" : "";
         signupLink.style.display = isSignedIn ? "none" : "";
@@ -570,7 +569,7 @@
 
       async function checkAuth() {
         try {
-          if (typeof supabaseClient === "undefined") {
+          if (!supabaseClient) {
             console.error("Supabase client not found.");
             updateAuthUI(false);
             return;
@@ -593,21 +592,8 @@
         }
       }
 
-      document.querySelectorAll("[data-join]").forEach(link => {
-        link.addEventListener("click", event => {
-          if (!signedIn) return;
-
-          event.preventDefault();
-
-          const plan = link.dataset.join;
-
-          window.location.href =
-            "billing.html?plan=" + encodeURIComponent(plan);
-        });
-      });
-
       logoutButton.addEventListener("click", async () => {
-        if (typeof supabaseClient === "undefined") return;
+        if (!supabaseClient) return;
 
         logoutButton.disabled = true;
 
@@ -624,7 +610,7 @@
         window.location.href = "index.html";
       });
 
-      if (typeof supabaseClient !== "undefined") {
+      if (supabaseClient) {
         supabaseClient.auth.onAuthStateChange(
           (event, session) => {
             updateAuthUI(Boolean(session));

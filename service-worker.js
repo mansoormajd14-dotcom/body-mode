@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "bodymode-shell-v4";
+const CACHE_NAME = "bodymode-shell-v5";
 const APP_SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
   "/style.css", "/translations.js", "/supabase.js", "/pwa.js", "/page-language.js",
   "/exercise-library.js", "/workout-tracker.js", "/workout.js", "/workout-history.js", "/personal-records.js",
-  "/dashboard.html", "/login.html", "/signup.html", "/onboarding.html",
-  "/billing.html", "/exercises.html", "/community.html",
+  "/dashboard.html", "/onboarding.html",
+  "/billing.html", "/courses.html", "/courses.js", "/exercises.html", "/community.html",
   "/ai-coach/ai.html"
 ];
 
@@ -32,6 +32,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
+    // Keep OAuth and email confirmation parameters out of Cache Storage.
+    if (["/login.html", "/signup.html"].includes(url.pathname)) return;
     event.respondWith((async () => {
       try {
         const response = await fetch(request);

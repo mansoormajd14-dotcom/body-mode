@@ -210,7 +210,8 @@
     <nav>
       <a href="index.html" data-i18n="home">Home</a>
       <a href="exercises.html" data-page-en="Exercises" data-page-ar="التمارين">Exercises</a>
-      <a href="billing.html" class="gold-nav-link" data-page-en="Courses" data-page-ar="الدورات">Courses</a>
+      <a href="courses.html" data-page-en="Courses" data-page-ar="الدورات">Courses</a>
+      <a href="courses.html" class="gold-nav-link" data-page-en="Courses" data-page-ar="الدورات">Courses</a>
       <a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a>
       <a href="#" id="logoutBtn" data-i18n="logout">LOGOUT</a>
 
@@ -245,7 +246,7 @@
         <p data-page-en="Choose a course and finish checkout to unlock your training library." data-page-ar="اختر دورة وأكمل الدفع لفتح مكتبة التمارين.">Choose a course and finish checkout to unlock your training library.</p>
 
         <a
-          href="billing.html"
+          href="courses.html"
           class="btn">
           <span data-page-en="VIEW COURSES" data-page-ar="عرض الدورات">VIEW COURSES</span>
         </a>
@@ -319,6 +320,19 @@
     </section>
 
     <p id="message" role="alert"></p>
+    <section class="dash-card" aria-labelledby="password-heading">
+      <h3 id="password-heading" data-page-en="Email sign-in" data-page-ar="تسجيل الدخول بالبريد الإلكتروني">Email sign-in</h3>
+      <details>
+        <summary data-page-en="Set or change your password" data-page-ar="تعيين كلمة المرور أو تغييرها">Set or change your password</summary>
+        <p data-page-en="Use this password with the email on your Body Mode account, including if you joined with Google." data-page-ar="استخدم كلمة المرور مع البريد الإلكتروني لحسابك، حتى لو سجلت عبر Google.">Use this password with the email on your Body Mode account, including if you joined with Google.</p>
+        <form id="account-password">
+          <label for="new-account-password" data-page-en="New password" data-page-ar="كلمة المرور الجديدة">New password</label>
+          <input id="new-account-password" type="password" minlength="8" required autocomplete="new-password">
+          <button class="btn" type="submit" data-page-en="Save password" data-page-ar="حفظ كلمة المرور">Save password</button>
+          <p id="account-password-status" role="status"></p>
+        </form>
+      </details>
+    </section>
   </main>
 
   <!-- Supabase must load before dashboard logic -->
@@ -547,6 +561,28 @@
 
     let savedProfile = null;
     let currentUser = null;
+    const passwordForm = document.getElementById("account-password");
+    passwordForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = passwordForm.querySelector("button");
+      const input = document.getElementById("new-account-password");
+      const status = document.getElementById("account-password-status");
+      if (!currentUser || button.disabled) return;
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password: input.value });
+        if (error) throw error;
+        passwordForm.reset();
+        status.textContent = bodyModePageText(
+          "Password saved. You can sign in with your email and password.",
+          "تم حفظ كلمة المرور. يمكنك الدخول باستخدام بريدك الإلكتروني وكلمة المرور."
+        );
+      } catch (error) {
+        status.textContent = error.message || t("connectionError");
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     function currentLang() {
       const lang =
