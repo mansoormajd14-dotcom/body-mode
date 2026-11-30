@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workout Music | Body Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="music.css">
+  <script src="music.js" defer></script>
+</head>
+<body>
+  <main class="music-room">
+    <nav aria-label="Body Mode">
+      <a class="logo" href="index.html">BODY<span>MODE</span></a>
+      <a href="courses.html">Courses</a>
+    </nav>
+    <h1>Workout music</h1>
+    <div class="music-grid">
+      <section class="music-panel" aria-labelledby="local-title">
+        <h2 id="local-title">Your queue</h2>
+        <p>Choose audio files from your device. They stay on your device.</p>
+        <label for="music-files">Add tracks</label>
+        <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple>
+        <div class="now-playing">
+          <strong id="current-track">Your queue is empty</strong>
+          <audio id="music-audio" controls preload="metadata" aria-label="Track playback"></audio>
+          <div class="track-actions">
+            <button id="previous-track" type="button" disabled>Previous</button>
+            <button id="next-track" type="button" disabled>Next</button>
+            <button id="clear-queue" type="button" disabled>Clear queue</button>
+          </div>
+        </div>
+        <ol id="music-queue" aria-label="Playback queue"></ol>
+        <p id="music-status" role="status"></p>
+      </section>
+      <section class="music-panel" aria-labelledby="spotify-title">
+        <h2 id="spotify-title">Spotify</h2>
+        <p>Load a Spotify song, album, or playlist and use its player here. Playback availability depends on Spotify.</p>
+        <form id="spotify-form">
+          <label for="spotify-url">Spotify link</label>
+          <div class="spotify-input">
+            <input id="spotify-url" type="url" placeholder="https://open.spotify.com/…" required>
+            <button type="submit">Load</button>
+          </div>
+        </form>
+        <p id="spotify-status" role="status"></p>
+        <div id="spotify-player"></div>
+        <button id="spotify-default" type="button">Load Beast Mode playlist</button>
+        <a id="spotify-open" target="_blank" rel="noopener" hidden>Open in Spotify</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

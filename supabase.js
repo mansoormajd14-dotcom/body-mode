@@ -10,7 +10,7 @@ window.supabaseClient = supabaseClient;
 
 const BODY_MODE_PLANS = Object.freeze(['beginner', 'pro', 'premium']);
 const BODY_MODE_RETURN_PAGES = new Set([
-  'billing.html', 'courses.html', 'exercises.html', 'community.html',
+  'billing.html', 'courses.html', 'lesson.html', 'exercises.html', 'community.html',
   'dashboard.html', 'onboarding.html'
 ]);
 
@@ -18,7 +18,14 @@ function bodyModeSafeNext(value, fallback = 'dashboard.html') {
   if (typeof value !== 'string') return fallback;
   const [page, query] = value.split('?');
   if (!BODY_MODE_RETURN_PAGES.has(page)) return fallback;
-  const plan = new URLSearchParams(query).get('plan');
+  const params = new URLSearchParams(query);
+  const plan = params.get('plan');
+  if (page === 'lesson.html') {
+    const tier = params.get('tier');
+    const lesson = params.get('lesson');
+    if (!BODY_MODE_PLANS.includes(plan) || !BODY_MODE_PLANS.includes(tier) || !/^[1-9][0-9]*$/.test(lesson || '')) return fallback;
+    return page + '?' + new URLSearchParams({ plan, tier, lesson });
+  }
   return ['billing.html', 'courses.html'].includes(page) && BODY_MODE_PLANS.includes(plan)
     ? page + '?plan=' + plan
     : page;

@@ -1,30 +1,47 @@
 "use strict";
 
 (async function () {
-  const requested = new URLSearchParams(location.search).get("plan");
-  const plan = BODY_MODE_PLANS.includes(requested) ? requested : "beginner";
+  const params = new URLSearchParams(location.search);
+  const plan = BODY_MODE_PLANS.includes(params.get("plan")) ? params.get("plan") : "beginner";
+  const listing = "courses.html?plan=" + plan;
+  const reading = document.body.hasAttribute("data-lesson-page");
   const planTitle = value => value[0].toUpperCase() + value.slice(1);
+  const title = document.getElementById("course-title");
   const status = document.getElementById("course-status");
   const checkout = document.getElementById("course-checkout");
   const lessons = document.getElementById("course-lessons");
   const tools = document.getElementById("course-tools");
   const nav = document.getElementById("course-plans");
 
-  document.getElementById("course-title").textContent = planTitle(plan) + " course";
-  for (const tier of BODY_MODE_PLANS) {
-    const link = document.createElement("a");
-    link.href = "courses.html?plan=" + tier;
-    link.className = "btn";
-    link.textContent = planTitle(tier);
-    if (tier === plan) link.setAttribute("aria-current", "page");
-    nav.append(link);
+  function lessonHref(lesson) {
+    return "lesson.html?" + new URLSearchParams({ plan, tier: lesson.plan, lesson: lesson.position });
+  }
+
+  function link(label, href) {
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.textContent = label;
+    return anchor;
+  }
+
+  title.textContent = reading ? "Lesson" : planTitle(plan) + " course";
+  if (reading) {
+    nav.append(link("Back to " + planTitle(plan) + " lessons", listing));
+  } else {
+    for (const tier of BODY_MODE_PLANS) {
+      const anchor = link(planTitle(tier), "courses.html?plan=" + tier);
+      anchor.className = "btn";
+      if (tier === plan) anchor.setAttribute("aria-current", "page");
+      nav.append(anchor);
+    }
   }
 
   try {
     const { data, error } = await supabaseClient.auth.getUser();
     if (error && !isMissingBodyModeSession(error)) throw error;
     if (!data?.user) {
-      location.replace("login.html?next=" + encodeURIComponent("courses.html?plan=" + plan));
+      const next = reading ? bodyModeSafeNext("lesson.html" + location.search, listing) : listing;
+      location.replace("login.html?next=" + encodeURIComponent(next));
       return;
     }
 
@@ -37,33 +54,52 @@
       return;
     }
 
-    for (const lesson of result.data) {
+    if (reading) {
+      const index = result.data.findIndex(lesson =>
+        lesson.plan === params.get("tier") && String(lesson.position) === params.get("lesson"));
+      if (index < 0) {
+        status.textContent = "This lesson is unavailable in this course.";
+        return;
+      }
+      const lesson = result.data[index];
+      title.textContent = lesson.title;
+      document.title = lesson.title + " | Body Mode";
       const article = document.createElement("article");
-      const heading = document.createElement("h2");
-      heading.textContent = planTitle(lesson.plan) + " · " + lesson.title;
-      const steps = document.createElement("ul");
+      const label = document.createElement("p");
+      label.className = "eyebrow";
+      label.textContent = planTitle(lesson.plan) + " · Lesson " + lesson.position;
+      const steps = document.createElement("ol");
       for (const step of lesson.steps) {
         const item = document.createElement("li");
         item.textContent = step;
         steps.append(item);
       }
-      article.append(heading, steps);
+      article.append(label, steps);
       lessons.append(article);
+      const pagination = document.createElement("nav");
+      pagination.setAttribute("aria-label", "Lesson navigation");
+      if (index > 0) pagination.append(link("Previous lesson", lessonHref(result.data[index - 1])));
+      if (index + 1 < result.data.length) pagination.append(link("Next lesson", lessonHref(result.data[index + 1])));
+      lessons.append(pagination);
+    } else {
+      for (const tier of BODY_MODE_PLANS) {
+        const entries = result.data.filter(lesson => lesson.plan === tier);
+        if (!entries.length) continue;
+        const group = document.createElement("article");
+        const heading = document.createElement("h2");
+        heading.textContent = planTitle(tier) + " lessons";
+        const list = document.createElement("ol");
+        for (const lesson of entries) {
+          const item = document.createElement("li");
+          item.append(link(lesson.title, lessonHref(lesson)));
+          list.append(item);
+        }
+        group.append(heading, list);
+        lessons.append(group);
+      }
     }
     status.hidden = true;
     tools.hidden = false;
-    tools.querySelector("details").addEventListener("toggle", event => {
-      const player = document.getElementById("spotify");
-      if (!event.currentTarget.open || player.firstChild) return;
-      const iframe = document.createElement("iframe");
-      iframe.title = "Spotify workout playlist";
-      iframe.src = "https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP";
-      iframe.width = "100%";
-      iframe.height = "352";
-      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-      iframe.allowFullscreen = true;
-      player.append(iframe);
-    });
   } catch (error) {
     console.error("Course access check failed:", error);
     status.textContent = "We couldn’t check your course access. Refresh the page to try again.";

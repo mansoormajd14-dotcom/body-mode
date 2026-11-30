@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson | Body Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/pwa.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase.js" defer></script>
+  <script src="courses.js" defer></script>
+</head>
+<body data-lesson-page>
+  <main class="course-library">
+    <a href="index.html">Body Mode</a>
+    <h1 id="course-title">Courses</h1>
+    <nav id="course-plans" aria-label="Course plans"></nav>
+    <p id="course-status" role="status">Checking course access…</p>
+    <a id="course-checkout" class="btn" hidden>View plan and pricing</a>
+    <div id="course-lessons"></div>
+    <section id="course-tools" hidden>
+      <p><a class="btn" href="exercises.html">Open exercise library</a></p>
+      <p><a class="music-link" href="music.html" target="_blank" rel="noopener">Workout music <span>(opens in a new tab)</span></a></p>
+    </section>
+  </main>
+</body>
+</html>

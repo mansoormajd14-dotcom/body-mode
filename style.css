@@ -230,3 +230,7 @@ body[data-auth-page] { overflow-wrap: anywhere; }
 
 #account-password { display: grid; justify-items: start; gap: 0.65rem; }
 #new-account-password { width: min(100%, 22rem); padding: 0.7rem; border: 1px solid #5c523d; border-radius: 0.5rem; color: white; background: #101010; font: inherit; }
+.course-library a:not(.btn) { color: #edc563; text-decoration: underline; text-underline-offset: 0.2em; }
+.course-library article ol { padding-inline-start: 1.5rem; }
+.course-library article li { padding: 0.25rem 0; }
+.course-library .music-link span { color: #c4bda9; font-size: 0.875rem; }
