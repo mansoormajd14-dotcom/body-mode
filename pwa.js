@@ -17,8 +17,13 @@
     ".bm-tools{position:fixed;z-index:9998;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px;background:#101010ee;border:1px solid #393939;border-radius:14px;box-shadow:0 8px 28px #0008;font:600 13px/1.2 Arial,sans-serif;}",
     ".bm-tools[dir=rtl]{right:auto;left:16px;}",
     "body{padding-bottom:82px!important}",
-    ".bm-tools button{border:1px solid #494949;border-radius:9px;background:#202020;color:#fff;padding:10px 12px;font:inherit;cursor:pointer;}",
-    ".bm-tools button:hover,.bm-tools button:focus-visible{border-color:#e8bc50;color:#e8bc50;outline:none;}",
+    ".bm-tools :is(button,a){border:1px solid #494949;border-radius:9px;background:#202020;color:#fff;padding:10px 12px;font:inherit;cursor:pointer;text-decoration:none;}",
+    ".bm-tools :is(button,a):hover,.bm-tools :is(button,a):focus-visible,.bm-tools a[aria-current=page]{border-color:#e8bc50;color:#e8bc50;}",
+    ".bm-tools button[hidden],.bm-app-links[hidden]{display:none!important}",
+    ".bm-app-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}",
+    "body.bm-standalone{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}",
+    ".bm-standalone .bm-tools{flex-wrap:wrap;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom))}",
+    ".bm-standalone .bm-tools :is(button,a){min-height:44px;display:inline-flex;align-items:center;}",
     ".bm-tools .bm-install{background:#e8bc50;color:#111;border-color:#e8bc50;}",
     ".bm-tools .bm-install:hover,.bm-tools .bm-install:focus-visible{background:#ffd76e;color:#111;}",
     ".bm-tools .bm-offline{display:none;color:#ffd76e;padding:0 4px;}",
@@ -50,7 +55,26 @@
   share.type = "button";
   var timerButton = document.createElement("button");
   timerButton.type = "button";
-  tools.append(offline, install, share, timerButton);
+  var appLinks = document.createElement("nav");
+  appLinks.className = "bm-app-links";
+  var appPages = [
+    ["/dashboard.html", "Dashboard", "لوحة التحكم"],
+    ["/exercises.html", "Training", "التدريب"],
+    ["/music.html", "Music", "الموسيقى"]
+  ];
+  appPages.forEach(function (page) {
+    var link = document.createElement("a");
+    link.href = page[0];
+    if (location.pathname.replace(/\.html$/, "") === page[0].replace(/\.html$/, "")) {
+      link.setAttribute("aria-current", "page");
+    }
+    if (page[0] === "/music.html") {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+    appLinks.appendChild(link);
+  });
+  tools.append(offline, install, appLinks, share, timerButton);
   document.body.appendChild(tools);
 
   var modal = document.createElement("div");
@@ -69,6 +93,10 @@
     lang = (document.documentElement.lang || "en").slice(0, 2);
     if (lang !== "ar") lang = "en";
     tools.dir = lang === "ar" ? "rtl" : "ltr";
+    appLinks.setAttribute("aria-label", lang === "ar" ? "تنقل التطبيق" : "App navigation");
+    appPages.forEach(function (page, index) {
+      appLinks.children[index].textContent = page[lang === "ar" ? 2 : 1];
+    });
     install.textContent = isAppleMobile() ? text("how") : text("install");
     share.textContent = text("share");
     timerButton.textContent = text("timer");
@@ -88,7 +116,10 @@
     return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   }
   function updateInstallVisibility() {
-    install.hidden = isInstalled();
+    var installed = isInstalled();
+    install.hidden = installed;
+    appLinks.hidden = !installed;
+    document.body.classList.toggle("bm-standalone", installed);
   }
   function drawTime() {
     var mins = Math.floor(secondsLeft / 60);

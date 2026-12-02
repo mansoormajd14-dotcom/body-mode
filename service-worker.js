@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "bodymode-shell-v19";
+const CACHE_NAME = "bodymode-shell-v20";
 const APP_SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
   "/style.css", "/site-polish.css", "/site-navigation.js", "/style.css?v=2", "/buttons.css", "/buttons.css?v=2", "/presentation.css?v=2", "/presentation.js?v=2", "/translations.js", "/supabase.js", "/supabase.js?v=2", "/pwa.js", "/pwa.js?v=2", "/page-language.js",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", event => {
     if (["/music", "/music.html"].includes(url.pathname) &&
         (url.searchParams.has("code") || url.searchParams.has("error"))) return;
     // Keep OAuth and email confirmation parameters out of Cache Storage.
-    if (["/login.html", "/signup.html"].includes(url.pathname)) return;
+    if (/^\/(login|signup)(\.html)?\/?$/.test(url.pathname)) return;
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
@@ -45,6 +45,10 @@ self.addEventListener("fetch", event => {
         }
         return response;
       } catch (_) {
+        // These pages need an active account and online data. Use the offline screen on launch.
+        if (/^\/(dashboard|exercises|onboarding|billing)(\.html)?\/?$/.test(url.pathname)) {
+          return await caches.match("/offline.html");
+        }
         return await caches.match(request) || await caches.match(url.pathname) || await caches.match("/offline.html");
       }
     })());

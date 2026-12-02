@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Body Mode Fitness",
+  "name": "Body Mode",
   "short_name": "Body Mode",
   "description": "Your Body Mode workouts, progress, and fitness tools.",
   "lang": "en",
-  "start_url": "/index.html",
+  "start_url": "/dashboard.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "categories": ["fitness", "health", "lifestyle"],
   "background_color": "#0b0b0b",
   "theme_color": "#0b0b0b",
   "icons": [
@@ -15,5 +15,10 @@
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "/dashboard.html" },
+    { "name": "Training center", "url": "/exercises.html" },
+    { "name": "Workout music", "url": "/music.html" }
   ]
 }
