@@ -37,7 +37,9 @@
     @media(max-width:650px){.page-shell{padding:25px 5% 60px}.navbar{gap:12px}}
   </style>
   <link rel="stylesheet" href="/buttons.css">
-  <link rel="stylesheet" href="training-center.css">
+  <link rel="stylesheet" href="training-center.css?v=2">
+  <link rel="stylesheet" href="/site-polish.css">
+  <script src="/site-navigation.js" defer></script>
 </head>
 <body>
   <header class="navbar">
@@ -53,38 +55,35 @@
   <div id="exerciseLoading" role="status">Checking your course access…</div>
   <main id="dashboardContent" class="page-shell" data-training-center>
     <section class="page-intro">
-      <p class="eyebrow" id="training-tier"></p>
-      <h1>Training center</h1>
-      <p id="training-profile"></p>
-      <nav class="training-jumps" aria-label="Training center sections">
-        <a href="#workoutPlanSection">Workout</a><a href="#training-nutrition">Nutrition</a><a href="#training-progress">Progress</a><a href="#training-coach">Coach</a><a href="#training-music">Spotify</a>
-      </nav>
-      <a href="onboarding.html" id="training-edit-profile">Edit fitness profile</a>
+      <div class="training-brandline"><span id="training-tier" class="training-badge"></span><strong>BODY MODE</strong></div>
+      <h1>Your personal training center</h1>
+      <details class="training-profile-settings"><summary>Fitness profile</summary>
+        <p id="training-profile"></p><a href="onboarding.html" id="training-edit-profile">Edit fitness profile</a>
+      </details>
     </section>
-    <div class="exercise-notice" data-page-en="Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level." data-page-ar="اختر وزنًا وعدد تكرارات يمكنك التحكم بهما. توقّف إذا شعرت بألم حاد، وعدّل الحركة بما يناسب مستواك.">Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level.</div>
-    <button type="button" id="open-training-timer" class="btn secondary">Rest timer</button>
     <section id="workoutPlanSection" aria-live="polite"></section>
+    <button type="button" id="open-training-timer" class="btn secondary">Rest timer</button>
     <section id="training-nutrition" class="training-panel"></section>
+    <section id="training-coach" class="training-panel"></section>
+    <section id="training-music" class="training-panel"></section>
     <section id="training-progress" class="training-panel">
       <h2>Progress and personal records</h2>
       <div id="training-performance"></div>
-    <details class="exercise-extras" open>
+    <details class="exercise-extras">
       <summary data-page-en="Training history" data-page-ar="سجل التمارين">Training history</summary>
       <section id="workoutHistorySection"></section>
     </details>
-    <details class="exercise-extras" open>
+    <details class="exercise-extras">
       <summary data-page-en="Personal records" data-page-ar="أرقامك الشخصية">Personal records</summary>
       <section id="bodymodePersonalRecords"></section>
     </details>
     </section>
     <section id="training-premium" class="training-panel" hidden></section>
-    <section id="training-coach" class="training-panel"></section>
-    <section id="training-music" class="training-panel"></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js?v=2"></script>
   <script src="translations.js"></script>
   <script src="page-language.js"></script>
-  <script src="training-center.js"></script>
+  <script src="training-center.js?v=2"></script>
 </body>
 </html>

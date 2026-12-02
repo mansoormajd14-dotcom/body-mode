@@ -1,0 +1,23 @@
+header.navbar .site-menu-toggle { display: none; }
+header.navbar > nav a { text-underline-offset: .25em; }
+header.navbar > nav a:focus-visible, main a:focus-visible, summary:focus-visible {
+  outline: 2px solid #ffe29a;
+  outline-offset: 3px;
+}
+@media (max-width: 750px) {
+  header.navbar.site-menu-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; align-items: center; padding-block: .8rem; }
+  header.navbar.site-menu-ready > .site-menu-toggle { display: inline-flex; align-items: center; padding: .45rem .8rem; min-height: 44px; }
+  header.navbar.site-menu-ready > nav { grid-column: 1 / -1; width: 100%; gap: .35rem .7rem; }
+  header.navbar.site-menu-ready > .site-menu-toggle[aria-expanded="false"] + nav { display: none; }
+  header.navbar.site-menu-ready > nav > a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .55rem; font-size: .875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-section .auth-card, .billing-card, .music-room > .music-panel, .training-workout-hero { animation: bodymode-panel-in 340ms ease-out both; }
+  .billing-card:nth-child(2) { animation-delay: 55ms; }
+  .billing-card:nth-child(3) { animation-delay: 110ms; }
+  .training-exercise-summary, .training-panel summary { transition: color 160ms ease, background-color 160ms ease; }
+}
+@keyframes bodymode-panel-in {
+  from { opacity: 0; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}

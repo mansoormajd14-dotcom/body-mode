@@ -852,15 +852,18 @@
       savedName ||
       exercise.name;
 
-    const card = create("article", "bmw-exercise");
+    const compact = document.getElementById("dashboardContent")?.hasAttribute("data-training-center");
+    const card = create(compact ? "details" : "article", "bmw-exercise");
+    const titleRow = compact ? create("summary", "training-exercise-summary") : card;
+    if (compact) card.appendChild(titleRow);
 
     const heading = create(
-      "h4",
+      compact ? "strong" : "h4",
       "bmw-exercise-name",
       currentName
     );
 
-    card.appendChild(heading);
+    titleRow.appendChild(heading);
 
     const pills = create("div", "bmw-pills");
 
@@ -880,7 +883,7 @@
       )
     );
 
-    card.appendChild(pills);
+    titleRow.appendChild(pills);
 
     addGuide(card, currentName);
 
@@ -1027,13 +1030,11 @@
 
     const text = tr();
 
-    section.appendChild(
-      create("h2", "bmw-heading", "🏋️ " + text.title)
-    );
-
-    section.appendChild(
-      create("p", "bmw-subtitle", text.subtitle)
-    );
+    const compact = dashboard.hasAttribute("data-training-center");
+    if (!compact) {
+      section.appendChild(create("h2", "bmw-heading", text.title));
+      section.appendChild(create("p", "bmw-subtitle", text.subtitle));
+    }
 
     if (!data) {
       section.appendChild(
@@ -1091,7 +1092,7 @@
         controls.appendChild(create("p", "bmw-status", text.error));
       }
     });
-    section.appendChild(controls);
+    if (!compact) section.appendChild(controls);
 
     const split = splitFor(days, data.split);
     const schedule = Array(7).fill(null);
@@ -1112,17 +1113,49 @@
     const picker = create("div", "training-week");
     picker.setAttribute("role", "group");
     picker.setAttribute("aria-label", "Weekly training schedule");
-    section.appendChild(picker);
     const today = (new Date().getDay() + 6) % 7;
 
-    if (dashboard.hasAttribute("data-training-center")) {
+    if (compact) {
+      const session = schedule[today];
+      const summary = create("section", "training-workout-hero");
+      summary.append(create("h2", "", "Today’s workout"));
+      const sessionName = session ? (text.labels[session.type] || session.type) : text.rest;
+      summary.append(create("p", "training-session-name", sessionName));
+      const count = session ? exercisesFor(session.type, data).length : 0;
+      if (session) summary.append(create("p", "training-session-meta", count + " exercises · " + data.duration + " min"));
+      const start = create("button", "btn training-start", session ? "Start workout" : "View weekly program");
+      start.type = "button";
+      start.addEventListener("click", () => {
+        if (session && selectedTrainingDay !== today) {
+          selectedTrainingDay = today;
+          renderPlan(profile);
+        }
+        const target = document.getElementById(session ? "training-exercise-list" : "training-week-heading");
+        const first = target?.querySelector("summary");
+        if (first) first.parentElement.open = true;
+        target?.scrollIntoView({ block: "start" });
+        (first || target)?.focus({ preventScroll: true });
+      });
+      summary.append(start);
+      section.append(summary);
+      const weeklyHeading = create("h3", "training-subheading", "Your weekly program");
+      weeklyHeading.id = "training-week-heading";
+      weeklyHeading.tabIndex = -1;
+      section.append(weeklyHeading, picker);
+      const exerciseHeading = create("h3", "training-subheading", "Training exercises");
+      section.append(exerciseHeading);
+      grid.id = "training-exercise-list";
+      grid.tabIndex = -1;
       grid.classList.add("training-day-view");
       schedule.forEach((session, dayIndex) => {
         const label = text.days[dayIndex] + (dayIndex === today ? " · Today" : "");
-        const button = create("button", "training-day-button", label);
+        const button = create("button", "training-day-button", text.days[dayIndex].slice(0, 2));
+        button.setAttribute("aria-label", label + " · " + (session ? (text.labels[session.type] || session.type) : text.rest));
         button.type = "button";
         button.setAttribute("aria-pressed", String(dayIndex === selectedTrainingDay));
-        button.appendChild(create("small", "", session ? (text.labels[session.type] || session.type) : text.rest));
+        const marker = create("small", "", session ? "◆" : "☾");
+        marker.setAttribute("aria-hidden", "true");
+        button.appendChild(marker);
         button.addEventListener("click", () => {
           if (dayIndex === selectedTrainingDay) return;
           selectedTrainingDay = dayIndex;
@@ -1191,6 +1224,11 @@
     });
 
     section.appendChild(grid);
+    if (compact) {
+      const settings = create("details", "training-workout-settings");
+      settings.append(create("summary", "", "Workout preferences"), controls);
+      section.append(settings);
+    }
     window.dispatchEvent(new Event("bodymode:workoutplanupdated"));
   }
 

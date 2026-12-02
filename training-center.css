@@ -23,3 +23,43 @@
 .training-chart meter { width: min(100%, 18rem); vertical-align: middle; }
 .training-status { color: #ffd077; }
 .training-panel[hidden] { display:none; }
+
+#dashboardContent[data-training-center] { width: min(100% - 1.5rem, 48rem); padding: 1rem 0 6rem; }
+[data-training-center] .page-intro { padding: .25rem 0 .75rem; }
+.training-brandline { display: flex; justify-content: space-between; align-items: center; color: #eac467; letter-spacing: .04em; }
+.training-badge { color: #ffdc85; background: #342511; border-radius: 99px; padding: .25rem .6rem; font-size: .75rem; font-weight: 800; }
+[data-training-center] .page-intro h1 { font-size: clamp(1.15rem, 4.5vw, 1.55rem); letter-spacing: 0; margin: .65rem 0; }
+.training-profile-settings, .training-workout-settings { color: #ded1ab; margin: .65rem 0; }
+.training-profile-settings summary, .training-workout-settings summary, .training-panel summary { cursor: pointer; padding: .4rem 0; font-weight: 650; }
+.training-workout-hero { background: linear-gradient(135deg,#251e12,#17150f); border: 1px solid #685432; border-radius: .9rem; padding: 1.05rem; }
+.training-workout-hero h2, .training-panel h2 { margin: 0 0 .55rem; font-size: clamp(1.15rem,4.2vw,1.5rem); letter-spacing: -.02em; }
+.training-session-name { color: #f0c973; font-weight: 700; margin: .45rem 0; }
+.training-session-meta { color: #e2d9c4; margin: .45rem 0 .9rem; }
+body :is(button).training-start { width: 100%; min-height: 46px; padding: .6rem; margin-top: .45rem; }
+.training-subheading { margin: 1.15rem 0 .65rem; font-size: 1rem; }
+.training-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .32rem; }
+body :is(button).training-day-button { text-align: center; padding: .4rem .12rem; }
+.training-day-button small { margin: .2rem 0 0; }
+#workoutPlanSection .training-day-view .bmw-day { padding: 0; border: 0; background: transparent; }
+#workoutPlanSection .training-day-view .bmw-day-title { font-size: 1rem; margin: .2rem 0; }
+#workoutPlanSection .training-day-view .bmw-exercise { padding: 0; overflow: hidden; }
+.training-exercise-summary { cursor: pointer; list-style: none; padding: .75rem 2.2rem .75rem .8rem; position: relative; }
+[dir="rtl"] .training-exercise-summary { padding: .75rem .8rem .75rem 2.2rem; }
+.training-exercise-summary::-webkit-details-marker { display: none; }
+.training-exercise-summary::after { content: "＋"; position: absolute; inset-inline-end: .8rem; top: .85rem; color: #f0c973; }
+.bmw-exercise[open] > .training-exercise-summary::after { content: "−"; }
+.training-exercise-summary:hover { background: #29231a; }
+.training-exercise-summary .bmw-pills { margin-block: .25rem 0; }
+.training-day-view .bmw-exercise > :not(summary) { margin-inline: .8rem; }
+.training-day-view .bmw-exercise > :last-child:not(summary) { margin-bottom: .8rem; }
+#training-exercise-list, #training-week-heading { scroll-margin-top: 1rem; }
+.training-panel { margin-block: .8rem; }
+.training-calorie-summary { color: #f0c973; margin: .3rem 0; font-size: 1.15rem; font-weight: 800; }
+#calorie-progress { width: 100%; height: .55rem; accent-color: #edc567; }
+.training-macro-summary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: .75rem 0; gap: .35rem; }
+.training-macro-summary > div { display: grid; gap: .25rem; background: #201d16; padding: .55rem; border-radius: .5rem; }
+.training-macro-summary span, .training-coach-disclosure summary span, .training-music-heading span { color: #cfc4ab; font-size: .875rem; }
+.training-coach-disclosure summary span { display: block; margin-top: .3rem; }
+#training-music { background: #121e16; border-color: #365c43; }
+.training-music-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.training-music-heading h2 { margin-bottom: .2rem; }

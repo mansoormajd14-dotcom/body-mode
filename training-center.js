@@ -139,7 +139,11 @@
 
   function renderNutrition() {
     get("training-nutrition").innerHTML = `
-      <h2>Nutrition and meals</h2><p id="meal-profile"></p><ul id="meal-ideas"></ul>
+      <h2>Daily nutrition</h2>
+      <p id="calorie-summary" class="training-calorie-summary"></p>
+      <progress id="calorie-progress" aria-label="Daily calorie target progress" hidden></progress>
+      <div id="macro-summary" class="training-macro-summary"></div>
+      <details><summary>Meal plan and nutrition log</summary><p id="meal-profile"></p><ul id="meal-ideas"></ul>
       <details><summary>Set your own daily calorie and macro targets</summary>
         <form id="targets-form"><div class="training-fields">${numericFields(false)}</div><button type="submit">Save targets</button></form>
       </details>
@@ -149,7 +153,7 @@
       </form>
       <p id="nutrition-status" class="training-status" role="status"></p>
       <h3>Today’s totals</h3><p id="meal-totals" class="training-totals"></p><ul id="logged-meals"></ul>
-      ${tier !== "beginner" ? '<h3>Seven-day nutrition log</h3><ul id="meal-week"></ul>' : ""}`;
+      ${tier !== "beginner" ? '<h3>Seven-day nutrition log</h3><ul id="meal-week"></ul>' : ""}</details>`;
 
     setStatus("meal-profile", goals[profile.goal] + " · " + profile.meals + " meals per day. Pick meals that fit your preferences and enter the values from your portion or food label.");
     for (const [meal] of mealSuggestions()) get("meal-ideas").append(el("li", meal));
@@ -188,7 +192,22 @@
 
   function updateMealLog() {
     const { meals, totals } = totalsFor(today);
-    setStatus("meal-totals", displayMacros(totals, entries.get("targets:daily")?.payload));
+    const targets = entries.get("targets:daily")?.payload;
+    setStatus("meal-totals", displayMacros(totals, targets));
+    const calorieTarget = Number(targets?.calories) || 0;
+    const calories = Math.round(totals.calories).toLocaleString();
+    setStatus("calorie-summary", calories + (calorieTarget ? " / " + calorieTarget.toLocaleString() : "") + " kcal");
+    const progress = get("calorie-progress");
+    progress.hidden = !calorieTarget;
+    if (calorieTarget) {
+      progress.max = calorieTarget;
+      progress.value = Math.min(totals.calories, calorieTarget);
+    }
+    get("macro-summary").replaceChildren(...["protein", "carbs", "fat"].map(key => {
+      const macro = el("div");
+      macro.append(el("span", label(key)), el("strong", Math.round(totals[key] * 10) / 10 + " g"));
+      return macro;
+    }));
     get("logged-meals").replaceChildren(...meals.map(row => {
       const item = el("li");
       item.className = "training-entry";
@@ -391,11 +410,13 @@
 
   function renderCoach() {
     get("training-coach").innerHTML = `
-      <h2>${tier === "premium" ? "Adaptive AI coach" : "AI Personal Coach"}</h2>
+      <details class="training-coach-disclosure"><summary>
+        <strong>${tier === "premium" ? "Adaptive AI coach" : "AI Personal Coach"}</strong>
+        <span>Training recommendations</span></summary>
       <p>Ask about your workout, nutrition, or progress. Your question is sent with your training preferences${tier === "premium" ? ", recovery guidance, and recent training totals" : ""} when the online coach is available.</p>
       <form id="coach-center-form"><label for="coach-center-question">Your question</label><textarea id="coach-center-question" name="question" required maxlength="1500"></textarea>
       <p><button type="submit">Ask coach</button></p></form>
-      <p id="coach-center-status" class="training-status" role="status"></p><div id="coach-center-thread" role="log" aria-label="Coach conversation"></div>`;
+      <p id="coach-center-status" class="training-status" role="status"></p><div id="coach-center-thread" role="log" aria-label="Coach conversation"></div></details>`;
     const history = [];
     const form = get("coach-center-form");
     form.addEventListener("submit", async event => {
@@ -434,7 +455,7 @@
 
   async function renderMusic() {
     get("training-music").innerHTML = `
-      <h2>Spotify</h2><a class="btn" href="music.html">Spotify playlists</a> <button id="training-spotify" type="button">Open Spotify player</button>
+      <div class="training-music-heading"><div><h2>Spotify</h2><span>Listen while training</span></div><div class="training-actions"><a class="btn secondary" href="music.html">Your playlists</a><button id="training-spotify" type="button">Open player</button></div></div>
       <div id="training-spotify-panel" hidden>
         <iframe id="spotify-player" title="Spotify player" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         <form id="spotify-form"><label for="spotify-url">Spotify track, album, or playlist link</label>
@@ -450,7 +471,7 @@
       const panel = get("training-spotify-panel");
       panel.hidden = !panel.hidden;
       toggle.setAttribute("aria-expanded", String(!panel.hidden));
-      toggle.textContent = panel.hidden ? "Open Spotify player" : "Close Spotify player";
+      toggle.textContent = panel.hidden ? "Open player" : "Close player";
       if (panel.hidden) {
         const player = get("spotify-player");
         player.dataset.src = player.getAttribute("src") || player.dataset.src || "";
@@ -491,14 +512,14 @@
       return;
     }
 
-    setStatus("training-tier", label(tier) + " membership");
+    setStatus("training-tier", label(tier));
     setStatus("training-profile", goals[profile.goal] + " · " + profile.days + " training days per week · " + profile.duration + " minutes per session");
     get("training-edit-profile").href = "onboarding.html?plan=" + tier;
     get("dashboardContent").style.display = "block";
     loading.remove();
 
     const schedule = (async () => {
-      for (const file of ["exercise-library.js", "workout-tracker.js", "workout.js?v=2", "workout-history.js", "personal-records.js"]) await loadScript(file);
+      for (const file of ["exercise-library.js", "workout-tracker.js", "workout.js?v=3", "workout-history.js", "personal-records.js"]) await loadScript(file);
     })().catch(error => {
       console.error(error);
       setStatus("workoutPlanSection", "The workout tools could not load. Refresh to try again.");
