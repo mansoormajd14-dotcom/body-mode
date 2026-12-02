@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>Workout Music | Body Mode</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="spotify-player.css">
   <script src="spotify-player.js" defer></script>
+  <script src="spotify-config.js" defer></script>
+  <script src="spotify-account.js" defer></script>
   <link rel="stylesheet" href="/buttons.css">
 </head>
 <body>
@@ -16,6 +19,15 @@
       <a href="courses.html">Courses</a>
     </nav>
     <h1>Workout music</h1>
+    <section id="spotify-account" class="music-panel" aria-labelledby="spotify-account-title" hidden>
+      <h2 id="spotify-account-title">Your Spotify playlists</h2>
+      <p>Body Mode requests read-only access to your playlists. Playlist names and the access token stay in this page for your session. You can disconnect at any time.</p>
+      <button id="spotify-connect" type="button">Sign in with Spotify</button>
+      <button id="spotify-disconnect" type="button" hidden>Disconnect Spotify</button>
+      <p id="spotify-account-status" role="status"></p>
+      <ul id="spotify-playlists"></ul>
+      <button id="spotify-more" type="button" hidden>Load more playlists</button>
+    </section>
     <section class="music-panel" aria-label="Spotify player">
       <iframe id="spotify-player" title="Spotify player" height="352"
         src="https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP?theme=0"

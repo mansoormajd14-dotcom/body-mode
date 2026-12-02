@@ -434,7 +434,7 @@
 
   async function renderMusic() {
     get("training-music").innerHTML = `
-      <h2>Spotify</h2><button id="training-spotify" type="button">Open Spotify player</button>
+      <h2>Spotify</h2><a class="btn" href="music.html">Spotify playlists</a> <button id="training-spotify" type="button">Open Spotify player</button>
       <div id="training-spotify-panel" hidden>
         <iframe id="spotify-player" title="Spotify player" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         <form id="spotify-form"><label for="spotify-url">Spotify track, album, or playlist link</label>

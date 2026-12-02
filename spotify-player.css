@@ -13,3 +13,9 @@
 #spotify-open { color: #edc563; padding: 0.55rem; }
 #spotify-status { color: #edc563; }
 #spotify-status:empty { display: none; }
+
+#spotify-account { margin-bottom: 1rem; }
+#spotify-playlists { padding-inline-start: 1.25rem; }
+#spotify-playlists li { margin: .6rem 0; overflow-wrap: anywhere; }
+#spotify-playlists a { text-decoration: underline; color: #edc563; }
+#spotify-playlists button { margin-inline-start: .6rem; }
