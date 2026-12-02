@@ -29,7 +29,8 @@
       <button id="spotify-more" type="button" hidden>Load more playlists</button>
     </section>
     <section class="music-panel" aria-label="Spotify player">
-      <iframe id="spotify-player" title="Spotify player" height="352"
+      <p class="spotify-playback-help">Track skipping or no audio? <a id="spotify-open" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank" rel="noopener noreferrer">Open this selection in Spotify</a>.</p>
+      <iframe id="spotify-player" allowfullscreen referrerpolicy="strict-origin" title="Spotify player" height="352"
         src="https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP?theme=0"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
       <form id="spotify-form">
@@ -42,7 +43,7 @@
       <p id="spotify-status" role="status"></p>
       <div class="spotify-links">
         <button id="spotify-default" type="button">Beast Mode playlist</button>
-        <a id="spotify-open" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank" rel="noopener">Open in Spotify</a>
+
       </div>
     </section>
   </main>

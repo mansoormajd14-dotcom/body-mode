@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "bodymode-shell-v14";
+const CACHE_NAME = "bodymode-shell-v15";
 const APP_SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
   "/style.css", "/style.css?v=2", "/buttons.css", "/buttons.css?v=2", "/presentation.css?v=2", "/presentation.js?v=2", "/translations.js", "/supabase.js", "/supabase.js?v=2", "/pwa.js", "/pwa.js?v=2", "/page-language.js",
