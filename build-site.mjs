@@ -12,6 +12,6 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
 }
 await copyFile(new URL('ai-coach/ai.html', root), new URL('ai-coach/ai.html', output));
 
-const clientId = process.env.BODYMODE_SPOTIFY_CLIENT_ID || "";
+const clientId = process.env.BODYMODE_SPOTIFY_CLIENT_ID || "513e5e80a39a4fd9b22b502570d296a5";
 if (clientId && !/^[a-f0-9]{32}$/i.test(clientId)) throw new Error("Invalid Spotify Client ID");
 await writeFile(new URL("spotify-config.js", output), "window.BodyModeSpotifyClientId = " + JSON.stringify(clientId) + ";\n");
