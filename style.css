@@ -234,3 +234,15 @@ body[data-auth-page] { overflow-wrap: anywhere; }
 .course-library article ol { padding-inline-start: 1.5rem; }
 .course-library article li { padding: 0.25rem 0; }
 .course-library .music-link span { color: #c4bda9; font-size: 0.875rem; }
+
+.course-list-heading { font-size: 1.25rem; margin: 1.75rem 0 0.75rem; color: #edc563; }
+.course-lesson-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.course-library .course-lesson-card { display: grid; gap: 0.45rem; height: 100%; padding: 1.1rem; color: #fff3dc; background: #1b1915; border: 1px solid #4b3f26; border-radius: 0.85rem; text-decoration: none; }
+.course-library .course-lesson-card:hover, .course-library .course-lesson-card:focus-visible { background: #2b2417; border-color: #edc563; }
+.course-library .course-lesson-card:focus-visible { outline: 2px solid #edc563; outline-offset: 3px; }
+.course-lesson-number { color: #edc563; font-size: 0.875rem; }
+.course-library .lesson-reading { max-width: 46rem; padding: clamp(1rem, 4vw, 2rem); }
+.lesson-reading .eyebrow { margin: 0 0 0.85rem; }
+.lesson-reading ol { display: grid; gap: 0.7rem; }
+.lesson-reading li { max-width: 64ch; }
+@media (max-width: 540px) { .course-lesson-list { grid-template-columns: 1fr; } }

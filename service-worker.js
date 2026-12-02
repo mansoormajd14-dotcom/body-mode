@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "bodymode-shell-v9";
+const CACHE_NAME = "bodymode-shell-v10";
 const APP_SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
-  "/style.css", "/buttons.css", "/buttons.css?v=2", "/translations.js", "/supabase.js", "/pwa.js", "/page-language.js",
+  "/style.css", "/style.css?v=2", "/buttons.css", "/buttons.css?v=2", "/translations.js", "/supabase.js", "/pwa.js", "/page-language.js",
   "/exercise-library.js", "/workout-tracker.js", "/workout.js", "/workout-history.js", "/personal-records.js",
   "/dashboard.html", "/onboarding.html",
-  "/billing.html", "/courses.html", "/courses.js", "/lesson.html", "/music.html", "/spotify-player.js", "/spotify-player.css", "/exercises.html", "/community.html",
+  "/billing.html", "/courses.html", "/courses.js?v=2", "/lesson.html", "/music.html", "/spotify-player.js", "/spotify-player.css", "/exercises.html", "/community.html",
   "/ai-coach/ai.html"
 ];
 
