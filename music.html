@@ -6,10 +6,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Workout Music | Body Mode</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="spotify-player.css">
+  <link rel="stylesheet" href="spotify-player.css?v=2">
   <script src="spotify-player.js" defer></script>
   <script src="spotify-config.js" defer></script>
-  <script src="spotify-account.js" defer></script>
+  <script src="spotify-account.js?v=2" defer></script>
   <link rel="stylesheet" href="/buttons.css">
 </head>
 <body>
@@ -27,6 +27,12 @@
       <p id="spotify-account-status" role="status"></p>
       <ul id="spotify-playlists"></ul>
       <button id="spotify-more" type="button" hidden>Load more playlists</button>
+      <section id="spotify-songs" aria-labelledby="spotify-song-title" hidden>
+        <h3 id="spotify-song-title" tabindex="-1"></h3>
+        <p id="spotify-song-status" role="status"></p>
+        <ul id="spotify-song-list"></ul>
+        <button id="spotify-song-more" type="button" hidden>Load more songs</button>
+      </section>
     </section>
     <section class="music-panel" aria-label="Spotify player">
       <p class="spotify-playback-help">Track skipping or no audio? <a id="spotify-open" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank" rel="noopener noreferrer">Open this selection in Spotify</a>.</p>

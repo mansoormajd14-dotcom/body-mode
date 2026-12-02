@@ -16,6 +16,8 @@
 
 #spotify-account { margin-bottom: 1rem; }
 #spotify-playlists { padding-inline-start: 1.25rem; }
-#spotify-playlists li { margin: .6rem 0; overflow-wrap: anywhere; }
-#spotify-playlists a { text-decoration: underline; color: #edc563; }
-#spotify-playlists button { margin-inline-start: .6rem; }
+:is(#spotify-playlists, #spotify-song-list) li { margin: .6rem 0; overflow-wrap: anywhere; }
+:is(#spotify-playlists, #spotify-song-list) a { text-decoration: underline; color: #edc563; }
+:is(#spotify-playlists, #spotify-song-list) button { margin-inline-start: .6rem; }
+
+#spotify-songs { border-top: 1px solid #49402c; margin-top: 1rem; }

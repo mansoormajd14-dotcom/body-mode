@@ -16,6 +16,9 @@
   let token;
   let expiresAt;
   let offset = 0;
+  let selectedPlaylist;
+  let songOffset = 0;
+  let songRequest = 0;
 
   panel.hidden = false;
 
@@ -29,6 +32,11 @@
     expiresAt = undefined;
     offset = 0;
     list.replaceChildren();
+    selectedPlaylist = undefined;
+    songRequest++;
+    get("spotify-songs").hidden = true;
+    get("spotify-song-list").replaceChildren();
+    get("spotify-song-title").textContent = "";
     more.hidden = true;
     connect.hidden = false;
     disconnect.hidden = true;
@@ -88,6 +96,12 @@
         anchor.rel = "noopener noreferrer";
         anchor.textContent = playlist.name || "Spotify playlist";
         item.append(anchor);
+        const browse = document.createElement("button");
+        browse.type = "button";
+        browse.textContent = "Choose song";
+        browse.setAttribute("aria-label", "Choose a song from " + anchor.textContent);
+        browse.addEventListener("click", () => selectPlaylist(playlist));
+        item.append(browse);
         if (playlist.public === true) {
           const play = document.createElement("button");
           play.type = "button";
@@ -96,6 +110,7 @@
           play.addEventListener("click", () => {
             get("spotify-url").value = anchor.href;
             get("spotify-form").requestSubmit();
+            get("spotify-player").scrollIntoView({ block: "nearest" });
           });
           item.append(play);
         }
@@ -114,6 +129,87 @@
       more.disabled = false;
     }
   }
+
+  const songMore = get("spotify-song-more");
+  const songList = get("spotify-song-list");
+  const songStatus = get("spotify-song-status");
+
+  function selectPlaylist(playlist) {
+    selectedPlaylist = playlist.id;
+    songOffset = 0;
+    songList.replaceChildren();
+    get("spotify-song-title").textContent = playlist.name || "Playlist songs";
+    get("spotify-songs").hidden = false;
+    songMore.hidden = true;
+    get("spotify-song-title").focus();
+    return loadSongs();
+  }
+
+  async function loadSongs() {
+    if (!selectedPlaylist) return;
+    if (!token || Date.now() >= expiresAt) {
+      clearConnection("Your Spotify session expired. Sign in again.");
+      return;
+    }
+    const request = ++songRequest;
+    songMore.disabled = true;
+    songStatus.textContent = "Loading songs…";
+    try {
+      const query = new URLSearchParams({ limit: "30", offset: String(songOffset) });
+      const response = await fetch("https://api.spotify.com/v1/playlists/" + selectedPlaylist + "/items?" + query, {
+        headers: { Authorization: "Bearer " + token }, cache: "no-store"
+      });
+      if (request !== songRequest) return;
+      if (response.status === 401) {
+        clearConnection("Your Spotify session expired. Sign in again.");
+        return;
+      }
+      if (response.status === 403) {
+        songStatus.textContent = "Spotify shares song lists here for playlists you own or collaborate on. Open this playlist in Spotify to choose a song.";
+        return;
+      }
+      if (!response.ok) throw new Error("Could not load songs from Spotify. Try again.");
+      const page = await response.json();
+      if (request !== songRequest) return;
+      for (const entry of page.items || []) {
+        const track = entry.item || entry.track;
+        if (entry.is_local || !track || track.type !== "track" || !/^[A-Za-z0-9]{22}$/.test(track.id)) continue;
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "https://open.spotify.com/track/" + track.id;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = track.name || "Spotify track";
+        const play = document.createElement("button");
+        play.type = "button";
+        play.textContent = "Load song";
+        play.setAttribute("aria-label", "Load " + link.textContent + " in the Spotify player");
+        play.addEventListener("click", () => {
+          get("spotify-url").value = link.href;
+          get("spotify-form").requestSubmit();
+          get("spotify-player").focus();
+          get("spotify-player").scrollIntoView({ block: "nearest" });
+          songStatus.textContent = "Loaded " + link.textContent + ". Press Play in the Spotify player.";
+        });
+        item.append(link, play);
+        songList.append(item);
+      }
+      songOffset += (page.items || []).length;
+      songMore.textContent = "Load more songs";
+      songMore.hidden = !page.next;
+      songStatus.textContent = songList.children.length ? "" : "No Spotify tracks are available on this page of the playlist.";
+    } catch (error) {
+      if (request === songRequest) {
+        songStatus.textContent = error.message;
+        songMore.textContent = "Retry loading songs";
+        songMore.hidden = false;
+      }
+    } finally {
+      if (request === songRequest) songMore.disabled = false;
+    }
+  }
+
+  songMore.addEventListener("click", loadSongs);
 
   more.addEventListener("click", () => {
     more.textContent = "Load more playlists";
