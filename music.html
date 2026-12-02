@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="spotify-player.css?v=2">
   <script src="spotify-player.js" defer></script>
   <script src="spotify-config.js" defer></script>
-  <script src="spotify-account.js?v=2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="/supabase.js" defer></script>
+  <script src="spotify-account.js?v=3" defer></script>
   <link rel="stylesheet" href="/buttons.css">
   <link rel="stylesheet" href="/site-polish.css">
 </head>
@@ -27,7 +29,7 @@
     </nav>
     <section id="spotify-account" class="music-panel" aria-labelledby="spotify-account-title" hidden>
       <h2 id="spotify-account-title">Your Spotify playlists</h2>
-      <p>Body Mode requests read-only access to your playlists. Playlist names and the access token stay in this page for your session. Disconnect clears the session from this page. To revoke access, remove Body Mode in <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">your Spotify account settings</a>.</p>
+      <p>Body Mode requests read-only access to your playlists. Sign in to Body Mode to keep your Spotify connection when you refresh this tab. To revoke access, remove Body Mode in <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">your Spotify account settings</a>.</p>
       <button id="spotify-connect" type="button">Sign in with Spotify</button>
       <button id="spotify-disconnect" type="button" hidden>Disconnect Spotify</button>
       <p id="spotify-account-status" role="status"></p>

@@ -7,6 +7,8 @@
 
   const redirect = new URL("/music.html", location.origin).href;
   const pendingKey = "bodymode.spotify.oauth";
+  const savedKey = "bodymode.spotify.session";
+  const auth = window.supabaseClient?.auth;
   const panel = get("spotify-account");
   const connect = get("spotify-connect");
   const disconnect = get("spotify-disconnect");
@@ -20,7 +22,31 @@
   let songOffset = 0;
   let songRequest = 0;
 
-  panel.hidden = false;
+  let owner = null;
+  let authChanged = false;
+
+  auth?.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION" || !owner || owner === session?.user?.id) return;
+    owner = null;
+    authChanged = true;
+    clearConnection("Sign in to Body Mode to restore your Spotify connection.");
+  });
+
+  function readSavedSession() {
+    try {
+      return JSON.parse(sessionStorage.getItem(savedKey) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  function showConnection(session) {
+    token = session.token;
+    expiresAt = session.expiresAt;
+    connect.hidden = true;
+    disconnect.hidden = false;
+    return loadPlaylists();
+  }
 
   function randomText() {
     return [...crypto.getRandomValues(new Uint8Array(32))]
@@ -28,6 +54,7 @@
   }
 
   function clearConnection(message) {
+    try { sessionStorage.removeItem(savedKey); } catch {}
     token = undefined;
     expiresAt = undefined;
     offset = 0;
@@ -50,7 +77,7 @@
       const state = randomText();
       const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
       const challenge = btoa(String.fromCharCode(...hash)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-      sessionStorage.setItem(pendingKey, JSON.stringify({ verifier, state, started: Date.now() }));
+      sessionStorage.setItem(pendingKey, JSON.stringify({ verifier, state, owner, started: Date.now() }));
       const authorize = new URL("https://accounts.spotify.com/authorize");
       authorize.search = new URLSearchParams({
         client_id: clientId, response_type: "code", redirect_uri: redirect,
@@ -64,7 +91,7 @@
     }
   });
 
-  disconnect.addEventListener("click", () => clearConnection("Spotify disconnected from this page."));
+  disconnect.addEventListener("click", () => clearConnection("Spotify disconnected."));
 
   async function loadPlaylists() {
     if (!token || Date.now() >= expiresAt) {
@@ -217,7 +244,20 @@
   });
 
   const query = new URLSearchParams(location.search);
-  if (!query.has("code") && !query.has("error")) return;
+  try {
+    const result = await auth?.getUser();
+    owner = result?.data?.user?.id || null;
+  } catch {}
+  panel.hidden = false;
+  if (!query.has("code") && !query.has("error")) {
+    const saved = readSavedSession();
+    if (owner && saved?.owner === owner && typeof saved.token === "string" && saved.expiresAt > Date.now()) {
+      await showConnection(saved);
+    } else if (saved) {
+      clearConnection("Sign in with Spotify to see your playlists.");
+    }
+    return;
+  }
   history.replaceState(null, "", location.pathname);
   try {
     const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
@@ -225,6 +265,8 @@
     if (!pending || pending.state !== query.get("state") || Date.now() - pending.started > 10 * 60 * 1000) {
       throw new Error("This Spotify sign-in session could not be verified. Start again.");
     }
+    const connectingOwner = pending.owner ?? null;
+    if (connectingOwner !== owner) throw new Error("Your Body Mode account changed. Connect Spotify again.");
     if (query.has("error")) throw new Error("Spotify sign-in was cancelled or declined.");
     connect.disabled = true;
     status.textContent = "Connecting Spotify…";
@@ -241,11 +283,12 @@
     if (typeof session.access_token !== "string" || !Number.isFinite(session.expires_in)) {
       throw new Error("Spotify returned an incomplete session.");
     }
-    token = session.access_token;
-    expiresAt = Date.now() + session.expires_in * 1000;
-    connect.hidden = true;
-    disconnect.hidden = false;
-    await loadPlaylists();
+    if (authChanged || connectingOwner !== owner) throw new Error("Your Body Mode account changed. Connect Spotify again.");
+    const saved = { owner, token: session.access_token, expiresAt: Date.now() + session.expires_in * 1000 };
+    if (owner) {
+      try { sessionStorage.setItem(savedKey, JSON.stringify(saved)); } catch {}
+    }
+    await showConnection(saved);
   } catch (error) {
     status.textContent = error.message;
   } finally {
