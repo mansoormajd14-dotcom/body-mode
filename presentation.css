@@ -46,3 +46,10 @@
 @media (forced-colors: active) {
   .bodymode-hero h1 span:last-child { background: none; color: CanvasText; }
 }
+
+.plan-count { color: #d9c8a6; font-size: 0.95rem; margin: -1.75rem 0 1.5rem; }
+.plan-count span { color: #f7d386; font-weight: 750; font-variant-numeric: tabular-nums; }
+html:not([lang="en"]) .plan-count { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.bodymode-hero) .navbar .logo { animation: cinematic-enter 650ms ease-out both; }
+}
