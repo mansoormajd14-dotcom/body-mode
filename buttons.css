@@ -1,0 +1,89 @@
+:root {
+  --action-gold: linear-gradient(180deg, #ffe09a, #ebba52);
+  --action-gold-hover: linear-gradient(180deg, #ffebba, #f6cc71);
+  --action-dark: linear-gradient(180deg, #2b2821, #1c1a16);
+  --action-dark-hover: linear-gradient(180deg, #3b3324, #272218);
+  --action-focus: #ffe29a;
+}
+
+body :where(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action) {
+  --action-fill: var(--action-dark);
+  --action-hover: var(--action-dark-hover);
+  --action-ink: #fff1d3;
+  --action-border: #685733;
+}
+
+body :is(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action) {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  border: 1px solid var(--action-border);
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 #ffffff14, 0 2px 4px #0004;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, translate 150ms ease;
+}
+
+body :is(.btn:not(.secondary), .form-btn.primary, .auth-card button[type="submit"],
+  .ai-card button, .chat-input button, .spotify-input button, .bmw-button:not(.secondary),
+  .bm-tracker-action, .bm-install, .bm-start, .card > button, .gold-nav-link,
+  [aria-pressed="true"], [aria-current="page"]) {
+  --action-fill: var(--action-gold);
+  --action-hover: var(--action-gold-hover);
+  --action-ink: #241700;
+  --action-border: #eac16a;
+}
+
+body :is(.text-button, .bm-tracker-delete) {
+  --action-fill: linear-gradient(180deg, #392421, #261919);
+  --action-hover: linear-gradient(180deg, #52302a, #371f1c);
+  --action-ink: #ffd1c8;
+  --action-border: #a35f53;
+}
+
+body :is(.bmh5-option, .bmpr2-option) {
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+body :is(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action):is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) {
+  background: var(--action-hover);
+  color: var(--action-ink);
+  border-color: var(--action-focus);
+  box-shadow: 0 3px 9px #0006;
+}
+
+body :is(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action):focus-visible {
+  outline: 2px solid var(--action-focus);
+  outline-offset: 3px;
+}
+
+body :is(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action):active:not(:disabled):not([aria-disabled="true"]) {
+  translate: 0 1px;
+  box-shadow: inset 0 1px 4px #0005;
+}
+
+body :is(button:disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+body .course-library .lesson-action {
+  color: var(--action-ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+}
+
+body .course-library .lesson-action:hover { color: var(--action-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  body :where(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .lesson-action) {
+    transition: none;
+    translate: none !important;
+  }
+}

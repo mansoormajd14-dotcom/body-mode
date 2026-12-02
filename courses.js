@@ -26,7 +26,9 @@
 
   title.textContent = reading ? "Lesson" : planTitle(plan) + " course";
   if (reading) {
-    nav.append(link("Back to " + planTitle(plan) + " lessons", listing));
+    const back = link("Back to " + planTitle(plan) + " lessons", listing);
+    back.className = "lesson-action";
+    nav.append(back);
   } else {
     for (const tier of BODY_MODE_PLANS) {
       const anchor = link(planTitle(tier), "courses.html?plan=" + tier);
@@ -80,6 +82,7 @@
       pagination.setAttribute("aria-label", "Lesson navigation");
       if (index > 0) pagination.append(link("Previous lesson", lessonHref(result.data[index - 1])));
       if (index + 1 < result.data.length) pagination.append(link("Next lesson", lessonHref(result.data[index + 1])));
+      for (const anchor of pagination.children) anchor.className = "lesson-action";
       lessons.append(pagination);
     } else {
       for (const tier of BODY_MODE_PLANS) {
