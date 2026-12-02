@@ -7,6 +7,8 @@
   <title>Body Mode | Transform Yourself</title>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="presentation.css">
+  <script src="presentation.js" defer></script>
 
   <script src="translations.js" defer></script>
   <script src="page-language.js" defer></script>
@@ -95,8 +97,8 @@
       <a href="music.html">Music</a>
       <a href="#home" data-i18n="home">Home</a>
 
-      <a href="#courses" data-i18n="programs">
-        Programs
+      <a href="courses.html">
+        Courses
       </a>
 
       <a href="#about" data-i18n="about">
@@ -153,6 +155,7 @@
   <main>
 
     <section class="hero bodymode-hero" id="home">
+      <div class="hero-atmosphere" aria-hidden="true"></div>
       <div class="hero-content">
 
         <p class="eyebrow" data-i18n="eyebrow">
@@ -270,7 +273,7 @@
       </div>
     </section>
 
-    <section class="about" id="about">
+    <section class="about" id="about" data-reveal>
 
       <p class="eyebrow" data-i18n="aboutEyebrow">
         MORE THAN A WORKOUT

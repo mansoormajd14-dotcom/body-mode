@@ -4,6 +4,7 @@
   const params = new URLSearchParams(location.search);
   const plan = BODY_MODE_PLANS.includes(params.get("plan")) ? params.get("plan") : "beginner";
   const reading = document.body.hasAttribute("data-lesson-page");
+  if (!reading && !document.documentElement.classList.contains("show-course-library")) return;
   const tier = reading && BODY_MODE_PLANS.includes(params.get("tier")) ? params.get("tier") : plan;
   const listing = "courses.html?plan=" + tier;
   const planTitle = value => value[0].toUpperCase() + value.slice(1);

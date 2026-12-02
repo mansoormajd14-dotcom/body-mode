@@ -8,10 +8,100 @@
   <script src="/pwa.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase.js" defer></script>
-  <script src="courses.js?v=2" defer></script>
+  <script>if (["beginner", "pro", "premium"].includes(new URLSearchParams(location.search).get("plan"))) document.documentElement.classList.add("show-course-library");</script>
+  <script src="courses.js?v=3" defer></script>
+  <link rel="stylesheet" href="presentation.css">
+  <script src="presentation.js" defer></script>
   <link rel="stylesheet" href="/buttons.css">
 </head>
 <body>
+  <header class="navbar plan-catalog-header">
+    <a class="logo" href="index.html">⚡ BODY<span>MODE</span></a>
+    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="courses.html" aria-current="page">Courses</a></nav>
+  </header>
+  <main class="courses plan-catalog">
+    <h1>Courses</h1>
+      <div class="course-grid">
+
+        <article class="course-card">
+          <h3>BEGINNER</h3>
+
+          <ul class="plan-features">
+            <li>Personalized workouts</li>
+            <li>Nutrition guidance</li>
+            <li>Basic AI coaching</li>
+            <li>Progress tracking</li>
+            <li>Four Beginner lessons</li>
+          </ul>
+
+          <div class="price" data-price="29">
+            ₪29 / month
+          </div>
+
+          <a
+            href="courses.html?plan=beginner"
+            class="btn course-btn"
+            data-join="beginner"
+          >
+            JOIN BEGINNER →
+          </a>
+        </article>
+
+        <article class="course-card featured">
+
+          <div class="tag">
+            MOST POPULAR
+          </div>
+
+          <h3>PRO</h3>
+
+          <ul class="plan-features">
+            <li>Everything in Beginner: personalized workouts, nutrition guidance, basic AI coaching, progress tracking, and Beginner lessons</li>
+            <li>Four-week strength block</li>
+            <li>Plateau troubleshooting</li>
+            <li>Meal photo logging</li>
+            <li>Training statistics</li>
+          </ul>
+
+          <div class="price" data-price="49">
+            ₪49 / month
+          </div>
+
+          <a
+            href="courses.html?plan=pro"
+            class="btn course-btn"
+            data-join="pro"
+          >
+            JOIN PRO →
+          </a>
+        </article>
+
+        <article class="course-card">
+          <h3>PREMIUM</h3>
+
+          <ul class="plan-features">
+            <li>Everything in Beginner and Pro: personalized workouts, nutrition guidance, basic AI coaching, progress tracking, strength programming, plateau troubleshooting, meal photo logging, and training statistics</li>
+            <li>Calisthenics practice</li>
+            <li>Daily coaching check-ins</li>
+            <li>Grocery planning</li>
+            <li>Weekly performance reviews</li>
+          </ul>
+
+          <div class="price" data-price="79">
+            ₪79 / month
+          </div>
+
+          <a
+            href="courses.html?plan=premium"
+            class="btn course-btn"
+            data-join="premium"
+          >
+            JOIN PREMIUM →
+          </a>
+        </article>
+
+      </div>
+  </main>
   <main class="course-library">
     <a href="index.html">Body Mode</a>
     <h1 id="course-title">Courses</h1>
