@@ -25,7 +25,7 @@ body :is(button, .btn, .nav-btn, .auth-nav-btn, .gold-nav-link, #logoutBtn, .les
   transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, translate 150ms ease;
 }
 
-body :is(.btn:not(.secondary), .form-btn.primary, .auth-card button[type="submit"],
+body :is(.btn:not(.secondary), .auth-nav-btn.nav-btn, .form-btn.primary, .auth-card button[type="submit"],
   .ai-card button, .chat-input button, .spotify-input button, .bmw-button:not(.secondary),
   .bm-tracker-action, .bm-install, .bm-start, .card > button, .gold-nav-link,
   [aria-pressed="true"], [aria-current="page"]) {
