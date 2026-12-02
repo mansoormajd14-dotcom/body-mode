@@ -1,5 +1,6 @@
 "use strict";
 
+(() => {
 const byId = id => document.getElementById(id);
 
 function loadSpotify(value) {
@@ -26,3 +27,5 @@ byId("spotify-form").addEventListener("submit", event => {
 });
 byId("spotify-default").addEventListener("click", () =>
   loadSpotify("https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP"));
+
+})();

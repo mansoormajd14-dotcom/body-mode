@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0b0b">
-  <title>Exercises | Body Mode</title>
+  <title>Training center | Body Mode</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <script src="/pwa.js" defer></script>
+  <script src="/pwa.js?v=2" defer></script>
   <style>
     .page-shell{max-width:1080px;margin:auto;padding:34px 6% 72px}
     .page-intro{padding:20px 0 8px}
@@ -37,6 +37,7 @@
     @media(max-width:650px){.page-shell{padding:25px 5% 60px}.navbar{gap:12px}}
   </style>
   <link rel="stylesheet" href="/buttons.css">
+  <link rel="stylesheet" href="training-center.css">
 </head>
 <body>
   <header class="navbar">
@@ -50,46 +51,40 @@
     </nav>
   </header>
   <div id="exerciseLoading" role="status">Checking your course access…</div>
-  <main id="dashboardContent" class="page-shell">
+  <main id="dashboardContent" class="page-shell" data-training-center>
     <section class="page-intro">
-      <p class="eyebrow" data-page-en="YOUR WORKOUT" data-page-ar="تمرينك">YOUR WORKOUT</p>
-      <h1><span data-page-en="Today's plan" data-page-ar="خطة اليوم">Today's plan</span></h1>
-      <p data-page-en="Follow the exercises below one step at a time. Tap a movement to see its instructions, then record your sets as you go." data-page-ar="اتبع التمارين أدناه خطوة خطوة. اضغط على أي تمرين لعرض تعليماته، ثم سجّل مجموعاتك أثناء التدريب.">Follow the exercises below one step at a time. Tap a movement to see its instructions, then record your sets as you go.</p>
+      <p class="eyebrow" id="training-tier"></p>
+      <h1>Training center</h1>
+      <p id="training-profile"></p>
+      <nav class="training-jumps" aria-label="Training center sections">
+        <a href="#workoutPlanSection">Workout</a><a href="#training-nutrition">Nutrition</a><a href="#training-progress">Progress</a><a href="#training-coach">Coach</a><a href="#training-music">Spotify</a>
+      </nav>
+      <a href="onboarding.html" id="training-edit-profile">Edit fitness profile</a>
     </section>
     <div class="exercise-notice" data-page-en="Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level." data-page-ar="اختر وزنًا وعدد تكرارات يمكنك التحكم بهما. توقّف إذا شعرت بألم حاد، وعدّل الحركة بما يناسب مستواك.">Choose a weight and reps that feel controlled. Stop if you feel sharp pain, and adjust any movement to your level.</div>
+    <button type="button" id="open-training-timer" class="btn secondary">Rest timer</button>
     <section id="workoutPlanSection" aria-live="polite"></section>
-    <details class="exercise-extras">
+    <section id="training-nutrition" class="training-panel"></section>
+    <section id="training-progress" class="training-panel">
+      <h2>Progress and personal records</h2>
+      <div id="training-performance"></div>
+    <details class="exercise-extras" open>
       <summary data-page-en="Training history" data-page-ar="سجل التمارين">Training history</summary>
       <section id="workoutHistorySection"></section>
     </details>
-    <details class="exercise-extras">
+    <details class="exercise-extras" open>
       <summary data-page-en="Personal records" data-page-ar="أرقامك الشخصية">Personal records</summary>
       <section id="bodymodePersonalRecords"></section>
     </details>
+    </section>
+    <section id="training-premium" class="training-panel" hidden></section>
+    <section id="training-coach" class="training-panel"></section>
+    <section id="training-music" class="training-panel"></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
+  <script src="supabase.js?v=2"></script>
   <script src="translations.js"></script>
   <script src="page-language.js"></script>
-  <script>
-    (async function(){
-      const loading=document.getElementById('exerciseLoading');
-      const next='exercises.html';
-      const tr=(en,ar)=>window.bodyModePageText?window.bodyModePageText(en,ar):en;
-      try{
-        const {data:{user},error}=await supabaseClient.auth.getUser();
-        if(error&&!isMissingBodyModeSession(error))throw error;
-        if(!user){location.replace('login.html?next='+encodeURIComponent(next));return;}
-        const access=await supabaseClient.rpc('has_course_access');
-        if(access.error)throw access.error;
-        if(access.data!==true){location.replace('billing.html?from=exercises');return;}
-        const page=document.getElementById('dashboardContent');
-        page.style.display='block'; loading.remove();
-        ['exercise-library.js','workout-tracker.js','workout.js','workout-history.js','personal-records.js'].forEach(src=>{
-          const script=document.createElement('script');script.src=src;script.async=false;document.body.appendChild(script);
-        });
-      }catch(error){console.error('Exercise access check failed:',error);loading.textContent=tr('We could not confirm course access. Please refresh or return to your courses.','تعذّر التحقق من صلاحية الدورات. حدّث الصفحة أو ارجع إلى الدورات.');}
-    })();
-  </script>
+  <script src="training-center.js"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@ function bodyModeSafeNext(value, fallback = 'dashboard.html') {
     if (!BODY_MODE_PLANS.includes(plan) || !BODY_MODE_PLANS.includes(tier) || !/^[1-9][0-9]*$/.test(lesson || '')) return fallback;
     return page + '?' + new URLSearchParams({ plan, tier, lesson });
   }
-  return ['billing.html', 'courses.html'].includes(page) && BODY_MODE_PLANS.includes(plan)
+  return ['billing.html', 'courses.html', 'exercises.html', 'onboarding.html'].includes(page) && BODY_MODE_PLANS.includes(plan)
     ? page + '?plan=' + plan
     : page;
 }

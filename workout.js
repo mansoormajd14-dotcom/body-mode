@@ -1000,6 +1000,8 @@
     }
   }
 
+  let selectedTrainingDay = (new Date().getDay() + 6) % 7;
+
   function renderPlan(data) {
     const dashboard = document.getElementById(
       "dashboardContent"
@@ -1107,7 +1109,32 @@
 
     const grid = create("div", "bmw-grid");
 
+    const picker = create("div", "training-week");
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "Weekly training schedule");
+    section.appendChild(picker);
+    const today = (new Date().getDay() + 6) % 7;
+
+    if (dashboard.hasAttribute("data-training-center")) {
+      grid.classList.add("training-day-view");
+      schedule.forEach((session, dayIndex) => {
+        const label = text.days[dayIndex] + (dayIndex === today ? " · Today" : "");
+        const button = create("button", "training-day-button", label);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(dayIndex === selectedTrainingDay));
+        button.appendChild(create("small", "", session ? (text.labels[session.type] || session.type) : text.rest));
+        button.addEventListener("click", () => {
+          if (dayIndex === selectedTrainingDay) return;
+          selectedTrainingDay = dayIndex;
+          renderPlan(profile);
+          document.querySelectorAll(".training-day-button")[dayIndex]?.focus();
+        });
+        picker.appendChild(button);
+      });
+    }
+
     schedule.forEach((session, dayIndex) => {
+      if (dashboard.hasAttribute("data-training-center") && dayIndex !== selectedTrainingDay) return;
       const card = create("article", "bmw-day");
 
       card.appendChild(
@@ -1143,6 +1170,7 @@
           data
         );
 
+        const lighter = dayIndex === today && dashboard.hasAttribute("data-training-center") && window.BodyModeTrainingLighter;
         exercises.forEach((exercise, index) => {
           const key = [
             data.split || "auto",
@@ -1151,7 +1179,7 @@
           ].join(":");
 
           renderExercise(
-            exercise,
+            lighter ? { ...exercise, sets: Math.max(1, exercise.sets - 1) } : exercise,
             key,
             card,
             workoutKey
@@ -1163,6 +1191,7 @@
     });
 
     section.appendChild(grid);
+    window.dispatchEvent(new Event("bodymode:workoutplanupdated"));
   }
 
   async function loadPlan() {

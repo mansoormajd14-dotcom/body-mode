@@ -133,11 +133,16 @@
     }
   });
 
-  timerButton.addEventListener("click", function () {
+  var timerOpener = timerButton;
+  function openTimer(event) {
+    timerOpener = event.currentTarget;
     modal.hidden = false;
     drawTime();
     startButton.focus();
-  });
+  }
+  timerButton.addEventListener("click", openTimer);
+  var inlineTimer = document.getElementById("open-training-timer");
+  if (inlineTimer) inlineTimer.addEventListener("click", openTimer);
   startButton.addEventListener("click", function () {
     if (timerInterval) {
       stopTimer();
@@ -161,7 +166,7 @@
   closeButton.addEventListener("click", function () {
     stopTimer();
     modal.hidden = true;
-    timerButton.focus();
+    timerOpener.focus();
   });
   modal.addEventListener("click", function (event) {
     if (event.target === modal) closeButton.click();

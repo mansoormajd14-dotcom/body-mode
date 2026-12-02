@@ -1,0 +1,25 @@
+.training-jumps, .training-week, .training-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.training-jumps { margin: 1.25rem 0; }
+.training-jumps a, #training-edit-profile { color: #f0c973; text-decoration: underline; text-underline-offset: .2em; }
+.training-panel { background: #17150f; border: 1px solid #584628; border-radius: 1rem; margin: 1.5rem 0; padding: clamp(1rem, 3vw, 1.75rem); }
+.training-panel h2 { margin: 0 0 1rem; font-size: clamp(1.45rem, 4vw, 2rem); }
+.training-panel h3 { margin: 1.4rem 0 .55rem; color: #f0c973; }
+.training-panel p, .training-panel li { line-height: 1.55; }
+.training-panel ul { padding-inline-start: 1.3rem; }
+.training-fields { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); margin: .85rem 0; }
+.training-fields label { display: grid; gap: .35rem; }
+.training-panel :is(input, textarea, select) { width: 100%; min-width: 0; padding: .65rem; border: 1px solid #6b5936; border-radius: .55rem; color: white; background: #151411; font: inherit; }
+.training-panel textarea { min-height: 5rem; resize: vertical; }
+.training-panel [type=checkbox] { width: auto; accent-color: #ebba52; }
+.training-panel button, .training-day-button { min-height: 44px; padding: .6rem .8rem; }
+.training-day-button { flex: 1 0 7.4rem; text-align: start; }
+.training-day-button small { display: block; margin-top: .2rem; }
+#workoutPlanSection .training-day-view { display: block; margin-top: 1rem; }
+.training-panel iframe { display: block; width: 100%; border: 0; border-radius: .75rem; margin-top: 1rem; }
+.training-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .35rem 0; }
+.training-entry span { overflow-wrap: anywhere; }
+.training-totals { color: #ffe29a; font-variant-numeric: tabular-nums; }
+.training-chart { display: grid; gap: .3rem; }
+.training-chart meter { width: min(100%, 18rem); vertical-align: middle; }
+.training-status { color: #ffd077; }
+.training-panel[hidden] { display:none; }
