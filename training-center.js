@@ -453,34 +453,12 @@
     });
   }
 
-  async function renderMusic() {
+  function renderMusic() {
     get("training-music").innerHTML = `
-      <div class="training-music-heading"><div><h2>Spotify</h2><span>Listen while training</span></div><div class="training-actions"><a class="btn secondary" href="music.html">Your playlists</a><button id="training-spotify" type="button">Open player</button></div></div>
-      <div id="training-spotify-panel" hidden>
-        <iframe id="spotify-player" title="Spotify player" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-        <form id="spotify-form"><label for="spotify-url">Spotify track, album, or playlist link</label>
-          <div class="training-fields"><input id="spotify-url" type="url" required placeholder="https://open.spotify.com/…"></div><button type="submit">Load link</button>
-        </form>
-        <p id="spotify-status" role="status"></p><button id="spotify-default" type="button">Beast Mode playlist</button>
-        <a id="spotify-open" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank" rel="noopener">Open in Spotify</a>
+      <div class="training-music-heading">
+        <div><h2>Spotify</h2><span>Keep the music tab open while you train.</span></div>
+        <div class="training-actions"><a class="btn secondary" href="music.html" target="_blank" rel="noopener">Open player (new tab)</a></div>
       </div>`;
-    const toggle = get("training-spotify");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-controls", "training-spotify-panel");
-    toggle.addEventListener("click", async () => {
-      const panel = get("training-spotify-panel");
-      panel.hidden = !panel.hidden;
-      toggle.setAttribute("aria-expanded", String(!panel.hidden));
-      toggle.textContent = panel.hidden ? "Open player" : "Close player";
-      if (panel.hidden) {
-        const player = get("spotify-player");
-        player.dataset.src = player.getAttribute("src") || player.dataset.src || "";
-        player.removeAttribute("src");
-      } else {
-        get("spotify-player").src = get("spotify-player").dataset.src || "https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP?theme=0";
-      }
-    });
-    await loadScript("spotify-player.js?v=2");
   }
 
   try {
@@ -538,7 +516,8 @@
       setStatus("training-nutrition", "Saved training-center entries could not be loaded. Refresh to try again.");
     }
     renderCoach();
-    await Promise.all([schedule, renderMusic()]);
+    renderMusic();
+    await schedule;
   } catch (error) {
     console.error("Training center:", error);
     if (loading.isConnected) loading.textContent = "We could not confirm your training access. Refresh to try again.";
