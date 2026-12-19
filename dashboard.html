@@ -76,20 +76,6 @@
 
     .dash-card.wide { grid-column: span 2; }
 
-    .progress-bar {
-      height: 12px;
-      background: #333;
-      border-radius: 20px;
-      overflow: hidden;
-      margin-top: 20px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0;
-      background: #e8bc50;
-    }
-
     .profile-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -266,13 +252,7 @@
         <div class="icon">📈</div>
         <h3 data-i18n="myProgress">My Progress</h3>
 
-        <p id="progressDescription">
-          Progress tracking is coming soon.
-        </p>
-
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
+        <p id="progressDescription" aria-live="polite"></p>
       </div>
 
       <div class="dash-card">
@@ -380,7 +360,9 @@
         kg: "kg",
         cm: "cm",
         minutes: "min",
-        progressUnavailable: "Training progress tracking is not active yet.",
+        progressLoading: "Loading workout progress…",
+        completedSets: "Completed sets",
+        progressError: "Could not load workout progress.",
         openCoach: "OPEN AI COACH",
         male: "Male",
         female: "Female",
@@ -451,7 +433,9 @@
         kg: "كغم",
         cm: "سم",
         minutes: "دقيقة",
-        progressUnavailable: "متابعة تقدم التمارين لسه مش مفعّلة.",
+        progressLoading: "جارٍ تحميل تقدم التمارين…",
+        completedSets: "المجموعات المكتملة",
+        progressError: "تعذّر تحميل تقدم التمارين.",
         openCoach: "افتح المدرب الذكي",
         male: "ذكر",
         female: "أنثى",
@@ -522,7 +506,9 @@
         kg: "ק״ג",
         cm: "ס״מ",
         minutes: "דקות",
-        progressUnavailable: "מעקב ההתקדמות עדיין לא פעיל.",
+        progressLoading: "טוען התקדמות באימונים…",
+        completedSets: "סטים שהושלמו",
+        progressError: "טעינת ההתקדמות נכשלה.",
         openCoach: "פתיחת מאמן AI",
         male: "זכר",
         female: "נקבה",
@@ -563,6 +549,7 @@
     };
 
     let savedProfile = null;
+    let completedSets;
     let currentUser = null;
     const passwordForm = document.getElementById("account-password");
     passwordForm.addEventListener("submit", async event => {
@@ -646,15 +633,38 @@
       $("profileDetails").appendChild(item);
     }
 
+    function renderProgress() {
+      const description = $("progressDescription");
+      if (completedSets === undefined) {
+        description.textContent = dt("progressLoading");
+      } else if (completedSets === null) {
+        description.textContent = dt("progressError");
+      } else {
+        description.textContent = dt("completedSets") + ": " + completedSets.toLocaleString(document.documentElement.lang || "en");
+      }
+    }
+
+    async function loadProgress(userId) {
+      renderProgress();
+      try {
+        const { count, error } = await supabaseClient.from("workout_sets")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId);
+        if (error) throw error;
+        completedSets = count;
+      } catch (error) {
+        completedSets = null;
+        console.error("Workout progress loading error:", error);
+      }
+      renderProgress();
+    }
+
     function renderDashboard() {
+      renderProgress();
       $("profileHeading").textContent = dt("profileHeading");
       $("goalHeading").textContent = dt("goalHeading");
       $("aiCoachLink").textContent = dt("openCoach");
 
-      $("progressDescription").textContent =
-        dt("progressUnavailable");
-
-      $("progressFill").style.width = "0%";
       $("profileDetails").replaceChildren();
 
       if (!savedProfile) {
@@ -747,6 +757,7 @@
         }
 
         currentUser = data.user;
+        void loadProgress(currentUser.id);
 
         $("userEmail").textContent =
           currentUser.email || dt("loggedIn");
