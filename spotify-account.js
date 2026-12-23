@@ -1,297 +1,182 @@
-"use strict";
-
-(async function () {
-  const get = id => document.getElementById(id);
-  const clientId = window.BodyModeSpotifyClientId;
-  if (!clientId) return;
-
-  const redirect = new URL("/music.html", location.origin).href;
-  const pendingKey = "bodymode.spotify.oauth";
-  const savedKey = "bodymode.spotify.session";
-  const auth = window.supabaseClient?.auth;
-  const panel = get("spotify-account");
-  const connect = get("spotify-connect");
-  const disconnect = get("spotify-disconnect");
-  const list = get("spotify-playlists");
-  const more = get("spotify-more");
-  const status = get("spotify-account-status");
-  let token;
-  let expiresAt;
-  let offset = 0;
-  let selectedPlaylist;
-  let songOffset = 0;
-  let songRequest = 0;
-
-  let owner = null;
-  let authChanged = false;
-
-  auth?.onAuthStateChange((event, session) => {
-    if (event === "INITIAL_SESSION" || !owner || owner === session?.user?.id) return;
-    owner = null;
-    authChanged = true;
-    clearConnection("Sign in to Body Mode to restore your Spotify connection.");
-  });
-
-  function readSavedSession() {
-    try {
-      return JSON.parse(sessionStorage.getItem(savedKey) || "null");
-    } catch {
-      return null;
-    }
-  }
-
-  function showConnection(session) {
-    token = session.token;
-    expiresAt = session.expiresAt;
-    connect.hidden = true;
-    disconnect.hidden = false;
-    return loadPlaylists();
-  }
-
-  function randomText() {
-    return [...crypto.getRandomValues(new Uint8Array(32))]
-      .map(byte => byte.toString(16).padStart(2, "0")).join("");
-  }
-
-  function clearConnection(message) {
-    try { sessionStorage.removeItem(savedKey); } catch {}
-    token = undefined;
-    expiresAt = undefined;
-    offset = 0;
-    list.replaceChildren();
-    selectedPlaylist = undefined;
-    songRequest++;
-    get("spotify-songs").hidden = true;
-    get("spotify-song-list").replaceChildren();
-    get("spotify-song-title").textContent = "";
-    more.hidden = true;
-    connect.hidden = false;
-    disconnect.hidden = true;
-    status.textContent = message;
-  }
-
-  connect.addEventListener("click", async () => {
-    connect.disabled = true;
-    try {
-      const verifier = randomText();
-      const state = randomText();
-      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-      const challenge = btoa(String.fromCharCode(...hash)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-      sessionStorage.setItem(pendingKey, JSON.stringify({ verifier, state, owner, started: Date.now() }));
-      const authorize = new URL("https://accounts.spotify.com/authorize");
-      authorize.search = new URLSearchParams({
-        client_id: clientId, response_type: "code", redirect_uri: redirect,
-        code_challenge_method: "S256", code_challenge: challenge, state,
-        scope: "playlist-read-private playlist-read-collaborative"
-      });
-      location.assign(authorize.href);
-    } catch {
-      status.textContent = "Could not start Spotify sign-in. Try again in a browser that allows session storage.";
-      connect.disabled = false;
-    }
-  });
-
-  disconnect.addEventListener("click", () => clearConnection("Spotify disconnected."));
-
-  async function loadPlaylists() {
-    if (!token || Date.now() >= expiresAt) {
-      clearConnection("Your Spotify session expired. Sign in again.");
-      return;
-    }
-    const activeToken = token;
-    more.disabled = true;
-    try {
-      const response = await fetch("https://api.spotify.com/v1/me/playlists?" + new URLSearchParams({ limit: "30", offset: String(offset) }), {
-        headers: { Authorization: "Bearer " + activeToken }, cache: "no-store"
-      });
-      if (token !== activeToken) return;
-      if (response.status === 401) {
-        clearConnection("Your Spotify session expired. Sign in again.");
-        return;
-      }
-      if (response.status === 403) throw new Error("Spotify has not granted this account playlist access.");
-      if (response.status === 429) throw new Error("Spotify is limiting requests. Try again shortly.");
-      if (!response.ok) throw new Error("Could not load your Spotify playlists.");
-      const page = await response.json();
-      if (token !== activeToken) return;
-      for (const playlist of page.items || []) {
-        if (!playlist || !/^[A-Za-z0-9]{22}$/.test(playlist.id)) continue;
-        const item = document.createElement("li");
-        const anchor = document.createElement("a");
-        anchor.href = "https://open.spotify.com/playlist/" + playlist.id;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        anchor.textContent = playlist.name || "Spotify playlist";
-        item.append(anchor);
-        const browse = document.createElement("button");
-        browse.type = "button";
-        browse.textContent = "Choose song";
-        browse.setAttribute("aria-label", "Choose a song from " + anchor.textContent);
-        browse.addEventListener("click", () => selectPlaylist(playlist));
-        item.append(browse);
-        if (playlist.public === true) {
-          const play = document.createElement("button");
-          play.type = "button";
-          play.textContent = "Load player";
-          play.setAttribute("aria-label", "Load player for " + anchor.textContent);
-          play.addEventListener("click", () => {
-            get("spotify-url").value = anchor.href;
-            get("spotify-form").requestSubmit();
-            get("spotify-player").scrollIntoView({ block: "nearest" });
-          });
-          item.append(play);
-        }
-        list.append(item);
-      }
-      offset += (page.items || []).length;
-      more.hidden = !page.next;
-      status.textContent = list.children.length ? "Choose a playlist." : "No playlists were returned for this account.";
-    } catch (error) {
-      if (token === activeToken) {
-        status.textContent = error.message;
-        more.textContent = "Try again";
-        more.hidden = false;
-      }
-    } finally {
-      more.disabled = false;
-    }
-  }
-
-  const songMore = get("spotify-song-more");
-  const songList = get("spotify-song-list");
-  const songStatus = get("spotify-song-status");
-
-  function selectPlaylist(playlist) {
-    selectedPlaylist = playlist.id;
-    songOffset = 0;
-    songList.replaceChildren();
-    get("spotify-song-title").textContent = playlist.name || "Playlist songs";
-    get("spotify-songs").hidden = false;
-    songMore.hidden = true;
-    get("spotify-song-title").focus();
-    return loadSongs();
-  }
-
-  async function loadSongs() {
-    if (!selectedPlaylist) return;
-    if (!token || Date.now() >= expiresAt) {
-      clearConnection("Your Spotify session expired. Sign in again.");
-      return;
-    }
-    const request = ++songRequest;
-    songMore.disabled = true;
-    songStatus.textContent = "Loading songs…";
-    try {
-      const query = new URLSearchParams({ limit: "30", offset: String(songOffset) });
-      const response = await fetch("https://api.spotify.com/v1/playlists/" + selectedPlaylist + "/items?" + query, {
-        headers: { Authorization: "Bearer " + token }, cache: "no-store"
-      });
-      if (request !== songRequest) return;
-      if (response.status === 401) {
-        clearConnection("Your Spotify session expired. Sign in again.");
-        return;
-      }
-      if (response.status === 403) {
-        songStatus.textContent = "Spotify shares song lists here for playlists you own or collaborate on. Open this playlist in Spotify to choose a song.";
-        return;
-      }
-      if (!response.ok) throw new Error("Could not load songs from Spotify. Try again.");
-      const page = await response.json();
-      if (request !== songRequest) return;
-      for (const entry of page.items || []) {
-        const track = entry.item || entry.track;
-        if (entry.is_local || !track || track.type !== "track" || !/^[A-Za-z0-9]{22}$/.test(track.id)) continue;
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = "https://open.spotify.com/track/" + track.id;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = track.name || "Spotify track";
-        const play = document.createElement("button");
-        play.type = "button";
-        play.textContent = "Load song";
-        play.setAttribute("aria-label", "Load " + link.textContent + " in the Spotify player");
-        play.addEventListener("click", () => {
-          get("spotify-url").value = link.href;
-          get("spotify-form").requestSubmit();
-          get("spotify-player").focus();
-          get("spotify-player").scrollIntoView({ block: "nearest" });
-          songStatus.textContent = "Loaded " + link.textContent + ". Press Play in the Spotify player.";
-        });
-        item.append(link, play);
-        songList.append(item);
-      }
-      songOffset += (page.items || []).length;
-      songMore.textContent = "Load more songs";
-      songMore.hidden = !page.next;
-      songStatus.textContent = songList.children.length ? "" : "No Spotify tracks are available on this page of the playlist.";
-    } catch (error) {
-      if (request === songRequest) {
-        songStatus.textContent = error.message;
-        songMore.textContent = "Retry loading songs";
-        songMore.hidden = false;
-      }
-    } finally {
-      if (request === songRequest) songMore.disabled = false;
-    }
-  }
-
-  songMore.addEventListener("click", loadSongs);
-
-  more.addEventListener("click", () => {
-    more.textContent = "Load more playlists";
-    loadPlaylists();
-  });
-
-  const query = new URLSearchParams(location.search);
-  try {
-    const result = await auth?.getUser();
-    owner = result?.data?.user?.id || null;
-  } catch {}
-  panel.hidden = false;
-  if (!query.has("code") && !query.has("error")) {
-    const saved = readSavedSession();
-    if (owner && saved?.owner === owner && typeof saved.token === "string" && saved.expiresAt > Date.now()) {
-      await showConnection(saved);
-    } else if (saved) {
-      clearConnection("Sign in with Spotify to see your playlists.");
-    }
-    return;
-  }
-  history.replaceState(null, "", location.pathname);
-  try {
-    const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
-    sessionStorage.removeItem(pendingKey);
-    if (!pending || pending.state !== query.get("state") || Date.now() - pending.started > 10 * 60 * 1000) {
-      throw new Error("This Spotify sign-in session could not be verified. Start again.");
-    }
-    const connectingOwner = pending.owner ?? null;
-    if (connectingOwner !== owner) throw new Error("Your Body Mode account changed. Connect Spotify again.");
-    if (query.has("error")) throw new Error("Spotify sign-in was cancelled or declined.");
-    connect.disabled = true;
-    status.textContent = "Connecting Spotify…";
-    const response = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST", cache: "no-store",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: clientId, grant_type: "authorization_code", redirect_uri: redirect,
-        code: query.get("code"), code_verifier: pending.verifier
-      })
-    });
-    if (!response.ok) throw new Error("Spotify sign-in could not be completed. Try again.");
-    const session = await response.json();
-    if (typeof session.access_token !== "string" || !Number.isFinite(session.expires_in)) {
-      throw new Error("Spotify returned an incomplete session.");
-    }
-    if (authChanged || connectingOwner !== owner) throw new Error("Your Body Mode account changed. Connect Spotify again.");
-    const saved = { owner, token: session.access_token, expiresAt: Date.now() + session.expires_in * 1000 };
-    if (owner) {
-      try { sessionStorage.setItem(savedKey, JSON.stringify(saved)); } catch {}
-    }
-    await showConnection(saved);
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    connect.disabled = false;
-  }
+'use strict';
+(async()=>{
+const el=id=>document.getElementById(id),auth=window.supabaseClient.auth,client_id=window.BodyModeSpotifyClientId;
+const connect=el('spotify-connect'),disconnect=el('spotify-disconnect'),status=el('spotify-account-status'),info=el('sp-info'),picker=el('sp-picker'),devices=el('sp-devices'),notice=el('device-status');
+const pendingKey='bodymode.spotify.oauth',savedKey='bodymode.spotify.session',redirect_uri=location.origin+'/music.html';
+let owner,session,renewing,epoch=0,blockUntil=0,playing=null,updated=0,shown=false,busy=false,requestNo=0,pick=null,lists=[],songs=[],playOffset=0,songOffset=0,moreLists=false,moreSongs=false,deviceId='',issue=0,revision=0;
+const secureRandom=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+const valid=id=>/^[A-Za-z0-9]{22}$/.test(id);
+const msg=e=>e?.message||'Spotify could not complete the request.';
+function clear(reason){
+ epoch++;revision++;session=null;playing=null;requestNo++;sessionStorage.removeItem(savedKey);sessionStorage.removeItem(pendingKey);
+ lists=[];songs=[];pick=null;deviceId='';devices.replaceChildren();el('sp-rows').replaceChildren();el('spotify-playlists').replaceChildren();picker.close();
+ el('sp-library').hidden=disconnect.hidden=true;connect.hidden=false;connect.disabled=!owner;status.textContent=reason;
+ window.spotifyReady(null)
+}
+auth.onAuthStateChange((event,s)=>{if(owner&&event!=='INITIAL_SESSION'&&s?.user?.id!==owner){owner=null;clear('Sign in again to connect Spotify.')}});
+async function exchange(params){
+ const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id,...params})});
+ if(!res.ok){if(res.status===400&&params.refresh_token)clear('Please reconnect Spotify.');throw Error('Spotify could not renew or start the session. Try connecting again.')}
+ const r=await res.json();if(!r.access_token||!Number.isFinite(r.expires_in))throw Error('Spotify returned an incomplete session.');
+ return {owner,token:r.access_token,refresh:r.refresh_token||params.refresh_token,expiresAt:Date.now()+r.expires_in*1000}
+}
+function storeSession(s){session=s;sessionStorage.setItem(savedKey,JSON.stringify(s))}
+async function authorized(){
+ if(!session)throw Error('Connect Spotify in Music.');
+ if(session.expiresAt>Date.now()+60000)return session.token;
+ if(!session.refresh){clear('Spotify session expired.');throw Error('Reconnect Spotify in Music.')}
+ if(!renewing){const ver=epoch;renewing=exchange({grant_type:'refresh_token',refresh_token:session.refresh}).then(s=>{if(ver!==epoch)throw Error('Session changed.');storeSession(s);return s.token}).finally(()=>renewing=null)}
+ return renewing
+}
+async function api(path,method='GET',body,retry=true){
+ if(blockUntil>Date.now())throw Error('Spotify is busy. Try again shortly.');
+ const ver=epoch,token=await authorized();
+ const res=await fetch('https://api.spotify.com/v1/'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(ver!==epoch)throw Error('Spotify disconnected.');
+ if(retry&&method==='GET'&&[502,503,504].includes(res.status)){await new Promise(done=>setTimeout(done,900));if(ver!==epoch)throw Error('Spotify disconnected.');return api(path,method,body,false)}
+ if(res.status===401){clear('Reconnect Spotify to continue.');throw Error('Reconnect Spotify to continue.')}
+ if(res.status===429){blockUntil=Date.now()+1000*(+res.headers.get('Retry-After')||30);throw Error('Spotify is limiting requests. Please wait.')}
+ if(res.status===403)throw Error(path.includes('/items?')?'Spotify limits song lists to playlists you own or collaborate on. You can still try Play playlist.':path.includes('player')?'Spotify denied playback. Check Premium and device permissions.':'Spotify denied access. Check the app’s allowed users and permissions.');
+ if(res.status===404)throw Error(path.includes('player')?'Open Spotify on your computer or phone, then refresh devices.':'Spotify could not find this playlist.');
+ if(!res.ok)throw Error('Spotify request failed ('+res.status+'). Try again.');
+ if(res.status===204||method!=='GET')return null;
+ return res.json()
+}
+connect.onclick=async()=>{
+ connect.disabled=true;
+ try{
+ const verifier=secureRandom(),state=secureRandom(),hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+ const code_challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ sessionStorage.setItem(pendingKey,JSON.stringify({owner,verifier,state,started:Date.now()}));
+ sessionStorage.setItem('bm.music.return',String(window.lastMusicPage||0));
+ location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id,redirect_uri,response_type:'code',code_challenge_method:'S256',code_challenge,state,scope:'playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state'}))
+ }catch(e){connect.disabled=false;status.textContent=msg(e)}
+};
+disconnect.onclick=()=>clear('Disconnected. Playback on a remote device may continue.');
+function displayTime(ms){const n=Math.floor((ms||0)/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function draw(){
+ if(!shown)return;
+ const length=playing?.item?.duration_ms||0,elapsed=Math.min(length,(playing?.progress_ms||0)+(playing?.is_playing?Date.now()-updated:0));
+ el('sp-progress').max=length||1;el('sp-progress').value=elapsed;
+ el('sp-time').textContent=displayTime(elapsed);el('sp-length').textContent=displayTime(length)
+}
+function displayState(data){
+ playing=data;updated=Date.now();
+ el('device-track').textContent=data?.item?.name||'Choose a song';
+ el('sp-artist').textContent=[data?.item?.artists?.map(a=>a.name).join(', '),data?.device?.name].filter(Boolean).join(' · ')||'Spotify Connect';
+ for(const op of ['play','pause'])document.querySelector('[data-cmd='+op+']').hidden=op==='play'?!!data?.is_playing:!data?.is_playing;
+ draw()
+}
+async function sync(){
+ if(!session||!shown||busy||document.hidden)return;
+ const n=++issue;
+ try{const data=await api('me/player');if(n!==issue||busy||!shown)return;displayState(data);notice.textContent=data?'':'Choose a track or start Spotify on a device.'}catch(e){notice.textContent=msg(e)}
+}
+window.onDockMode=mode=>{shown=mode==='device';if(shown)draw()};
+setInterval(draw,1000);setInterval(sync,12000);document.addEventListener('visibilitychange',sync);
+async function scan(){
+ try{
+ const data=await api('me/player/devices'),items=(data?.devices||[]).filter(d=>d.id&&!d.is_restricted);
+ devices.replaceChildren(new Option('Active Spotify device',''));
+ for(const d of items)devices.add(new Option(d.name+(d.is_active?' · active':''),d.id));
+ if(!items.some(d=>d.id===deviceId))deviceId='';
+ if(!deviceId&&!items.some(d=>d.is_active)&&items.length===1)deviceId=items[0].id;
+ devices.value=deviceId;
+ el('sp-device-note').textContent=items.length?'':'Open Spotify on your phone or computer, then tap Refresh.'
+ }catch(e){el('sp-device-note').textContent=msg(e)}
+}
+el('sp-rescan').onclick=scan;devices.onchange=()=>{deviceId=devices.value;notice.textContent='Press Play to use the selected device.'};
+async function command(op,body){
+ if(busy)return;busy=true;issue++;
+ try{
+ const target=deviceId?'?device_id='+encodeURIComponent(deviceId):'';
+ await api('me/player/'+op+target,['previous','next'].includes(op)?'POST':'PUT',body);
+ if(!shown)window.openSpotifyDock();picker.close();notice.textContent='Updating playback…';
+ if(playing&&['pause','play'].includes(op)&&!body)displayState({...playing,progress_ms:el('sp-progress').value,is_playing:op==='play'});
+ setTimeout(sync,650);setTimeout(sync,2400)
+ }catch(e){notice.textContent=info.textContent=msg(e);toast(msg(e));if(!deviceId)scan()}finally{busy=false}
+}
+for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>command(b.dataset.cmd);
+function control(text,click){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b}
+window.addDeviceChoice=(row,type,id,playlist)=>{if(session&&valid(id))row.append(control('Play',()=>command('play',type==='track'?(playlist?{context_uri:'spotify:playlist:'+playlist,offset:{uri:'spotify:track:'+id}}:{uris:['spotify:track:'+id]}):{context_uri:'spotify:'+type+':'+id})))};
+function rowButton(title,detail,click){
+ const b=control('',click);b.className='sp-row';
+ const span=document.createElement('span'),btitle=document.createElement('b'),sub=document.createElement('small');btitle.textContent=title;sub.textContent=detail;span.append(btitle,sub);b.append(span,document.createTextNode('›'));return b
+}
+function allLists(){
+ const pinned=[];
+ for(const url of db.spotify||[]){
+  const id=String(url).match(/^https:\/\/open\.spotify\.com\/playlist\/([a-zA-Z0-9]{22})/)?.[1];
+  if(id&&!pinned.some(x=>x.id===id))pinned.push({id,name:db.musicNames?.[url]||lists.find(x=>x.id===id)?.name||'Playlist · '+id.slice(0,7),detail:'Saved in Body Mode'});
+ }
+ return pinned.concat(lists.filter(x=>!pinned.some(y=>y.id===x.id)))
+}
+window.updateSpotifyLists=()=>{if(session)renderLists()};
+function renderRows(){
+ const q=el('sp-search').value.trim().toLowerCase(),rows=el('sp-rows');rows.replaceChildren();
+ let values=pick?songs:allLists();
+ for(const item of values){
+ if(![item.name,item.detail].join(' ').toLowerCase().includes(q))continue;
+ rows.append(rowButton(item.name,item.detail,()=>pick?command('play',{context_uri:'spotify:playlist:'+pick.id,offset:{position:item.position}}):openList(item)))
+ }
+ info.textContent=rows.childElementCount?rows.childElementCount+(pick?' songs':' playlists'):q?'No matches in the loaded list.':'Nothing to show yet.';
+ el('sp-more').hidden=!(pick?moreSongs:moreLists)
+}
+function renderLists(){
+ const holder=el('spotify-playlists');holder.replaceChildren();
+ for(const item of allLists())holder.append(rowButton(item.name,item.detail,()=>openList(item)));
+ el('spotify-more').hidden=!moreLists
+}
+async function loadPage(){
+ const current=pick,ver=++requestNo,offset=pick?songOffset:playOffset;
+ el('sp-more').disabled=el('spotify-more').disabled=true;
+ info.textContent='Loading…';
+ try{
+ const r=await api((current?'playlists/'+current.id+'/items':'me/playlists')+'?limit=20&offset='+offset);
+ if(ver!==requestNo)return;
+ const values=r.items||[];
+ values.forEach((entry,i)=>{
+ const it=current?(entry?.item||entry?.track):entry;
+ if(!it||!valid(it.id)||it.is_local||entry.is_local||it.is_playable===false||current&&it.type!=='track')return;
+ const row={id:it.id,name:it.name||'Untitled',detail:current?[it.artists?.map(a=>a.name).join(', '),displayTime(it.duration_ms)].filter(Boolean).join(' · '):it.owner?.display_name||'Playlist',position:offset+i};
+ if(current)songs.push(row);else if(!lists.some(v=>v.id===row.id))lists.push(row)
+ });
+ if(current){songOffset+=values.length;moreSongs=!!r.next&&values.length>0}else{playOffset+=values.length;moreLists=!!r.next&&values.length>0;renderLists();status.textContent=lists.length?'Select a playlist below.':'No playlists found.'}
+ renderRows()
+ }catch(e){if(ver===requestNo){info.textContent=msg(e);el('sp-more').hidden=false;if(!current){status.textContent=msg(e);el('spotify-more').hidden=false}}}
+ finally{if(ver===requestNo)el('sp-more').disabled=el('spotify-more').disabled=false}
+}
+function openList(item){
+ requestNo++;pick=item;songs=[];songOffset=0;moreSongs=false;
+ if(!shown)window.openSpotifyDock();
+ if(!picker.open)picker.showModal();
+ el('sp-title').translate=!item;el('sp-title').textContent=item?.name||'Your playlists';el('sp-search').value='';el('sp-back').hidden=el('sp-playlist-play').hidden=!pick;
+ el('sp-more').disabled=el('spotify-more').disabled=false;renderRows();picker.scrollTop=0;
+ if(pick||!lists.length)loadPage()
+}
+el('sp-playlist-play').onclick=()=>{if(pick)command('play',{context_uri:'spotify:playlist:'+pick.id})};
+el('sp-close').onclick=()=>picker.close();el('sp-back').onclick=()=>openList(null);
+el('sp-search').oninput=renderRows;
+el('sp-more').onclick=loadPage;el('spotify-more').onclick=()=>{pick=null;loadPage()};
+el('sp-show').onclick=()=>{window.openSpotifyDock();sync()};
+el('sp-pick').onclick=()=>{if(pick&&songs.length)picker.showModal();else openList(null)};
+window.browseSpotify=el('sp-browse').onclick=()=>openList(null);
+const query=new URLSearchParams(sessionStorage.getItem('bm.spotify.callback')||'');sessionStorage.removeItem('bm.spotify.callback');
+try{
+ owner=(await auth.getUser()).data?.user?.id;
+ if(!owner)return;
+ const saved=JSON.parse(sessionStorage.getItem(savedKey)||'null');
+ if(query.has('code')||query.has('error')){
+ const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');sessionStorage.removeItem(pendingKey);
+ if(!pending||pending.state!==query.get('state')||pending.owner!==owner||Date.now()-pending.started>600000)throw Error('Spotify sign-in expired. Please reconnect.');
+ if(query.has('error'))throw Error('Spotify authorization was declined.');
+ const ver=epoch;const sessionData=await exchange({grant_type:'authorization_code',code:query.get('code'),redirect_uri,code_verifier:pending.verifier});
+ if(epoch!==ver||sessionData.owner!==owner)return;storeSession(sessionData)
+ }else if(saved?.owner===owner&&saved.token)session=saved;
+ if(session){
+ await authorized();window.spotifyReady(session);connect.hidden=true;disconnect.hidden=el('sp-library').hidden=false;
+ el('sp-description').textContent='Connected · Choose a playlist or use Songs in the mini player.';
+ status.textContent='Loading playlists…';window.openSpotifyDock();sync();scan();await loadPage()
+ }
+}catch(e){status.textContent=msg(e)}finally{connect.disabled=!owner}
 })();

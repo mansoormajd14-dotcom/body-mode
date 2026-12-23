@@ -1,633 +1,1596 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Body Mode | Training and nutrition</title><meta name="description" content="Build a personalized weekly workout, follow exercise demonstrations and track your nutrition with Body Mode."><meta name="theme-color" content="#11100e"><link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script defer src="/pwa.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#191a18;font:15px Arial,sans-serif}button,select{cursor:pointer;color:inherit;background:none;border:none;font:inherit;font-weight:600}button:hover{opacity:.8}header{border-bottom:1px solid #deded8;background:white}nav,main{width:min(1110px,92%);margin:auto}nav,.line,.row,.links{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{height:76px}.brand,h1,h2{font-weight:1000;letter-spacing:-.055em;margin:0}.brand{font-size:23px;font-style:italic;display:flex;align-items:center;gap:10px}.mark{display:block;transform:skew(-20deg);width:27px;height:24px;background:linear-gradient(90deg,#ff5826 26%,transparent 26% 37%,#ff5826 37% 63%,transparent 63% 74%,#ff5826 74%)}.links button{font-size:14px;color:#656560;padding:10px 16px;border-radius:24px}.links .active{background:#191a18;color:white}.local,small{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}.local:before{content:'●';color:#679762;margin-right:8px}main{padding:32px 0 70px}h2{font-size:28px}h1{font-size:clamp(50px,6.2vw,88px);line-height:1.02;margin:15px 0 10px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin:18px 0}.day{background:white;text-align:left;border-radius:15px;border:1px solid #e1e1da;padding:15px;min-height:84px}.day small{display:block;color:#71736d;margin-bottom:10px}.day.chosen,.primary{background:#191a18;color:white}.chosen small{color:#ff865b}.off{background:transparent;color:#73756d;border-style:dashed}.hero{position:relative;isolation:isolate;background:#ff6334;overflow:hidden;border-radius:23px;padding:34px 40px}.hero svg{position:absolute;right:0;top:0;height:100%;width:55%;z-index:-1}.hero h1{max-width:55%}.hero p{font-weight:600;margin:0 0 25px}.primary,.outline{padding:14px 22px;border-radius:30px}.outline{border:1px solid #cdcec7;padding:10px 17px;font-size:14px}.section{margin:30px 0 15px}.box{background:white;border:1px solid #e2e2db;border-radius:18px;overflow:hidden}.row{padding:20px 24px;gap:20px;text-align:left;width:100%}.row b{flex:1;font-size:17px;letter-spacing:-.4px}.row span{min-width:100px;color:#565951;font-weight:500}.row i{font-style:normal;font-size:22px}.row small,.muted{color:#71736d}details+details{border-top:1px solid #ecece7}summary{cursor:pointer;list-style:none}details[open] i{transform:rotate(45deg)}.cue{padding:0 30px 20px 62px;line-height:1.55;color:#55574e}.form{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:30px}select{display:block;width:100%;margin-top:10px;padding:15px;border-radius:12px;border:1px solid #ddd;background:#f7f7f4}.session{padding:35px;margin:22px 0}.session p{font-size:18px;line-height:1.5;max-width:540px}.sets{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}.sets button{border:1px solid #bbb;padding:16px;border-radius:12px}.sets .done{background:#ff6334;border-color:#ff6334}.bar{height:7px;background:#e4e4df;border-radius:8px;overflow:hidden;margin:16px 0}.bar div{height:100%;background:#ff6334}.notice{line-height:1.5}button:focus-visible,summary:focus-visible{outline:3px solid #3284dc}
+@media(max-width:760px){nav{height:auto;flex-wrap:wrap;padding:16px 0 10px}.links{order:3;width:100%;gap:0}.links button{padding:9px 12px}.local{font-size:10px}main{padding-top:20px}.week{display:flex;overflow:auto;scrollbar-width:none;padding-bottom:4px;margin:12px 0}.day{min-width:99px;font-size:13px;padding:11px;min-height:70px}.hero{padding:23px 19px}.hero svg{width:50%;height:55%;top:auto;bottom:-3%;right:-6%}.hero p{font-size:13px;max-width:58%;line-height:1.5}.hero h1{font-size:39px;max-width:90%}.primary{font-size:14px;padding:13px 16px}h2{font-size:23px}.row{display:grid;grid-template-columns:22px 1fr 1fr 16px;padding:15px 12px;gap:6px}.row b{grid-column:2/4;font-size:16px}.row span{min-width:0;grid-row:2;font-size:13px}.row span:first-of-type{grid-column:2}.row span:last-of-type{grid-column:3}.row i{grid-column:4;grid-row:1}.cue{padding-left:40px}.form{grid-template-columns:1fr;gap:15px;padding:20px}.session{padding:20px}.line{gap:6px}.outline{font-size:12px;padding:10px}.muted{font-size:13px}}
+:root{color-scheme:dark;--gold:#efc46b;--edge:#433923;--fill:linear-gradient(180deg,#ffe09a,#ebba52)}
+body{background:#080808;color:#f8f6f0;font-family:Inter,Arial,sans-serif}
+header{background:#0b0b0b;border-color:#282620}.brand{font-style:normal;letter-spacing:-.8px}.brand svg{width:38px}.brand strong,.local,.row i,.cue button,.day small,.hero small,.accent,.row small{color:var(--gold)}.local:before{color:#efc46b}
+.links button,.muted,.row span,.cue,.day.off small{color:#c2bdb2}.links .active,.outline,.sets button{background:linear-gradient(#2b2821,#1c1a16);color:#ffdfa0;border:1px solid #685733}
+button,.links button,.primary,.outline,.day{border-radius:12px}.primary,.day.chosen,.sets .done{background:var(--fill);color:#18130a;border:1px solid #f7d083}.day.chosen small{color:#563c10}
+.day,.box,select,input{background:#161511;border:1px solid var(--edge)}.day.off{background:#111;color:#b6b4ad;border:1px dashed #393731}.day{padding:14px}.day:hover,.box summary:hover{background-color:#28231a}
+.hero{background:radial-gradient(ellipse at 80% 45%,#69492280,transparent 53%),linear-gradient(110deg,#1d1912,#110f0c);border:1px solid #67522e;border-radius:18px}.hero h1{background:linear-gradient(110deg,#fff3c8,#ebba52);background-clip:text;color:transparent;font-size:clamp(48px,5.7vw,78px)}.hero p{color:#dfd9c9;font-weight:500}
+.hero svg{opacity:.96}.hero svg>g:first-of-type{opacity:.35}.box{background:#131311}.row{padding:18px 23px}details+details{border-color:#302c24}.bar{background:#322e24}.bar div{background:var(--fill)}.cue{padding-bottom:18px}.row i{font-size:21px}.section{margin-top:26px}select,input{color:white;background:#1d1b16;border-color:#59492d}.session h1{font-size:clamp(32px,4vw,54px)}.record{display:grid;grid-template-columns:50px 1fr 1fr 100px;align-items:center;gap:12px;margin:10px 0}.record input{width:100%;padding:12px;border-radius:9px;font-size:16px}.record button{padding:12px 6px}.record label{font-size:12px;color:#d7cbb4;display:grid;gap:5px}.record button,.record b{align-self:end;min-height:43px;display:grid;place-items:center}.record .done{background:#41351c;color:#ffda8b;border:1px solid #af8840}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.stats article{padding:24px}.stats b{display:block;font-size:36px;color:#f4cd7e;margin-bottom:8px}.history{padding:20px;line-height:1.65}.history+.history{border-top:1px solid #383025}.links{gap:6px}.links button{border:1px solid transparent}.links button.active{border-color:#65512d}.day{font-size:14px}.week{grid-template-columns:repeat(7,minmax(0,1fr))}.day.chosen{opacity:1}.day small{font-size:11px}.hero h1{line-height:1.09}.hero .primary{min-width:175px}.row b{overflow-wrap:anywhere}button:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:850px){.links button{padding:9px 8px}.hero h1{font-size:44px}.day{padding:9px}.week{gap:6px}.day{font-size:13px}}
+@media(max-width:760px){.links{gap:1px}.links button{font-size:13px;padding:10px 7px}.brand{font-size:20px}.brand svg{width:32px}.hero h1{font-size:37px;max-width:82%}.hero svg{width:47%;bottom:-4%}.hero .primary{min-width:0}.hero p{max-width:68%;line-height:1.6}.row{padding:16px 12px}.week{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.day{min-width:0;min-height:64px;padding:8px;font-size:12px;overflow-wrap:anywhere}.day small{font-size:10px;margin-bottom:6px}.stats article{padding:12px}.stats b{font-size:24px}.stats{font-size:12px;gap:6px}.record{grid-template-columns:22px 1fr 1fr 70px;gap:7px}.record input{padding:10px 6px}.record button{font-size:13px}.session{padding:16px}.session p{font-size:16px}.line h2{font-size:21px}.section .muted{font-size:12px}.history{padding:14px}.hero{padding:20px 15px}.hero small{letter-spacing:1px}.links button{white-space:nowrap}.local{letter-spacing:1px}}
+body{background:#0b0b0b;--panel:#171715;--line:#32312c;font-size:15px;padding-bottom:55px}header{background:#10100f}nav{height:72px;width:min(1450px,94%)}.brand{cursor:pointer}.workspace{width:min(1450px,96%);margin:auto;display:grid;grid-template-columns:213px minmax(0,1fr);gap:32px}aside{border-right:1px solid #2c2a25;padding:18px 18px 50px 0}aside small{display:block;font-size:10px;color:#9c998f;margin:21px 12px 9px}aside button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;text-align:left;font-size:14px;color:#cccac3;margin:2px 0;border-radius:9px}aside svg{stroke:currentColor;width:18px;height:18px;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}aside .on,aside button:hover{background:#302719;color:#ffda84}main{width:100%;max-width:1120px;padding:33px 13px 55px 0;min-width:0}#menu{display:none}.links{margin-left:auto;margin-right:30px}.links button{font-size:13px}.hero{padding:32px;border-radius:19px}.hero h1{font-size:clamp(42px,4.8vw,72px)}.hero small{display:block}.hero p{max-width:54%;line-height:1.6;margin:10px 0 22px}.hero svg{width:50%}.hero svg>g:first-of-type{opacity:.25}.lead{margin-bottom:23px}.lead h2{font-size:32px}.lead p{margin:7px 0 0;color:#b6b4ac;line-height:1.5}.tiles,.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.columns{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:17px;min-width:0;overflow-wrap:anywhere}.panel h3{margin:0 0 14px;font-size:19px;letter-spacing:-.5px}.panel p,.panel li,.bodycopy{line-height:1.55;color:#cccbc3}.panel small{color:var(--gold)}.panel .num{font-size:34px;font-weight:800;letter-spacing:-1.5px;margin:14px 0 6px}.panel .num span{font-size:14px;font-weight:500;letter-spacing:0;color:#bbb8b0}.tile{text-align:left;position:relative}.tile:after{content:'↗';position:absolute;right:18px;top:16px;color:var(--gold);font-size:19px}.tile:hover{border-color:#c39e53}.tile p{margin:5px 0;font-size:14px;font-weight:400}.panel+.panel{margin-top:16px}.tiles>.panel,.columns>.panel{margin-top:0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 20px}.fields label{display:flex;flex-direction:column;justify-content:end;gap:7px;color:#dedbd1;font-size:14px}input,select,textarea{margin:0;width:100%;min-width:0;background:#0e0e0d;border:1px solid #474237;padding:12px;color:white;font:inherit;border-radius:10px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}.check{display:flex;gap:10px;align-items:center;padding:10px 0}.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}.tools button,.link{font-size:14px;color:#f5d48b;padding:6px 0}.entry{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:13px 0;border-bottom:1px solid #33312a;line-height:1.5;overflow-wrap:anywhere}.entry:last-child{border:0}.entry button{color:var(--gold);font-size:13px}.entry span{color:#bbb9b1;font-size:14px}.entry b{min-width:0}.panel .bar{margin:14px 0 4px}.section{margin:24px 0 12px}.panel summary{cursor:pointer}.stack{display:grid;gap:14px}.space{margin-top:18px}.wide{grid-column:1/-1}.hero .outline{margin-left:8px}#toast{position:fixed;right:20px;bottom:25px;background:#ffe09a;color:#14120c;font-weight:700;border-radius:12px;padding:14px 22px;z-index:20}#toast:empty{display:none}audio{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(580px,94%);z-index:9}.timer{font-size:76px;letter-spacing:-4px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.selected{border-color:#d6ab54}.day{padding:10px}.day small{letter-spacing:.8px}.hero .sub{font-size:clamp(36px,4vw,62px)}.banner{font-size:13px;line-height:1.5;color:#c8c4b9;margin:15px 0}.bubble{padding:14px 16px;background:#25241f;border-radius:12px;margin:12px 0;line-height:1.6;overflow-wrap:anywhere}.bubble.me{background:#382e1c;color:#ffdf99}.panel a{color:var(--gold)}.panel .primary{margin-top:6px}#results{margin-top:15px}.graph{display:flex;gap:7px;align-items:end;height:110px}.graph div{flex:1;background:var(--fill);border-radius:4px;min-width:2px}
+@media(max-width:1050px){.workspace{grid-template-columns:174px minmax(0,1fr);gap:18px}.panel{padding:16px}.tiles,.columns{gap:10px}.day{font-size:12px;padding:7px}.hero{padding:24px}.hero .primary{min-width:0}aside{padding-right:8px}aside button{padding:10px 6px}.links{margin-right:6px}}
+@media(max-width:850px){.workspace{display:block;width:92%}aside{display:none}.open aside{display:grid;grid-template-columns:1fr 1fr;border:0;padding:8px 0 16px}.open aside small{grid-column:1/-1}.open main{display:none}#menu{display:block;border:1px solid #5a4b2f;padding:9px 13px;font-size:13px;color:#f2d18a}.local{display:none}nav{height:auto;padding:15px 0 10px;flex-wrap:wrap;gap:10px}.links{width:100%;order:3;justify-content:space-between;margin:0}.links button{padding:9px 8px}.lead h2{font-size:26px}main{padding:20px 0}.hero{padding:20px}.hero h1{max-width:76%;font-size:41px}.hero svg{width:44%}.tiles{grid-template-columns:1fr 1fr}.tiles .tile:first-child{grid-column:1/-1}.hero p{max-width:64%;font-size:14px}.panel .num{font-size:28px}.day{padding:8px}.hero .outline{margin:10px 0 0}.hero .sub{font-size:32px}}
+@media(max-width:620px){.columns,.tiles{grid-template-columns:1fr}.hero svg{right:-6%;bottom:-3%;width:48%;height:51%}.hero p{max-width:73%;font-size:13px}.hero h1{font-size:35px;max-width:97%}.hero small{font-size:10px}.hero{padding:19px 16px}.section h2{font-size:20px}.panel .num{margin-top:8px}.tile{padding:16px}.fields{gap:10px}.fields label{font-size:13px}.fields input,.fields select{font-size:16px;padding:10px}.lead{margin-bottom:16px}.links button{font-size:12px;padding:9px 5px}.entry{font-size:14px}.timer{font-size:60px}.tools{gap:12px}.tools button{font-size:13px}.form{padding:16px}.hero .primary{font-size:13px}.local{display:none}}
+</style><link rel=stylesheet href="/dock.css">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Body Mode | Transform Yourself</title>
+<style>
+.bm-stage{border:1px solid #82653580;border-radius:24px;overflow:hidden;background:#151512;box-shadow:0 15px 48px #0003;margin-bottom:20px}
+.workspace .bm-stage .bm-arena{border:0;border-radius:0;margin:0;padding:clamp(24px,4vw,46px);background:radial-gradient(ellipse at 84% 54%,#89632a88,transparent 56%),linear-gradient(114deg,#12120f 26%,#262115 72%,#17140f);isolation:isolate}
+.bm-arena:before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(115deg,transparent 0 32px,#ffd37510 33px 34px);mask-image:linear-gradient(90deg,transparent 20%,black)}
+.workspace .bm-arena svg{width:52%;height:100%;top:0;bottom:auto;filter:drop-shadow(0 16px 13px #0008)}
+.bm-arena svg>g:first-of-type{opacity:.42}
+.bm-arena small:before{content:"";display:inline-block;background:#ffda82;border-radius:50%;width:7px;height:7px;margin-inline-end:10px;box-shadow:0 0 12px #ffcd65}
+.workspace .bm-arena h1{letter-spacing:-.035em;max-width:58%;font-size:clamp(38px,5vw,72px);margin:18px 0 12px}
+.workspace .bm-arena p{max-width:53%;line-height:1.6}
+.workspace .bm-edit{background:#15140fe0;border:1px solid #ffd58155;color:#ffe1a4;margin-inline-start:10px;border-radius:12px;padding:13px 15px}
+.bm-stage .bm-dates{display:grid;position:static;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:12px;background:#10100f;border-top:1px solid #ffffff14}
+.bm-dates .bm-date{display:grid;justify-items:center;gap:6px;min-width:0;padding:10px 1px;border-radius:13px;background:#1b1b18;border:1px solid transparent;color:#eee;transition:transform .2s,background .2s}
+.bm-date small{font-size:12px;color:inherit;font-weight:500}.bm-date b{font-size:20px;line-height:1.1}
+.bm-date i{width:38%;height:3px;border-radius:4px;background:linear-gradient(90deg,#ffd47a var(--filled),#78623d var(--filled))}
+.bm-date.bm-off{color:#aaa9a2;background:transparent}.bm-off i{background:#494843;width:10%}
+.bm-date.bm-now{color:#ffda83;border-color:#d8ab55;background:#382b16}.bm-date:hover,.bm-date:focus-visible{background:#49381c;transform:translateY(-3px)}
+.bm-metrics .tile{position:relative;overflow:hidden}.bm-metrics .tile:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffde8f15,transparent 65%);transform:translateX(-100%)}
+.bm-session:hover{color:#ffdb8d;background:#ffd47509}
+@keyframes bm-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bm-lift{50%{translate:0 -7px}}
+@keyframes bm-sweep{to{transform:translateX(110%)}}
+@keyframes bm-glow{50%{box-shadow:0 0 0 6px #ffcd6518,0 0 20px #ffcd65}}
+@media(prefers-reduced-motion:no-preference){
+html:not(.quiet) .bm-stage .bm-date,html:not(.quiet) .bm-metrics .tile{animation:bm-rise .45s var(--delay,.15s) backwards}
+html:not(.quiet) .bm-metrics .tile:nth-child(2){--delay:.24s}html:not(.quiet) .bm-metrics .tile:nth-child(3){--delay:.33s}
+html:not(.quiet) .bm-metrics .tile:hover:after{animation:bm-sweep .75s}
+html:not(.quiet) .bm-arena svg>g:last-child{animation:bm-lift 5s ease-in-out infinite}
+html:not(.quiet) .bm-arena small:before{animation:bm-glow 3s ease-in-out infinite}
+}
+@media(max-width:680px){.workspace .bm-stage .bm-arena{padding:22px 16px}.workspace .bm-stage .bm-arena svg{width:47%;height:62%;top:13%;inset-inline-end:-4%}.workspace .bm-arena h1{font-size:34px;max-width:63%}.workspace .bm-arena p{max-width:58%;font-size:13px}.bm-stage .bm-dates{padding:7px;gap:3px}.bm-date small{font-size:10px}.bm-date b{font-size:16px}.workspace .bm-edit{margin:5px;padding:10px;font-size:12px}.bm-arena button.primary{font-size:13px;padding:12px}}
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="presentation.css?v=2">
-  <script src="presentation.js?v=2" defer></script>
+.workspace .bm-landing h1.sub{font-size:clamp(30px,4.2vw,62px);line-height:1.03;font-weight:950;letter-spacing:-.045em}
+.bm-landing .bm-arena h1.sub{color:#ffe6a5;background:linear-gradient(120deg,#fff9e9,#f1ba49 65%);background-clip:text;-webkit-text-fill-color:transparent}
+.bm-stage .bm-dates{width:auto;height:auto;margin:0;max-width:none}
+@media(max-width:680px){.workspace .bm-landing .bm-arena svg{top:24%;width:42%}.workspace .bm-landing h1.sub{font-size:clamp(24px,6vw,34px);max-width:90%}.bm-stage .bm-arena small{font-size:10px}}
+</style><style>
+body[data-screen]{--beam:#f2bf60;--haze:#b5812929}
+body:is([data-screen=nutrition],[data-screen=recovery],[data-screen=music]){--beam:#9cdec4;--haze:#398c7529}
+body:is([data-screen=coach],[data-screen=community],[data-screen=skills]){--beam:#adbcff;--haze:#6669b330}
+.workspace .bm-banner:not(.auth){isolation:isolate;position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 94% 35%,var(--haze),transparent 70%),linear-gradient(118deg,#1c1a15,#121211);border:1px solid #ffffff18;border-inline-start:3px solid var(--beam);margin:0 0 20px;padding:24px clamp(18px,3vw,32px);padding-inline-end:clamp(145px,23%,232px);min-height:116px;align-content:center;box-shadow:0 12px 32px #0002}
+.workspace .bm-banner.line{flex-wrap:wrap;gap:12px}
+.workspace .bm-banner :is(h2,p){margin:0;max-width:100%;overflow-wrap:anywhere}
+.workspace .bm-banner h2,.workspace h2.bm-banner{color:#ffe0a1;letter-spacing:-.03em;line-height:1.16}
+.workspace .bm-banner p:not(:empty){margin-top:9px;line-height:1.55;color:#c3bfb7}
+.workspace .bm-banner p:empty{display:none}
+.workspace .bm-banner .bm-emblem{position:absolute;pointer-events:none;inset-inline-end:0;top:50%;translate:0 -50%;width:clamp(172px,27%,248px);height:auto;color:var(--beam);z-index:-1}
+.workspace .auth>.bm-emblem{display:none}
+.workspace .bm-banner.line .outline{background:#141411bd}
+.workspace :is(.panel,.box,.coursecard,.lesson-grid>section){border-color:#ffffff19;background-image:linear-gradient(135deg,#ffffff03,transparent 65%);transition:border-color .2s,box-shadow .2s}
+.workspace :is(.panel,.box,.coursecard):focus-within{border-color:#d7ae6073;box-shadow:0 8px 32px #0002}
+.workspace :is(.panel,.box) h3:first-child,.workspace .plan-builder h3{display:flex;gap:10px;align-items:center}
+.workspace :is(.panel,.box) h3:first-child:before,.workspace .plan-builder h3:before{content:"";flex:0 0 4px;height:1em;border-radius:6px;background:var(--beam);box-shadow:0 0 12px var(--haze)}
+.workspace :is(input,select,textarea):focus-visible{outline:2px solid var(--beam);outline-offset:2px}
+.workspace :is(button,summary,a):focus-visible{outline:2px solid #ffe299;outline-offset:3px}
+.workspace details[open]>summary{color:#ffdb91;background:#f3bd5309;border-radius:9px}
+.workspace :is(.plan-move,.entry,.record,summary.row){transition:background-color .2s}
+.workspace .week .day.chosen{box-shadow:0 0 0 1px #f6ce77,0 6px 23px #e7a3321c}
+.workspace .session{background:radial-gradient(ellipse at 100% 0,var(--haze),transparent 65%),#181815}
+.workspace .session h1{line-height:1.12;text-wrap:balance}
+.workspace .plan-builder .wide{grid-column:1/-1;margin-block:12px 2px}
+.workspace .plan-builder label:focus-within{color:var(--beam)}
+.workspace #results details[open]{border-inline-start:2px solid var(--beam);padding-inline-start:12px}
+.workspace #search{border-radius:16px;background:linear-gradient(105deg,#1f1c16,#121211)}
+.workspace #demo-count{font-variant-numeric:tabular-nums}
+.workspace .bubble.coach-reply{border-inline-start:3px solid var(--beam);background:linear-gradient(110deg,var(--haze),#19191b);line-height:1.6}
+.workspace .bubble.me{background:linear-gradient(110deg,#ffe5a3,#f2be5c);color:#191208}
+.workspace :is(.membership-grid>.panel,.coursecard){position:relative;overflow:hidden;border-top:2px solid #bb9551}
+.workspace :is(.membership-grid>.panel,.coursecard):nth-child(2){border-top-color:#e6d6b5}
+.workspace :is(.membership-grid>.panel,.coursecard):nth-child(3){border-top-color:#ffd06b;background-image:radial-gradient(ellipse at 95% 5%,#96651d30,transparent 60%)}
+.workspace #standalone{position:relative;isolation:isolate;display:grid;place-items:center;inline-size:min(100%,260px);aspect-ratio:1;border-radius:50%;margin:16px auto 28px;background:conic-gradient(var(--beam) var(--remaining,0turn),#39352b 0);font-size:clamp(36px,7vw,62px);font-weight:850;letter-spacing:-.055em;font-variant-numeric:tabular-nums;direction:ltr;line-height:1;padding:0}
+.workspace #standalone:before{position:absolute;content:"";inset:6px;border:5px solid #131310;border-radius:50%;background:radial-gradient(circle at 50% 30%,#30291c,#11110f);z-index:-1}
+.workspace #music-hub .music-start{background:linear-gradient(135deg,#182821,#141514 65%);border-color:#7bcda944}
+.workspace #music-hub #sp-rows button,.workspace #spotify-playlists button{transition:background .2s,border-color .2s}
+body[data-screen=community] .workspace .panel,body[data-screen=coach] .workspace .panel{background-image:radial-gradient(ellipse at 0 0,var(--haze),transparent 53%)}
+body:is([data-screen=nutrition],[data-screen=recovery]) .workspace .bar>div{background:linear-gradient(90deg,#68b59b,#d8edb2)}
+body:is([data-screen=profile],[data-screen=account],[data-screen=skills]) .workspace .form :is(select,input){background-color:#10100e}
+@media(hover:hover){.workspace :is(.plan-move,.entry,.record,summary.row):hover{background-color:#f7cf7e0a}.workspace :is(.panel,.box,.coursecard):hover{border-color:#eed19846}.workspace aside button:hover svg{scale:1.12}.workspace aside button svg{transition:scale .2s}}
+@keyframes bm-route-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes bm-spin{to{rotate:360deg}}
+@keyframes bm-note{50%{scale:1 .45}}
+@keyframes bm-timer{50%{box-shadow:0 0 36px #eabe5729}}
+@keyframes bm-draw{from{stroke-dashoffset:125}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){
+html:not(.quiet) .bm-orbit{transform-origin:153px 60px;animation:bm-spin 30s linear infinite}
+html:not(.quiet) .bm-glyph{stroke-dasharray:125;animation:bm-draw 1.05s ease-out both}
+html:not(.quiet) .bm-wave{transform-box:fill-box;transform-origin:center;animation:bm-note 2.6s var(--beat) ease-in-out infinite}
+html:not(.quiet) .workspace #standalone.counting{animation:bm-timer 2s infinite}
+html:not(.quiet) .workspace :is(.bm-banner,.plan-inner,.bubble:last-of-type,.record.done,.skill-card,.plan-builder h3,.session h1){animation:bm-route-in .32s ease-out backwards}
+html:not(.quiet) .workspace .week button{animation:bm-route-in .32s ease-out backwards}
+html:not(.quiet) .week button:nth-child(even){animation-delay:.06s}
+html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
+}
+@media(max-width:620px){.workspace .bm-banner:not(.auth){padding:17px 14px;padding-inline-end:82px;min-height:96px;border-radius:16px;margin-bottom:14px}.workspace .bm-banner .bm-emblem{width:132px;inset-inline-end:-13px}.workspace .bm-banner p:not(:empty){font-size:13px;line-height:1.45}.workspace .bm-banner h2,.workspace h2.bm-banner{font-size:23px}.workspace .bm-banner.line .outline{font-size:12px;padding:9px 11px}.workspace .bm-banner.line{gap:9px}}
 
-  <script src="translations.js" defer></script>
-  <script src="page-language.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="supabase.js" defer></script>
-
-  <style>
-    .language-select {
-      background: #151515;
-      color: #e8bc50;
-      border: 1px solid #e8bc50;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      max-width: 155px;
-    }
-
-    .language-select:focus {
-      outline: none;
-    }
-
-    .navbar nav {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-
-    [dir="rtl"] .hero-content,
-    [dir="rtl"] .about {
-      text-align: right;
-    }
-
-    .auth-loading {
-      visibility: hidden;
-    }
-
-    .account-link {
-      color: #111;
-      font-weight: 700;
-    }
-
-    .auth-nav-btn { padding: 10px 14px; }
-    .logout-btn {
-      background: var(--gold);
-      color: #101010;
-      border: 1px solid var(--gold);
-      padding: 9px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      font: inherit;
-    }
-
-    .logout-btn:hover {
-      background: #ffdb78;
-      border-color: #ffdb78;
-    }
-
-    @media (max-width: 768px) {
-      .language-select {
-        max-width: 125px;
-        padding: 7px;
+</style><style>
+.workspace .authgrid .bm-arena{background:radial-gradient(ellipse at 80% 65%,#61441a,transparent 68%),#171613;border:1px solid #e6c16847;min-height:260px}
+.workspace .authgrid .bm-arena h1{font-size:clamp(34px,4vw,58px);letter-spacing:-.04em}
+.workspace .authgrid .bm-arena svg{width:68%;top:auto;bottom:0;height:66%}
+.workspace .authgrid .panel{border-top:2px solid var(--beam);box-shadow:0 15px 44px #0003}
+.workspace .authgrid .form button.primary{min-height:48px}
+.workspace .tools:has(.bm-preset){display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:8px;margin-bottom:16px}
+.workspace .tools .bm-preset{border-radius:14px;padding:12px 6px;min-height:46px;background:#23221f;border:1px solid #ffffff1c;font-weight:700;color:#ffe1a6}
+.workspace .tools .bm-preset:is(:hover,[aria-pressed=true]){background:#facd74;color:#211906;border-color:#facd74}
+@media(max-width:850px){body.open .workspace aside{max-height:calc(100dvh - 130px - var(--player-height,0px));overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:10px}}
+@media(max-width:620px){.workspace .authgrid .bm-arena{min-height:165px}.workspace .authgrid .bm-arena svg{height:95%;width:55%}.workspace .authgrid .bm-arena h1{max-width:58%;font-size:31px}}
+</style><style>
+#food-results .voice-estimate{flex-basis:100%;width:100%;padding:15px;border:1px solid #90dbbe55;background:#14241e;border-radius:16px;margin-block:10px}
+.voice-estimate strong{color:#abe0cd}.voice-estimate p{margin:6px 0 12px}.voice-estimate summary{cursor:pointer;padding:10px 0}
+#speak-food,#check-input,#try-voice{padding:10px 14px;border:1px solid #7f795e;border-radius:12px;background:#25241f;color:#ffe3a3}
+#speak-food[aria-pressed=true]{background:#903e35;color:white;border-color:#ffbfa5}
+#meal-audio{font-size:12px;padding:5px;width:190px}
+#food-finder .tools label:has(#meal-audio){padding:6px;font-size:12px}
+</style><style>
+.bm-signins{display:grid;gap:10px;margin-block:16px 10px}
+.bm-signins button{min-height:48px;border-radius:14px;font-weight:700;background:#f4f3ef;color:#171714;border:1px solid #ffffff3d;transition:translate .18s,box-shadow .2s}
+.bm-signins button[hidden]{display:none!important}
+.bm-signins [data-provider=facebook]{background:#1765d7;color:white}
+.bm-signins [data-provider=apple]{background:#050505;color:white}
+.bm-signins button:hover{translate:0 -2px;box-shadow:0 6px 22px #0004}
+.bm-identities{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.bm-identities span{background:#16291f;color:#b5efcb;border-radius:24px;border:1px solid #75cd9a40;padding:6px 13px;font-size:13px}
+.bm-identities span:before{content:"";display:inline-block;margin-inline-end:7px;border-radius:50%;background:#75d5a3;width:6px;height:6px}
+#authNote:not(:empty){background:#f8c96810;border-inline-start:2px solid #eabb61;padding:12px;border-radius:8px}
+</style><header><nav><div class=brand><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0b0b"/>
+  <circle cx="256" cy="256" r="198" fill="#151515" stroke="#e8bc50" stroke-width="12"/>
+  <path d="M286 62 150 279h91l-15 171 137-228h-95z" fill="#e8bc50"/>
+</svg><span>BODY <strong>MODE</strong></span></div><button id="menu" aria-label="Menu" aria-controls="bm-menu" aria-expanded="false" onclick="setMenu(!document.body.classList.contains('open'))">Menu ☰</button><div class="links"></div><button id=music-shortcut onclick="go(8)" aria-label="Choose music" hidden>♫ Music</button><div class=local>Local</div></nav></header><div class="workspace"><aside id="bm-menu"></aside><div class=content-area><main></main><section id="music-hub" hidden>
+<div class=lead><h2 class=accent>Workout music</h2><p>Choose something to play, then return to your workout. Your player stays on screen.</p></div>
+<section id="spotify-account" class="panel music-start">
+<small>Spotify Connect</small><h2 id="spotify-account-title">Your library</h2>
+<p id="sp-description">Sign in to choose songs from your playlists here. Full playback uses your Spotify Premium device.</p>
+<div class="tools"><button id="spotify-connect" class="primary" disabled>Connect Spotify</button><button id="spotify-disconnect" hidden>Disconnect Spotify</button><button id="music-return">Back to workout →</button></div>
+<p id="spotify-account-status" role="status"></p>
+<div id="sp-library" hidden><div class="line"><select aria-label="Spotify playback device" id="sp-devices"></select><button class=outline id="sp-rescan">Refresh</button></div><p id=sp-device-note></p>
+<div class=tools><button id="sp-show">Show mini player</button><button id="sp-browse">Choose a song</button></div>
+<div id="spotify-playlists"></div><button id="spotify-more" class=outline hidden>Load more playlists</button></div></section>
+<section class="panel"><small>Full songs · Spotify Premium</small><h3 style="margin-top:12px">Playback device</h3>
+<p>Keep Spotify running on your device. Choose a playlist here or tap Songs during a workout. If your device is missing, open Spotify and tap Refresh here.</p>
+<div class=tools><a class=primary style="display:inline-block;color:#17130c" href="spotify:collection:tracks">Open Spotify app ↗</a><a class=outline href="https://open.spotify.com/collection/tracks" target=_blank rel="noopener noreferrer">Web player ↗</a></div>
+</section>
+<section class=panel><h3>My shortcuts</h3><p>Paste a Spotify link to save it in this browser. Saved playlists appear first in Songs when connected. Preview uses Spotify’s embedded player and may play only a clip.</p>
+<form id=spotify-form><label for=shortcut-name>Shortcut name (optional)</label><input id=shortcut-name maxlength=60 placeholder="My workout playlist" style="margin:8px 0 15px"><label for=spotify-url>Profile, playlist, album or song link</label><div class="line space"><input id=spotify-url placeholder="https://open.spotify.com/…" required><button class=primary>Save</button></div></form>
+<div class=tools><button id=spotify-default>Preview Beast Mode</button></div><p id=spotify-status role=status></p>
+<div id=profile-result></div><div id=saved-music></div></section><section class=panel><h3>Music from your device</h3><input type=file accept="audio/*" multiple onchange="queueFiles(this.files)" aria-label="Choose songs"><div id=queue></div></section></section></div></div><section id=music-dock hidden aria-label="Persistent music player">
+<div class=dockbar><button onclick="go(8)" class=accent>♫ Music</button><a id=spotify-open target=_blank rel="noopener noreferrer" hidden>Spotify ↗</a><button id=expand-music hidden>Expand</button><button id=mini-size hidden aria-label="Compact player" aria-pressed="false">⌄</button><button id=music-close aria-label="Close player">✕</button></div>
+<iframe hidden id=spotify-player title="Spotify player" height=80 allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin"></iframe>
+<div id=device-player hidden>
+<div class=sp-controls><div class=sp-current><strong id=device-track>Spotify Connect</strong><div id=sp-artist></div></div>
+<button data-cmd=previous aria-label="Previous song">◀❙</button><button data-cmd=play aria-label="Play">▶</button><button data-cmd=pause aria-label="Pause" hidden>Ⅱ</button><button data-cmd=next aria-label="Next song">❙▶</button>
+<button id=sp-pick>Songs</button></div>
+<div class=sp-time><span id=sp-time>0:00</span><progress id=sp-progress value=0 max=1></progress><span id=sp-length>0:00</span></div><div id=device-status role=status></div></div>
+<dialog id=sp-picker aria-label="Choose Spotify music"><div class=line><h2 id=sp-title>Playlists</h2><button id=sp-close class=outline>Close</button></div>
+<div class=tools><button id=sp-back>All playlists</button><button id=sp-playlist-play hidden>Play playlist</button></div>
+<input type=search placeholder="Find in this list" id=sp-search aria-label="Search loaded songs or playlists"><p id=sp-info role=status></p><div id=sp-rows></div><button id=sp-more class=outline hidden>Load more</button></dialog>
+<audio id="player" controls hidden></audio></section><div id="toast" role=status></div>
+<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/demos.css"><script src="/demos.js"></script><script src="/foods.js"></script><script src="/nutrition.js"></script><script src="/academy.js"></script><script src="/sdk.js"></script><script src="/supabase.js"></script><script src="/social-auth.js"></script><script src="/connect.js"></script><script src="/spotify-config.js"></script><script src="/dock.js" defer></script><script src="/spotify-account.js" defer></script><script>
+function bodyModeWeek(p) {
+  const n=Math.min(7,Math.max(1,Math.floor(+p.days||3)));
+  const slots=[[],[0],[0,3],[0,2,4],[0,1,3,4],[0,1,2,4,5],[0,1,2,3,4,5],[0,1,2,3,4,5,6]][n].map(d=>(d+Math.min(6,Math.max(0,Math.floor(+p.startDay||0))))%7);
+  const advanced=p.experience==='advanced', beginner=p.experience==='beginner';
+  const easy=p.recovery==='light'||p.effort==='easy';
+  const hard=!easy&&!beginner&&(p.effort==='hard'||advanced&&p.effort!=='steady');
+  const reserve=easy?4:beginner?3:hard?1:2;
+  const warm=p.warmup==='extended'?10:p.warmup==='quick'?3:5;
+  const priority=group=>p.priority===group||p.priority==='arms'&&['biceps','triceps'].includes(group)||p.priority==='legs'&&group==='hinge';
+  const cycles={upper_lower:['upper','lower'],ppl:['push','pull','legs'],arnold:['chest_back','shoulders_arms','legs'],full_body:['full']};
+  const cycle=cycles[p.split] || (n<=3?cycles.full_body:n===4?cycles.upper_lower:n===5?[...cycles.ppl,...cycles.upper_lower]:cycles.ppl);
+  // Each column supplies a different movement for the same training role.
+  const gym=[
+    ['Bench Press|Plant your feet and lower the bar to mid-chest before pressing up.','Incline Dumbbell Press|Keep your shoulder blades back and press above your upper chest.'],
+    ['Seated Row|Sit tall and pull the handle toward your ribs without rocking.','Lat Pulldown|Drive your elbows down and bring the bar toward your upper chest.'],
+    ['Shoulder Press|Keep ribs down and press vertically without arching.','Lateral Raise|Lead with the elbows and stop at shoulder height.'],
+    ['Biceps Curl|Keep elbows at your sides and lower slowly.','Hammer Curl|Keep palms facing inward and avoid swinging.'],
+    ['Triceps Pushdown|Pin elbows to your sides and straighten your arms.','Overhead Triceps Extension|Keep elbows close and lower the weight behind your head.'],
+    ['Leg Press|Keep hips against the pad and knees tracking over toes.','Goblet Squat|Hold the weight at your chest and sit between your hips.'],
+    ['Romanian Deadlift|Push hips back with soft knees and keep the weights close.','Hip Thrust|Brace against a bench and lift hips until your torso is level.'],
+    ['Leg Curl|Keep hips still and curl heels toward your seat.','Reverse Lunge|Step back and drive through the front foot. Repeat on each side.'],
+    ['Standing Calf Raise|Rise onto your toes, pause and lower fully.','Seated Calf Raise|Keep knees bent and lift heels through a comfortable range.'],
+    ['Dead Bug|Keep your back against the floor and extend opposite limbs. Alternate sides.','Bird Dog|From all fours reach opposite limbs out without twisting. Alternate sides.'],
+    ['Cable Fly|Keep elbows soft and bring hands together at chest level.','Machine Chest Press|Set handles at chest height and press without shrugging.'],
+    ['Face Pull|Pull the rope toward your brow and separate your hands.','Reverse Fly|Keep elbows soft and open your arms without shrugging.']
+  ];
+  const home=[
+    ['Push-up|Keep your body straight and lower your chest between your hands. Use knees if needed.','Pause Push-up|Pause just above the floor for one second, then press up.'],
+    ['Prone Pulldown|Lie face down, reach overhead and draw elbows toward your ribs.','Self-resisted Row|Resist one wrist with your other hand as you pull toward your hip. Switch sides.'],
+    ['Pike Push-up|Raise hips and bend elbows to lower your head between your hands.','Wall Slide|Keep forearms on the wall and slide upward without flaring ribs.'],
+    ['Self-resisted Biceps Curl|Press down with the opposite hand as you curl palm up. Switch sides.','Self-resisted Hammer Curl|Keep thumb up and resist the wrist with your other hand. Switch sides.'],
+    ['Wall Triceps Extension|Place hands on a wall, bend elbows toward it and press away.','Self-resisted Triceps Extension|Hold one elbow still and resist straightening it with your other hand. Switch sides.'],
+    ['Bodyweight Squat|Sit between your hips and push through the whole foot.','Split Squat|Stagger feet and lower the back knee vertically. Switch sides.'],
+    ['Glute Bridge|Lie on your back and lift your hips without arching.','Bodyweight Good Morning|Soften knees and push hips back with a long spine.'],
+    ['Reverse Lunge|Step back and push through the front foot. Switch sides.','Bridge Walkout|From a bridge take short heel steps out and back while keeping hips level.'],
+    ['Calf Raise|Stand tall and slowly lift and lower both heels.','Bent-knee Calf Raise|Maintain a slight squat while lifting and lowering heels.'],
+    gym[9],
+    ['Wall Push-up|Lower your chest toward the wall, then push away.','Wide Push-up|Place hands just outside shoulders and lower with control.'],
+    ['Prone W Raise|Lie face down and lift bent arms while squeezing shoulder blades.','Reverse Snow Angel|Lie face down and sweep arms from hips toward overhead.']
+  ];
+  gym.push(
+    ['Cable Curl|Keep your elbows still and curl the low cable toward your shoulders.','Cable Curl|Keep your elbows still and curl the low cable toward your shoulders.'],
+    ['Close-grip Push-ups|Keep hands under shoulders and elbows near your sides as you press.','Close-grip Push-ups|Keep hands under shoulders and elbows near your sides as you press.'],
+    ['Chest Supported Row|Keep your chest against the pad and pull your elbows toward your hips.','One Arm Dumbbell Row|Brace with one hand and row toward your hip. Switch sides.'],
+    ['Leg Extension|Align knees with the pivot and extend smoothly without kicking.','Seated Leg Curl|Keep hips on the seat and draw heels under the chair.']
+  );
+  home.push(
+    ['Self-resisted Reverse Curl|Palm down, bend one elbow against light pressure from your other hand. Switch sides.','Self-resisted Reverse Curl|Palm down, bend one elbow against light pressure from your other hand. Switch sides.'],
+    gym[13],home[11],
+    [home[5][1],home[5][0]]
+  );
+  const roles={upper:[0,1,2,3,4],lower:[5,6,7,8,9],legs:[5,6,7,8,9],push:[0,2,4,10],pull:[1,11,3],chest_back:[0,1,10,11],shoulders_arms:[2,3,4,11],full:[5,0,1,6,2,3,4,9]};
+  const seen={};
+  return Array.from({length:7},(_,day)=>{
+    const i=slots.indexOf(day);
+    if(i<0)return null;
+    const type=n<cycle.length?'full':cycle[i%cycle.length];
+    const k=seen[type]||0;
+    seen[type]=k+1;
+    const homeDay=p.location==='home'||p.equipment==='bodyweight'||(p.location==='both'&&i%2===1);
+    const bank=homeDay?home:gym;
+    const duration=+p.duration||60;
+    const ids=[...roles[type]];
+    if(duration>=60 && ['upper','pull','chest_back'].includes(type))ids.push(1);
+    if(duration>=75 && type==='upper')ids.push(0);
+    if(type==='upper'&&ids.length>5)ids.splice(2,0,...ids.splice(5));
+    
+    const groups=['chest','back','shoulders','biceps','triceps','legs','hinge','legs','calves','core','chest','back','biceps','triceps','back','legs'];
+    const choices=ids.map((id,j)=>[id,(k+Number(ids.indexOf(id)!==j))%2]);
+    const used=new Set(choices.map(([id,v])=>bank[id][v].split('|')[0]));
+    function fill(group,target,pool){
+      let count=choices.filter(([id])=>groups[id]===group).length;
+      for(const [id,variant] of pool){
+        if(count>=target)break;
+        const v=(k+variant)%2,name=bank[id][v].split('|')[0];
+        if(!used.has(name)){choices.push([id,v]);used.add(name);count++}
       }
     }
-  </style>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#0b0b0b">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Body Mode">
-  <script src="/pwa.js" defer></script>
-  <link rel="stylesheet" href="/buttons.css?v=2">
-  <link rel="stylesheet" href="/site-polish.css">
-  <script src="/site-navigation.js" defer></script>
-</head>
-
-<body>
-
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      ⚡ BODY<span>MODE</span>
-    </a>
-
-    <nav>
-      <a href="music.html" target="_blank" rel="noopener" aria-label="Music (opens in a new tab)">Music</a>
-      <a href="#home" data-i18n="home">Home</a>
-
-      <a href="courses.html">
-        Courses
-      </a>
-
-      <a href="#about" data-i18n="about">
-        About
-      </a>
-
-      <a href="community.html" data-page-en="Community" data-page-ar="المجتمع">Community</a>
-
-      <a
-        href="login.html"
-        id="loginLink"
-        class="auth-loading auth-nav-btn"
-        data-i18n="login"
-      >
-        LOGIN
-      </a>
-
-      <a
-        href="signup.html"
-        id="signupLink"
-        class="nav-btn auth-loading auth-nav-btn"
-        data-i18n="signup"
-      >
-        SIGN UP
-      </a>
-
-      <a
-        href="dashboard.html"
-        id="dashboardLink"
-        class="account-link"
-        style="display:none"
-        data-i18n="dashboard"
-      >
-        DASHBOARD
-      </a>
-
-      <button
-        type="button"
-        id="logoutButton"
-        class="logout-btn"
-        style="display:none"
-      >
-        LOG OUT
-      </button>
-
-      <select
-        id="languageSelect"
-        class="language-select"
-        aria-label="Select language">
-      </select>
-    </nav>
-  </header>
-
-  <main>
-
-    <section class="hero bodymode-hero" id="home">
-      <div class="hero-atmosphere" aria-hidden="true"></div>
-      <div class="hero-content">
-
-        <p class="eyebrow" data-i18n="eyebrow">
-          BUILD YOUR BEST VERSION
-        </p>
-
-        <h1>
-          <span data-i18n="hero1" style="color:inherit">
-            UNLOCK YOUR
-          </span>
-
-          <br>
-
-          <span data-i18n="hero2">
-            FULL POTENTIAL.
-          </span>
-        </h1>
-
-        <p class="hero-desc" data-i18n="heroDesc">
-          Transform your body with structured workouts,
-          smart nutrition and powerful training programs.
-        </p>
-
-        <a href="#courses" class="btn" data-i18n="start">
-          START YOUR JOURNEY →
-        </a>
-
-      </div>
-    </section>
-
-    <section class="courses" id="courses">
-
-      <p class="eyebrow" data-i18n="choose">
-        CHOOSE YOUR PATH
-      </p>
-
-      <h2>
-        <span data-i18n="our" style="color:inherit">
-          OUR
-        </span>
-
-        <span data-i18n="programsTitle">
-          PROGRAMS
-        </span>
-      </h2>
-
-      <div class="course-grid">
-
-        <article class="course-card">
-          <h3 data-i18n="beginner">BEGINNER</h3>
-
-          <p data-i18n="beginnerDesc">
-            Personalized workouts, nutrition guidance,
-            basic AI coaching and progress tracking.
-          </p>
-
-          <div class="price" data-price="29">
-            ₪29 / month
-          </div>
-
-          <a
-            href="login.html?next=courses.html%3Fplan%3Dbeginner"
-            class="btn course-btn"
-            data-join="beginner"
-          >
-            JOIN BEGINNER →
-          </a>
-        </article>
-
-        <article class="course-card featured">
-
-          <div class="tag" data-i18n="popular">
-            MOST POPULAR
-          </div>
-
-          <h3 data-i18n="pro">PRO</h3>
-
-          <p data-i18n="proDesc">
-            Everything in Beginner, plus a four-week strength block, meal photo logging and training statistics.
-          </p>
-
-          <div class="price" data-price="49">
-            ₪49 / month
-          </div>
-
-          <a
-            href="login.html?next=courses.html%3Fplan%3Dpro"
-            class="btn course-btn"
-            data-join="pro"
-          >
-            JOIN PRO →
-          </a>
-        </article>
-
-        <article class="course-card">
-          <h3 data-i18n="premium">PREMIUM</h3>
-
-          <p data-i18n="premiumDesc">
-            Everything in Pro, plus calisthenics, daily check-ins, weekly reviews and grocery planning.
-          </p>
-
-          <div class="price" data-price="79">
-            ₪79 / month
-          </div>
-
-          <a
-            href="login.html?next=courses.html%3Fplan%3Dpremium"
-            class="btn course-btn"
-            data-join="premium"
-          >
-            JOIN PREMIUM →
-          </a>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="about" id="about" data-reveal>
-
-      <p class="eyebrow" data-i18n="aboutEyebrow">
-        MORE THAN A WORKOUT
-      </p>
-
-      <h2>
-        <span data-i18n="about1" style="color:inherit">
-          TRAIN SMARTER.
-        </span>
-
-        <span data-i18n="about2">
-          LIVE STRONGER.
-        </span>
-      </h2>
-
-      <p data-i18n="aboutDesc">
-        Body Mode combines training, nutrition
-        and technology to help you make
-        consistent progress.
-      </p>
-
-    </section>
-
-  </main>
-
-  <footer>
-    <p>
-      © 2026 Body Mode.
-      <span data-i18n="rights">
-        All rights reserved.
-      </span>
-    </p>
-  </footer>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-      const homepageTranslations = {
-        en: {
-          eyebrow: "BUILD YOUR BEST VERSION",
-          hero1: "UNLOCK YOUR",
-          hero2: "FULL POTENTIAL.",
-          heroDesc: "Transform your body with structured workouts, smart nutrition and powerful training programs.",
-          start: "START YOUR JOURNEY →",
-          choose: "CHOOSE YOUR PATH",
-          our: "OUR",
-          programsTitle: "PROGRAMS",
-          beginnerDesc: "Personalized workouts, nutrition guidance, basic AI coaching and progress tracking.",
-          proDesc: "Everything in Beginner, plus a four-week strength block, meal photo logging and training statistics.",
-          premiumDesc: "Everything in Pro, plus calisthenics, daily check-ins, weekly reviews and grocery planning.",
-          popular: "MOST POPULAR",
-          aboutEyebrow: "MORE THAN A WORKOUT",
-          about1: "TRAIN SMARTER.",
-          about2: "LIVE STRONGER.",
-          aboutDesc: "Body Mode combines training, nutrition and technology to help you make consistent progress.",
-          rights: "All rights reserved.",
-          accountLogout: "LOG OUT"
-        },
-        ar: {
-          eyebrow: "ابنِ أفضل نسخة من نفسك",
-          hero1: "اكتشف",
-          hero2: "كامل قدراتك.",
-          heroDesc: "غيّر جسمك مع تمارين منظمة وتغذية ذكية وبرامج تدريب قوية.",
-          start: "ابدأ رحلتك ←",
-          choose: "اختر طريقك",
-          our: "برامجنا",
-          programsTitle: "الرياضية",
-          beginnerDesc: "تمارين شخصية، إرشادات غذائية، مدرب ذكي أساسي ومتابعة التقدم.",
-          proDesc: "كل مميزات المبتدئ، بالإضافة إلى تحليل صور الوجبات ومتابعة التغذية والإحصائيات المتقدمة.",
-          premiumDesc: "كل مميزات برو، بالإضافة إلى تدريب ذكي يومي ومراجعات أسبوعية وتمارين الكاليستنكس وإرشادات التسوق.",
-          popular: "الأكثر شعبية",
-          aboutEyebrow: "أكثر من مجرد تمارين",
-          about1: "تمرّن بذكاء.",
-          about2: "عِش بقوة.",
-          aboutDesc: "يجمع Body Mode بين التمارين والتغذية والتكنولوجيا لمساعدتك على تحقيق تقدم مستمر.",
-          rights: "جميع الحقوق محفوظة.",
-          accountLogout: "تسجيل خروج"
-        },
-        he: {
-          eyebrow: "בנו את הגרסה הטובה ביותר שלכם",
-          hero1: "גלו את",
-          hero2: "מלוא הפוטנציאל שלכם.",
-          heroDesc: "שנו את הגוף שלכם עם אימונים מסודרים, תזונה חכמה ותוכניות אימון מתקדמות.",
-          start: "התחילו את המסע ←",
-          choose: "בחרו את הדרך שלכם",
-          our: "התוכניות",
-          programsTitle: "שלנו",
-          beginnerDesc: "אימונים אישיים, הדרכה תזונתית, אימון AI בסיסי ומעקב התקדמות.",
-          proDesc: "כל מה שכלול במתחילים, בתוספת ניתוח תמונות ארוחות ומעקב תזונתי מתקדם.",
-          premiumDesc: "כל מה שכלול ב-Pro, בתוספת אימון AI יומי, סקירות שבועיות, קליסטניקס והדרכת קניות.",
-          popular: "הכי פופולרי",
-          aboutEyebrow: "יותר מסתם אימון",
-          about1: "התאמנו חכם יותר.",
-          about2: "חיו חזק יותר.",
-          aboutDesc: "Body Mode משלב אימונים, תזונה וטכנולוגיה כדי לעזור לכם להתקדם בעקביות.",
-          rights: "כל הזכויות שמורות.",
-          accountLogout: "התנתקות"
-        },
-        es: {
-          eyebrow: "CONSTRUYE TU MEJOR VERSIÓN",
-          hero1: "DESBLOQUEA",
-          hero2: "TODO TU POTENCIAL.",
-          heroDesc: "Transforma tu cuerpo con entrenamientos estructurados, nutrición inteligente y programas potentes.",
-          start: "COMIENZA TU VIAJE →",
-          choose: "ELIGE TU CAMINO",
-          our: "NUESTROS",
-          programsTitle: "PROGRAMAS",
-          beginnerDesc: "Entrenamientos personalizados, orientación nutricional, IA básica y seguimiento del progreso.",
-          proDesc: "Todo lo de Principiante, más análisis de fotos de comidas y estadísticas avanzadas.",
-          premiumDesc: "Todo lo de Pro, más entrenamiento IA diario, revisiones semanales, calistenia y ayuda para comprar alimentos.",
-          popular: "MÁS POPULAR",
-          aboutEyebrow: "MÁS QUE ENTRENAMIENTO",
-          about1: "ENTRENA MEJOR.",
-          about2: "VIVE MÁS FUERTE.",
-          aboutDesc: "Body Mode combina entrenamiento, nutrición y tecnología para ayudarte a progresar.",
-          rights: "Todos los derechos reservados.",
-          accountLogout: "CERRAR SESIÓN"
-        },
-        fr: {
-          eyebrow: "DEVENEZ LA MEILLEURE VERSION DE VOUS-MÊME",
-          hero1: "LIBÉREZ",
-          hero2: "VOTRE POTENTIEL.",
-          heroDesc: "Transformez votre corps avec des entraînements structurés et une nutrition intelligente.",
-          start: "COMMENCEZ VOTRE PARCOURS →",
-          choose: "CHOISISSEZ VOTRE VOIE",
-          our: "NOS",
-          programsTitle: "PROGRAMMES",
-          beginnerDesc: "Entraînements personnalisés, conseils nutritionnels, IA de base et suivi des progrès.",
-          proDesc: "Tout le programme Débutant, plus analyse des photos de repas et statistiques avancées.",
-          premiumDesc: "Tout le programme Pro, plus coaching IA quotidien, bilans hebdomadaires, callisthénie et conseils d'achat.",
-          popular: "LE PLUS POPULAIRE",
-          aboutEyebrow: "PLUS QU'UN ENTRAÎNEMENT",
-          about1: "ENTRAÎNEZ-VOUS MIEUX.",
-          about2: "VIVEZ PLUS FORT.",
-          aboutDesc: "Body Mode associe entraînement, nutrition et technologie pour vous aider à progresser.",
-          rights: "Tous droits réservés.",
-          accountLogout: "DÉCONNEXION"
-        },
-        de: {
-          eyebrow: "WERDE DIE BESTE VERSION DEINER SELBST",
-          hero1: "ENTFALTE DEIN",
-          hero2: "VOLLES POTENZIAL.",
-          heroDesc: "Verändere deinen Körper mit strukturiertem Training und intelligenter Ernährung.",
-          start: "STARTE DEINE REISE →",
-          choose: "WÄHLE DEINEN WEG",
-          our: "UNSERE",
-          programsTitle: "PROGRAMME",
-          beginnerDesc: "Individuelle Trainingspläne, Ernährungstipps, grundlegendes KI-Coaching und Fortschrittskontrolle.",
-          proDesc: "Alles aus Anfänger, plus Mahlzeiten-Fotoanalyse und erweiterte Statistiken.",
-          premiumDesc: "Alles aus Pro, plus tägliches KI-Coaching, wöchentliche Auswertungen, Calisthenics und Einkaufshilfe.",
-          popular: "AM BELIEBTESTEN",
-          aboutEyebrow: "MEHR ALS NUR TRAINING",
-          about1: "TRAINIERE SMARTER.",
-          about2: "LEBE STÄRKER.",
-          aboutDesc: "Body Mode verbindet Training, Ernährung und Technologie für nachhaltige Fortschritte.",
-          rights: "Alle Rechte vorbehalten.",
-          accountLogout: "ABMELDEN"
-        },
-        tr: {
-          eyebrow: "EN İYİ VERSİYONUNU OLUŞTUR",
-          hero1: "TÜM",
-          hero2: "POTANSİYELİNİ KEŞFET.",
-          heroDesc: "Planlı antrenmanlar ve akıllı beslenmeyle vücudunu dönüştür.",
-          start: "YOLCULUĞUNA BAŞLA →",
-          choose: "YOLUNU SEÇ",
-          our: "BİZİM",
-          programsTitle: "PROGRAMLARIMIZ",
-          beginnerDesc: "Kişisel antrenmanlar, beslenme rehberliği, temel yapay zekâ koçluğu ve ilerleme takibi.",
-          proDesc: "Başlangıç paketindeki her şey, ayrıca yemek fotoğrafı analizi ve gelişmiş istatistikler.",
-          premiumDesc: "Pro paketindeki her şey, ayrıca günlük yapay zekâ koçluğu, haftalık değerlendirmeler, kalistenik ve alışveriş rehberi.",
-          popular: "EN POPÜLER",
-          aboutEyebrow: "ANTRENMANDAN DAHA FAZLASI",
-          about1: "DAHA AKILLI ANTRENMAN.",
-          about2: "DAHA GÜÇLÜ YAŞAM.",
-          aboutDesc: "Body Mode, sürekli gelişim için antrenman, beslenme ve teknolojiyi birleştirir.",
-          rights: "Tüm hakları saklıdır.",
-          accountLogout: "ÇIKIŞ YAP"
-        },
-        pt: {
-          eyebrow: "CONSTRUA SUA MELHOR VERSÃO",
-          hero1: "DESBLOQUEIE",
-          hero2: "SEU POTENCIAL.",
-          heroDesc: "Transforme seu corpo com treinos estruturados e nutrição inteligente.",
-          start: "COMECE SUA JORNADA →",
-          choose: "ESCOLHA SEU CAMINHO",
-          our: "NOSSOS",
-          programsTitle: "PROGRAMAS",
-          beginnerDesc: "Treinos personalizados, orientação nutricional, IA básica e acompanhamento do progresso.",
-          proDesc: "Tudo do Iniciante, mais análise de fotos das refeições e estatísticas avançadas.",
-          premiumDesc: "Tudo do Pro, mais coaching IA diário, revisões semanais, calistenia e orientação de compras.",
-          popular: "MAIS POPULAR",
-          aboutEyebrow: "MAIS QUE UM TREINO",
-          about1: "TREINE MELHOR.",
-          about2: "VIVA MAIS FORTE.",
-          aboutDesc: "Body Mode combina treino, nutrição e tecnologia para ajudar você a progredir.",
-          rights: "Todos os direitos reservados.",
-          accountLogout: "SAIR"
-        },
-        ru: {
-          eyebrow: "СТАНЬТЕ ЛУЧШЕЙ ВЕРСИЕЙ СЕБЯ",
-          hero1: "РАСКРОЙТЕ",
-          hero2: "СВОЙ ПОТЕНЦИАЛ.",
-          heroDesc: "Преобразите тело с помощью продуманных тренировок и правильного питания.",
-          start: "НАЧАТЬ ПУТЬ →",
-          choose: "ВЫБЕРИТЕ СВОЙ ПУТЬ",
-          our: "НАШИ",
-          programsTitle: "ПРОГРАММЫ",
-          beginnerDesc: "Персональные тренировки, советы по питанию, базовый ИИ и отслеживание прогресса.",
-          proDesc: "Всё из начального плана, плюс анализ фото еды и расширенная статистика.",
-          premiumDesc: "Всё из Pro, плюс ежедневный ИИ-коучинг, еженедельные обзоры, калистеника и помощь с покупками.",
-          popular: "САМЫЙ ПОПУЛЯРНЫЙ",
-          aboutEyebrow: "БОЛЬШЕ ЧЕМ ТРЕНИРОВКИ",
-          about1: "ТРЕНИРУЙТЕСЬ УМНЕЕ.",
-          about2: "ЖИВИТЕ СИЛЬНЕЕ.",
-          aboutDesc: "Body Mode объединяет тренировки, питание и технологии для стабильного прогресса.",
-          rights: "Все права защищены.",
-          accountLogout: "ВЫЙТИ"
-        },
-        it: {
-          eyebrow: "DIVENTA LA VERSIONE MIGLIORE DI TE",
-          hero1: "LIBERA IL TUO",
-          hero2: "PIENO POTENZIALE.",
-          heroDesc: "Trasforma il tuo corpo con allenamenti strutturati e nutrizione intelligente.",
-          start: "INIZIA IL TUO PERCORSO →",
-          choose: "SCEGLI IL TUO PERCORSO",
-          our: "I NOSTRI",
-          programsTitle: "PROGRAMMI",
-          beginnerDesc: "Allenamenti personalizzati, consigli nutrizionali, IA di base e monitoraggio dei progressi.",
-          proDesc: "Tutto di Principiante, più analisi foto dei pasti e statistiche avanzate.",
-          premiumDesc: "Tutto di Pro, più coaching IA quotidiano, revisioni settimanali, calisthenics e guida alla spesa.",
-          popular: "PIÙ POPOLARE",
-          aboutEyebrow: "PIÙ DI UN ALLENAMENTO",
-          about1: "ALLENATI MEGLIO.",
-          about2: "VIVI PIÙ FORTE.",
-          aboutDesc: "Body Mode combina allenamento, nutrizione e tecnologia per aiutarti a migliorare.",
-          rights: "Tutti i diritti riservati.",
-          accountLogout: "ESCI"
-        }
-      };
-
-      if (typeof translations !== "undefined") {
-        for (const lang of Object.keys(homepageTranslations)) {
-          if (translations[lang]) {
-            Object.assign(
-              translations[lang],
-              homepageTranslations[lang]
-            );
-          }
-        }
-      }
-
-      function updateLogoutLanguage() {
-        const lang = typeof getLanguage === "function"
-          ? getLanguage()
-          : localStorage.getItem("bodymode_language") || "en";
-
-        const dictionary =
-          homepageTranslations[lang] || homepageTranslations.en;
-
-        document.getElementById("logoutButton").textContent =
-          dictionary.accountLogout;
-      }
-
-      if (typeof applyTranslations === "function") {
-        applyTranslations();
-      }
-
-      updateLogoutLanguage();
-
-      document.addEventListener(
-        "bodymode:languagechange",
-        updateLogoutLanguage
-      );
-
-      const loginLink = document.getElementById("loginLink");
-      const signupLink = document.getElementById("signupLink");
-      const dashboardLink = document.getElementById("dashboardLink");
-      const logoutButton = document.getElementById("logoutButton");
-
-      const courseLinks = document.querySelectorAll("[data-join]");
-
-      function updateAuthUI(isSignedIn) {
-        courseLinks.forEach(link => {
-          const next = "courses.html?plan=" + encodeURIComponent(link.dataset.join);
-          link.href = isSignedIn ? next : "login.html?next=" + encodeURIComponent(next);
-        });
-
-        loginLink.style.display = isSignedIn ? "none" : "";
-        signupLink.style.display = isSignedIn ? "none" : "";
-
-        loginLink.classList.remove("auth-loading");
-        signupLink.classList.remove("auth-loading");
-
-        dashboardLink.style.display = isSignedIn ? "" : "none";
-        logoutButton.style.display = isSignedIn ? "" : "none";
-      }
-
-      async function checkAuth() {
-        try {
-          if (!supabaseClient) {
-            console.error("Supabase client not found.");
-            updateAuthUI(false);
-            return;
-          }
-
-          const { data, error } =
-            await supabaseClient.auth.getSession();
-
-          if (error) {
-            console.error("Session error:", error.message);
-            updateAuthUI(false);
-            return;
-          }
-
-          updateAuthUI(Boolean(data.session));
-
-        } catch (error) {
-          console.error("Auth error:", error);
-          updateAuthUI(false);
-        }
-      }
-
-      logoutButton.addEventListener("click", async () => {
-        if (!supabaseClient) return;
-
-        logoutButton.disabled = true;
-
-        const { error } = await supabaseClient.auth.signOut();
-
-        logoutButton.disabled = false;
-
-        if (error) {
-          console.error("Logout error:", error.message);
-          return;
-        }
-
-        updateAuthUI(false);
-        window.location.href = "index.html";
-      });
-
-      if (supabaseClient) {
-        supabaseClient.auth.onAuthStateChange(
-          (event, session) => {
-            updateAuthUI(Boolean(session));
-          }
-        );
-      }
-
-      checkAuth();
-
+    const focus=duration>=75?4:3;
+    const repeats=n<cycle.length?n:Array.from({length:n},(_,j)=>cycle[j%cycle.length]).filter(v=>v===type).length;
+    const multi=type==='full'||type==='upper';
+    const distributed=multi&&repeats>1&&(type==='full'||duration<60);
+    const major=distributed?2:multi?3:focus;
+    const arms=distributed?2:3;
+    if(['upper','push','chest_back','full'].includes(type))fill('chest',major,[[10,0],[0,1],[10,1]]);
+    if(['upper','pull','chest_back','full'].includes(type))fill('back',major,[[14,0],[1,1],[14,1],[11,0],[11,1]]);
+    if(['upper','pull','shoulders_arms','full'].includes(type))fill('biceps',arms,[[12,0],[3,1]]);
+    if(['upper','push','shoulders_arms','full'].includes(type))fill('triceps',arms,[[13,0],[4,1]]);
+    if(['push','shoulders_arms'].includes(type))fill('shoulders',2,[[2,1]]);
+    if(['legs','lower'].includes(type)){
+      fill('legs',3,[[15,0],[5,1]]);
+      fill('hinge',2,[[6,1]]);
+      if(duration>=60)fill('core',2,[[9,1]]);
+    }
+    if(type==='full'&&repeats>2&&k%3===2){
+      for(const [j,id] of [[choices.findIndex(([id])=>id===3),3],[choices.findIndex(([id])=>id===4),4]])choices[j]=[id,1];
+    }
+    if(!p.keepOrder){
+      const order=type==='full'?[5,0,1,6,10,14,2,3,4,12,13,9]:[0,1,10,14,5,6,7,15,2,11,3,4,12,13,8,9];
+      choices.sort(([a],[b])=>Number(priority(groups[b]))-Number(priority(groups[a]))||order.indexOf(a)-order.indexOf(b))
+    }
+    const exercises=choices.map(([id,alt],j)=>{
+      const [name,instructions]=bank[id][alt].split('|');
+      const [other,cue]=bank[id][1-alt].split('|');
+      const main=[0,1,5,6].includes(id)||id===2&&!alt;
+      const heavy=p.goal==='strength'&&main&&!homeDay&&!beginner&&!easy&&j<3;
+      const conditioning=['fitness','fat_loss'].includes(p.goal);
+      const reps=name==='Wall Sit'?(easy?'15–20 s':hard?'30–45 s':'20–30 s'):heavy?'4–6':p.goal==='strength'&&main&&!easy?'6–8':conditioning?(hard?'14–16':'12–15'):main?(hard&&!homeDay?'6–9':hard?'12–16':'8–12'):hard?'12–15':'10–15';
+      const base=heavy?150:conditioning?(p.goal==='fat_loss'?45:60):main?90:60;
+      const rest=p.pace==='long'?base+30:p.pace==='short'?Math.max(heavy?120:35,base-15):base;
+      return {name,instructions,sets:1,reps,rest,other,cue,group:groups[id],main}
     });
-  </script>
+    // Budget additional sets after one pass through each movement.
+    const work=(p.tempo==='slow'?60:p.tempo==='pause'?55:45)+(hard&&p.effort==='hard'?1:0);
+    const finish=p.goal==='fat_loss'?Math.min(10,Math.floor(duration/10)):0;
+    let spare=(duration-warm-finish)*60-choices.length*(work+20);
+    const limit=easy||beginner?2:hard&&advanced?4:3;
+    const maxSets=Math.max(choices.length,Math.min(easy?12:beginner?14:advanced&&hard?26:hard?23:20,Math.floor((hard?52:42)/repeats),Math.floor(duration/5)+8));
+    let total=choices.length;
+    const queue=[...exercises].sort((a,b)=>Number(priority(b.group))-Number(priority(a.group))||Number(b.main)-Number(a.main));
+    for(let pass=2;pass<=limit;pass++)for(const e of queue){
+      const cost=e.rest+work;
+      if(e.sets!==pass-1||spare<cost||total>=maxSets||pass>3&&!e.main||pass>2&&(p.goal==='maintain'||n>=6&&!hard)||pass>Math.ceil(12/(repeats*arms))&&['biceps','triceps'].includes(e.group))continue;
+      e.sets++;total++;spare-=cost
+    }
+    // Move one working set to the chosen muscle without extending the time budget.
+    const target=queue.find(e=>priority(e.group)&&e.sets<limit);
+    if(target){
+      const donor=[...queue].reverse().find(e=>!priority(e.group)&&e.sets>1&&e.rest+spare>=target.rest);
+      if(donor){donor.sets--;target.sets++;spare+=donor.rest-target.rest}
+    }
+    const tempo=p.tempo==='slow'?'Lower for 3 seconds.':p.tempo==='pause'?'Pause for 1 second at the turnaround.':'Use smooth, controlled reps.';
+    const progression=easy?'Keep the load comfortable this week.':p.progression==='form'?'Repeat the load until every rep is controlled.':homeDay&&p.progression!=='reps'?'Move to a harder variation once all sets feel controlled.':p.progression==='reps'?'Add one clean rep per set next time within the range.':'Once every set reaches the top of the range with good form, use the smallest weight increase.';
+    const focusNote=queue.some(e=>priority(e.group))?' · '+queue[0].name+' · '+(easy?'Keep the load comfortable this week.':'Start with your priority muscle.'):'';
+    const challenge=hard&&p.effort==='hard'?' · Pause for 1 second on the last clean rep of each set.':'';
+    const finisher=finish?' · '+finish+' min brisk walk after training.':'';
+    const guidance=warm+' min warm-up · '+(warm===10?'Start with easy movement and two light practice sets.':'Start with easy movement and rehearse the first lift.')+' · Stop with '+reserve+' good '+(reserve===1?'rep':'reps')+' left. · '+tempo+' · '+progression+focusNote+challenge+finisher;
+    return {type,finish,guidance,reserve,warm,total,variant:String.fromCharCode(65+k),sessionIndex:i,location:homeDay?'home':'gym',exercises};
+  });
+}
 
-</body>
-</html>
+const main=document.querySelector('main'),days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],labels={upper:'Upper',lower:'Lower',full:'Full body',push:'Push',pull:'Pull',legs:'Legs',shoulders_arms:'Shoulders & arms',chest_back:'Chest & back'};
+const fields={split:['Training split',{upper_lower:'Upper / Lower',ppl:'Push / Pull / Legs',arnold:'Arnold split',full_body:'Full body',auto:'Recommended'}],days:['Training days',Object.fromEntries([1,2,3,4,5,6,7].map(n=>[n,n+' per week']))],goal:['Goal',{muscle:'Build muscle',strength:'Strength',fitness:'General fitness',fat_loss:'Fat loss',maintain:'Maintain'}],experience:['Experience',{beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'}],location:['Equipment',{gym:'Full gym',home:'Bodyweight',both:'Gym + bodyweight'}],duration:['Session target',{30:'30 minutes',45:'45 minutes',60:'60 minutes',75:'75 minutes',90:'90 minutes'}]};
+const defaults={split:'upper_lower',days:4,goal:'muscle',experience:'intermediate',location:'gym',duration:60};
+Object.assign(fields,{
+ startDay:['First workout day',Object.fromEntries(days.map((day,i)=>[i,day]))],
+ priority:['What comes first?',{balanced:'Balanced',chest:'Chest',back:'Back muscles',arms:'Both arms',biceps:'Biceps',triceps:'Triceps',shoulders:'Shoulders',legs:'Legs and glutes',core:'Core'}],
+ effort:['How hard should sets feel?',{auto:'Match my experience',easy:'Easy · 4 reps left',steady:'Steady · 2–3 reps left',hard:'Hard · 1 rep left if experienced'}],
+ recovery:['How is your recovery?',{normal:'Ready to train',light:'Need a lighter week'}],
+ pace:['Rest between sets',{auto:'Match my goal',short:'Shorter rests',long:'Extra 30 seconds'}],
+ tempo:['Rep style',{normal:'Controlled',slow:'Slow lowering · 3 seconds',pause:'Paused reps · 1 second'}],
+ warmup:['Warm-up time',{normal:'5 minutes',quick:'3 minutes',extended:'10 minutes'}],
+ progression:['How do you want to progress?',{auto:'Weight when available',reps:'Add reps first',form:'Master technique first'}]
+});
+for(const [key,[,opts]] of Object.entries(fields))defaults[key]??=Object.keys(opts)[0];
+function art(){
+const plate=(cx,r)=>Array.from({length:16},(_,j)=>'<circle cx="'+(cx+j*1.5)+'" cy="150" r="'+r+'" fill="'+(j===15?'url(#metal)':j%5?'#121212':'#333')+'"/>').join('')+
+[.92,.83,.48,.4].map(f=>'<circle cx="'+(cx+23)+'" cy="150" r="'+r*f+'" fill="none" stroke="#93733d" stroke-width="2"/>').join('')+
+'<circle cx="'+(cx+23)+'" cy="150" r="19" fill="url(#steel)" stroke="#000" stroke-width="6"/>';
+return `<svg viewBox="0 0 560 300" aria-hidden="true"><defs><linearGradient id="metal" x2=".7" y2="1"><stop stop-color="#a1844e"/><stop offset=".45" stop-color="#212120"/><stop offset="1" stop-color="#080808"/></linearGradient><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#555"/><stop offset=".26" stop-color="white"/><stop offset=".52" stop-color="#999"/><stop offset=".8" stop-color="#333"/><stop offset="1" stop-color="#bbb"/></linearGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" stroke="#111" opacity=".45"/></pattern></defs>
+<g fill="none" stroke="#bd9144" stroke-width="1.3">${Array.from({length:16},(_,i)=>'<ellipse cx="300" cy="150" rx="'+(150+i*13)+'" ry="'+(65+i*10)+'" transform="rotate(-26 300 150)"/>').join('')}</g>
+<g transform="rotate(-26 285 150) translate(10 0)"><g transform="translate(80 0) scale(.54 1)">${plate(20,92)}${plate(75,114)}${plate(135,114)}</g><rect x="168" y="130" width="211" height="40" rx="7" fill="url(#steel)"/><rect x="190" y="130" width="163" height="40" fill="url(#h)"/><g transform="translate(340 0) scale(.63 1)">${plate(0,114)}${plate(68,114)}${plate(136,97)}<text x="159" y="105" text-anchor="middle" font-family="Arial" font-weight="900" font-size="23" fill="#f6d589">20 KG</text><text x="159" y="207" text-anchor="middle" font-weight="900" font-size="16" fill="#aaa">BODY MODE</text></g></g></svg>`}
+
+/* BODY MODE — EXERCISE LIBRARY
+   English / Arabic / Hebrew
+*/
+
+(() => {
+  "use strict";
+
+  const library = {};
+
+  const T = (en, ar, he) => ({ en, ar, he });
+
+  // Short, unmodified CC BY clips from Wikimedia Commons. The creator, file
+  // page and license are shown with each player; unverified clips are never embedded.
+  const openLicensedVideos = {
+    "Bench Press": {
+      file: "Bench_press_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Bent-over Row": {
+      file: "Bent-over_row_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Deadlift": {
+      file: "Deadlift_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Deadlift_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Pull-up": {
+      file: "Pull-ups_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Squat": {
+      file: "Squat_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Shoulder Press": {
+      file: "Shoulder_press_-_exercise_demonstration_video.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+      author: "FitnessScape",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "Biceps Curl": {
+      file: "Video_of_EZ_Bar_Curl_and_Straight_Bar_Curl.webm",
+      page: "https://commons.wikimedia.org/wiki/File:Video_of_EZ_Bar_Curl_and_Straight_Bar_Curl.webm",
+      author: "Colossus Fitness",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+    }
+  };
+
+  const openVideoAliases = {
+    "Bodyweight Squat": "Squat",
+    "Goblet Squat": "Squat",
+    "Dumbbell Shoulder Press": "Shoulder Press"
+  };
+
+  function openVideoFor(name) {
+    return openLicensedVideos[name] || openLicensedVideos[openVideoAliases[name]] || null;
+  }
+
+  // The detailed entries below are written in English, Arabic, and Hebrew.
+  // These compact movement-family guides keep the coaching usable in every
+  // language offered by the site without sending profile data to a translator.
+  const localizedCoaching = {
+    es: {
+      muscles: { push: "Pecho y tríceps", pull: "Espalda y bíceps", legs: "Piernas y glúteos", hinge: "Glúteos e isquiotibiales", isolation: "Músculo objetivo", core: "Abdomen y zona media" },
+      setup: "Colócate de forma estable y mantén el tronco firme.",
+      start: { push: "Sujeta el peso a la altura del pecho.", pull: "Sujeta el agarre y deja los hombros relajados.", legs: "Apoya los pies firmes y alinea las rodillas con ellos.", hinge: "Flexiona ligeramente las rodillas y lleva la cadera hacia atrás.", isolation: "Ajusta el cuerpo y mantén los codos controlados.", core: "Alinea cabeza, espalda y cadera." },
+      move: { push: "Empuja el peso con control y vuelve despacio.", pull: "Lleva los codos hacia atrás y regresa lentamente.", legs: "Baja hasta donde mantengas buena postura y vuelve a subir.", hinge: "Lleva la cadera hacia delante para volver a la posición inicial.", isolation: "Mueve solo la articulación necesaria, sin balancearte.", core: "Mantén la postura mientras respiras con normalidad." },
+      mistakes: ["No uses impulso ni pierdas el control.", "Detente si sientes dolor agudo."]
+    },
+    fr: {
+      muscles: { push: "Poitrine et triceps", pull: "Dos et biceps", legs: "Jambes et fessiers", hinge: "Fessiers et ischio-jambiers", isolation: "Muscle ciblé", core: "Abdominaux et sangle abdominale" },
+      setup: "Installez-vous de façon stable et gardez le tronc gainé.",
+      start: { push: "Tenez la charge au niveau de la poitrine.", pull: "Saisissez la poignée et gardez les épaules relâchées.", legs: "Ancrez les pieds et alignez les genoux avec eux.", hinge: "Pliez légèrement les genoux et reculez les hanches.", isolation: "Stabilisez le corps et gardez les coudes contrôlés.", core: "Alignez la tête, le dos et les hanches." },
+      move: { push: "Poussez avec contrôle, puis revenez lentement.", pull: "Ramenez les coudes vers l’arrière, puis revenez doucement.", legs: "Descendez en gardant une bonne posture, puis remontez.", hinge: "Avancez les hanches pour revenir à la position de départ.", isolation: "Bougez seulement l’articulation utile, sans élan.", core: "Gardez la position en respirant normalement." },
+      mistakes: ["Évitez l’élan et gardez le mouvement maîtrisé.", "Arrêtez en cas de douleur vive."]
+    },
+    de: {
+      muscles: { push: "Brust und Trizeps", pull: "Rücken und Bizeps", legs: "Beine und Gesäß", hinge: "Gesäß und hintere Oberschenkel", isolation: "Zielmuskel", core: "Bauch- und Rumpfmuskulatur" },
+      setup: "Nimm einen stabilen Stand ein und halte den Rumpf fest.",
+      start: { push: "Halte das Gewicht auf Brusthöhe.", pull: "Greife den Griff und lasse die Schultern locker.", legs: "Stelle die Füße fest auf und richte die Knie daran aus.", hinge: "Beuge die Knie leicht und schiebe die Hüfte nach hinten.", isolation: "Stabilisiere den Körper und kontrolliere die Ellbogen.", core: "Halte Kopf, Rücken und Hüfte in einer Linie." },
+      move: { push: "Drücke kontrolliert und führe das Gewicht langsam zurück.", pull: "Ziehe die Ellbogen nach hinten und kehre langsam zurück.", legs: "Gehe nur so tief, wie die Haltung stabil bleibt, dann richte dich auf.", hinge: "Schiebe die Hüfte nach vorn und kehre zum Start zurück.", isolation: "Bewege nur das nötige Gelenk und vermeide Schwung.", core: "Halte die Position und atme ruhig weiter." },
+      mistakes: ["Vermeide Schwung und verliere nicht die Kontrolle.", "Bei stechendem Schmerz sofort stoppen."]
+    },
+    tr: {
+      muscles: { push: "Göğüs ve arka kol", pull: "Sırt ve ön kol", legs: "Bacak ve kalça", hinge: "Kalça ve arka bacak", isolation: "Hedef kas", core: "Karın ve merkez bölge" },
+      setup: "Dengeli bir pozisyon al ve gövdeni sabit tut.",
+      start: { push: "Ağırlığı göğüs hizasında tut.", pull: "Tutuşu kavra ve omuzlarını rahat bırak.", legs: "Ayaklarını yere sağlam bas ve dizlerini ayaklarınla hizala.", hinge: "Dizlerini hafif bük ve kalçanı geriye gönder.", isolation: "Vücudunu sabitle ve dirseklerini kontrollü tut.", core: "Başını, sırtını ve kalçanı aynı hizada tut." },
+      move: { push: "Ağırlığı kontrollü it ve yavaşça geri dön.", pull: "Dirseklerini geriye çek ve yavaşça başlangıca dön.", legs: "Duruşun bozulmadan inebildiğin kadar alçal, sonra yüksel.", hinge: "Başlangıca dönmek için kalçanı öne getir.", isolation: "Sallanma olmadan yalnızca gereken eklemi hareket ettir.", core: "Normal nefes alırken pozisyonu koru." },
+      mistakes: ["Savrulma kullanma ve kontrolü kaybetme.", "Keskin ağrı hissedersen dur."]
+    },
+    pt: {
+      muscles: { push: "Peito e tríceps", pull: "Costas e bíceps", legs: "Pernas e glúteos", hinge: "Glúteos e posteriores da coxa", isolation: "Músculo trabalhado", core: "Abdómen e core" },
+      setup: "Fique numa posição estável e mantenha o tronco firme.",
+      start: { push: "Segure o peso à altura do peito.", pull: "Segure a pega e mantenha os ombros relaxados.", legs: "Apoie bem os pés e alinhe os joelhos com eles.", hinge: "Flexione ligeiramente os joelhos e leve a anca para trás.", isolation: "Estabilize o corpo e controle os cotovelos.", core: "Alinhe a cabeça, as costas e a anca." },
+      move: { push: "Empurre com controlo e regresse devagar.", pull: "Puxe os cotovelos para trás e regresse lentamente.", legs: "Desça mantendo uma boa postura e volte a subir.", hinge: "Leve a anca para a frente para regressar ao início.", isolation: "Mova apenas a articulação necessária, sem balanço.", core: "Mantenha a posição e respire normalmente." },
+      mistakes: ["Evite balanço e mantenha o movimento controlado.", "Pare se sentir dor aguda."]
+    },
+    ru: {
+      muscles: { push: "Грудь и трицепс", pull: "Спина и бицепс", legs: "Ноги и ягодицы", hinge: "Ягодицы и задняя поверхность бедра", isolation: "Целевая мышца", core: "Пресс и мышцы корпуса" },
+      setup: "Займите устойчивое положение и напрягите корпус.",
+      start: { push: "Держите вес на уровне груди.", pull: "Возьмитесь за рукоять и расслабьте плечи.", legs: "Упритесь стопами в пол и направьте колени по линии стоп.", hinge: "Слегка согните колени и отведите таз назад.", isolation: "Зафиксируйте корпус и контролируйте локти.", core: "Держите голову, спину и таз на одной линии." },
+      move: { push: "Выжимайте вес подконтрольно и медленно возвращайтесь.", pull: "Отведите локти назад и плавно вернитесь.", legs: "Опускайтесь, сохраняя устойчивую технику, затем поднимайтесь.", hinge: "Подайте таз вперед и вернитесь в исходное положение.", isolation: "Двигайте только нужным суставом, без раскачивания.", core: "Сохраняйте положение и дышите спокойно." },
+      mistakes: ["Не раскачивайтесь и не теряйте контроль.", "Остановитесь при резкой боли."]
+    },
+    it: {
+      muscles: { push: "Petto e tricipiti", pull: "Schiena e bicipiti", legs: "Gambe e glutei", hinge: "Glutei e posteriori della coscia", isolation: "Muscolo coinvolto", core: "Addome e core" },
+      setup: "Assumi una posizione stabile e mantieni il busto fermo.",
+      start: { push: "Tieni il peso all’altezza del petto.", pull: "Afferra la presa e lascia le spalle rilassate.", legs: "Appoggia bene i piedi e allinea le ginocchia con essi.", hinge: "Piega leggermente le ginocchia e porta i fianchi indietro.", isolation: "Stabilizza il corpo e controlla i gomiti.", core: "Allinea testa, schiena e fianchi." },
+      move: { push: "Spingi con controllo e torna lentamente.", pull: "Porta i gomiti indietro e ritorna con calma.", legs: "Scendi mantenendo una buona postura, poi risali.", hinge: "Porta i fianchi avanti per tornare alla posizione iniziale.", isolation: "Muovi solo l’articolazione necessaria, senza slancio.", core: "Mantieni la posizione e respira normalmente." },
+      mistakes: ["Evita lo slancio e mantieni il controllo.", "Fermati se senti dolore acuto."]
+    }
+  };
+
+  function movementFamily(name) {
+    const value = String(name || "").toLowerCase();
+    if (/plank|dead bug|bird dog/.test(value)) return "core";
+    if (/romanian|deadlift|hip hinge/.test(value)) return "hinge";
+    if (/squat|leg press|lunge|leg extension|leg curl|wall sit/.test(value)) return "legs";
+    if (/pulldown|pull-up|pull up|row|backpack row/.test(value)) return "pull";
+    if (/curl|raise|fly|pushdown|extension|calf/.test(value)) return "isolation";
+    return "push";
+  }
+
+  function genericGuide(item, code, name) {
+    const words = localizedCoaching[code];
+    if (!words) return null;
+    const family = movementFamily(name);
+    return {
+      muscles: words.muscles[family],
+      steps: [words.setup, words.start[family], words.move[family]],
+      mistakes: words.mistakes,
+      video: item.video || "",
+      openVideo: openVideoFor(name)
+    };
+  }
+
+  function add(name, muscles, steps, mistakes, video = "") {
+    library[name] = {
+      muscles,
+      steps,
+      mistakes,
+      video
+    };
+  }
+
+  // CHEST
+
+  add(
+    "Bench Press",
+    T("Chest, triceps, front shoulders", "الصدر، الترايسبس، الكتف الأمامي", "חזה, יד אחורית, כתף קדמית"),
+    [
+      T("Lie on the bench with feet planted.", "استلقِ على البنش وثبّت رجليك على الأرض.", "שכב על הספסל עם רגליים יציבות."),
+      T("Keep your shoulder blades stable.", "ثبّت لوحي كتافك على البنش.", "שמור על השכמות יציבות."),
+      T("Lower the bar toward your chest.", "نزّل البار باتجاه صدرك بتحكّم.", "הורד את המוט לכיוון החזה."),
+      T("Press upward smoothly.", "ادفع البار لفوق بحركة ثابتة.", "דחוף את המוט למעלה בשליטה.")
+    ],
+    [
+      T("Bouncing the bar.", "تنطيط البار عن الصدر.", "הקפצת המוט."),
+      T("Lifting the hips.", "رفع الحوض عن البنش.", "הרמת האגן."),
+      T("Using excessive weight.", "استخدام وزن أكبر من قدرتك.", "שימוש במשקל כבד מדי.")
+    ]
+  );
+
+  add(
+    "Dumbbell Bench Press",
+    T("Chest, triceps, shoulders", "الصدر، الترايسبس، الأكتاف", "חזה, יד אחורית, כתפיים"),
+    [
+      T("Lie on a bench holding dumbbells.", "استلقِ على البنش وامسك الدمبلز.", "שכב על ספסל עם משקולות יד."),
+      T("Keep your feet planted.", "ثبّت رجليك على الأرض.", "שמור על רגליים יציבות."),
+      T("Lower the dumbbells beside your chest.", "نزّل الدمبلز لجوانب صدرك.", "הורד את המשקולות לצדי החזה."),
+      T("Press upward with control.", "ادفع الدمبلز لفوق بتحكّم.", "דחוף את המשקולות למעלה בשליטה.")
+    ],
+    [
+      T("Lowering too far without control.", "تنزيل الدمبلز أكثر من قدرتك.", "הורדה עמוקה מדי ללא שליטה."),
+      T("Colliding the dumbbells.", "ضرب الدمبلز ببعض فوق.", "התנגשות המשקולות למעלה.")
+    ]
+  );
+
+  add(
+    "Chest Press",
+    T("Chest, triceps, shoulders", "الصدر، الترايسبس، الأكتاف", "חזה, יד אחורית, כתפיים"),
+    [
+      T("Adjust the seat to chest height.", "اضبط الكرسي بحيث المقابض بمستوى صدرك.", "כוון את המושב לגובה החזה."),
+      T("Keep your back against the pad.", "خلّي ظهرك ثابت على المسند.", "שמור על הגב צמוד למשענת."),
+      T("Push the handles forward.", "ادفع المقابض لقدّام.", "דחוף את הידיות קדימה."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Lifting your back.", "رفع ظهرك عن المسند.", "הרמת הגב מהמשענת."),
+      T("Using momentum.", "الدفع باندفاع الجسم.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Push-ups",
+    T("Chest, triceps, shoulders, core", "الصدر، الترايسبس، الأكتاف، البطن", "חזה, יד אחורית, כתפיים, ליבה"),
+    [
+      T("Place hands slightly wider than shoulders.", "حط إيديك أوسع شوي من كتافك.", "מקם ידיים מעט רחב מהכתפיים."),
+      T("Keep your body straight.", "خلّي جسمك بخط مستقيم.", "שמור על גוף ישר."),
+      T("Lower your chest toward the floor.", "نزّل صدرك باتجاه الأرض.", "הורד את החזה לכיוון הרצפה."),
+      T("Push back up.", "ادفع جسمك لفوق.", "דחוף את הגוף למעלה.")
+    ],
+    [
+      T("Dropping the hips.", "تنزيل الحوض لتحت.", "שקיעת האגן."),
+      T("Flaring elbows excessively.", "فتح الكواع كثير.", "פתיחת מרפקים מוגזמת.")
+    ]
+  );
+
+  add(
+    "Incline Dumbbell Press",
+    T("Upper chest, triceps, shoulders", "أعلى الصدر، الترايسبس، الأكتاف", "חזה עליון, יד אחורית, כתפיים"),
+    [
+      T("Set the bench to a moderate incline.", "ارفع البنش لميلان متوسط.", "כוון את הספסל לשיפוע מתון."),
+      T("Hold dumbbells beside your upper chest.", "امسك الدمبلز جنب أعلى صدرك.", "החזק משקולות ליד החזה העליון."),
+      T("Press upward.", "ادفع الدمبلز لفوق.", "דחוף למעלה."),
+      T("Lower with control.", "نزّل ببطء وتحكّم.", "הורד בשליטה.")
+    ],
+    [
+      T("Using an excessively steep incline.", "رفع البنش بزاوية عالية زيادة.", "שיפוע תלול מדי."),
+      T("Bouncing the weights.", "رفع الوزن باندفاع.", "הקפצת המשקולות.")
+    ]
+  );
+
+  add(
+    "Incline Bench Press",
+    T("Upper chest, triceps, shoulders", "أعلى الصدر، الترايسبس، الأكتاف", "חזה עליון, יד אחורית, כתפיים"),
+    [
+      T("Set the bench to a moderate incline.", "اضبط البنش على ميلان متوسط.", "כוון את הספסל לשיפוע מתון."),
+      T("Grip the bar securely.", "امسك البار بثبات.", "אחוז במוט בבטחה."),
+      T("Lower toward your upper chest.", "نزّل البار باتجاه أعلى الصدر.", "הורד לכיוון החזה העליון."),
+      T("Press upward smoothly.", "ادفع البار لفوق بتحكّم.", "דחוף למעלה בשליטה.")
+    ],
+    [
+      T("Bouncing the bar.", "تنطيط البار.", "הקפצת המוט."),
+      T("Lifting the hips.", "رفع الحوض عن البنش.", "הרמת האגן.")
+    ]
+  );
+
+  add(
+    "Incline Chest Press",
+    T("Upper chest, triceps", "أعلى الصدر، الترايسبس", "חזה עליון, יד אחורית"),
+    [
+      T("Adjust the machine seat.", "اضبط كرسي الجهاز.", "כוון את מושב המכשיר."),
+      T("Keep your back supported.", "ثبّت ظهرك على المسند.", "שמור על הגב נתמך."),
+      T("Push the handles forward.", "ادفع المقابض لقدّام.", "דחוף את הידיות קדימה."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה."),
+      T("Lifting your shoulders excessively.", "رفع الكتاف بشكل زائد.", "הרמת כתפיים מוגזמת.")
+    ]
+  );
+
+  add(
+    "Incline Push-ups",
+    T("Chest, triceps, shoulders", "الصدر، الترايسبس، الأكتاف", "חזה, יד אחורית, כתפיים"),
+    [
+      T("Place hands on a stable elevated surface.", "حط إيديك على سطح مرتفع وثابت.", "הנח ידיים על משטח מוגבה ויציב."),
+      T("Keep your body straight.", "خلّي جسمك مستقيم.", "שמור על גוף ישר."),
+      T("Lower your chest toward the surface.", "نزّل صدرك باتجاه السطح.", "הורד את החזה לכיוון המשטח."),
+      T("Push back up.", "ادفع لفوق.", "דחוף למעלה.")
+    ],
+    [
+      T("Using an unstable surface.", "استخدام سطح مش ثابت.", "שימוש במשטח לא יציב."),
+      T("Dropping the hips.", "تنزيل الحوض.", "שקיעת האגן.")
+    ]
+  );
+
+  // BACK
+
+  add(
+    "Lat Pulldown",
+    T("Lats, upper back, biceps", "الظهر الجانبي، أعلى الظهر، البايسبس", "רחב גבי, גב עליון, יד קדמית"),
+    [
+      T("Sit securely and grip the bar.", "اقعد بثبات وامسك البار.", "שב ביציבות ואחוז במוט."),
+      T("Pull toward your upper chest.", "اسحب البار باتجاه أعلى صدرك.", "משוך לכיוון החזה העליון."),
+      T("Keep your torso stable.", "خلّي جسمك ثابت.", "שמור על גוף יציב."),
+      T("Return slowly.", "ارجع لفوق ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Pulling behind the neck.", "سحب البار خلف الرقبة.", "משיכה מאחורי הצוואר."),
+      T("Swinging excessively.", "ترجيح الجسم كثير.", "נדנוד מוגזם.")
+    ]
+  );
+
+  add(
+    "Assisted Pull-up",
+    T("Lats, upper back, biceps", "الظهر الجانبي، أعلى الظهر، البايسبس", "רחב גבי, גב עליון, יד קדמית"),
+    [
+      T("Set the assistance level.", "اضبط مستوى المساعدة بالجهاز.", "כוון את רמת הסיוע."),
+      T("Grip the handles securely.", "امسك المقابض بثبات.", "אחוז בידיות בבטחה."),
+      T("Pull your chest upward.", "اسحب صدرك لفوق.", "משוך את החזה למעלה."),
+      T("Lower slowly.", "انزل ببطء.", "רד לאט.")
+    ],
+    [
+      T("Swinging the legs.", "ترجيح الرجلين.", "נדנוד הרגליים."),
+      T("Dropping suddenly.", "النزول بشكل مفاجئ.", "ירידה פתאומית.")
+    ]
+  );
+
+  add(
+    "Pull-up",
+    T("Lats, biceps, upper back", "الظهر الجانبي، البايسبس، أعلى الظهر", "רחב גבי, יד קדמית, גב עליון"),
+    [
+      T("Hang from a secure pull-up bar.", "تعلّق على بار ثابت.", "היתלה על מתח יציב."),
+      T("Brace your core.", "شدّ عضلات بطنك.", "כווץ את שרירי הליבה."),
+      T("Pull your body upward.", "اسحب جسمك لفوق.", "משוך את הגוף למעלה."),
+      T("Lower under control.", "انزل بتحكّم.", "רד בשליטה.")
+    ],
+    [
+      T("Swinging excessively.", "ترجيح الجسم كثير.", "נדנוד מוגזם."),
+      T("Using an uncontrolled descent.", "النزول بدون تحكّم.", "ירידה ללא שליטה.")
+    ]
+  );
+
+  add(
+    "Band Pulldown",
+    T("Lats, upper back", "الظهر الجانبي، أعلى الظهر", "רחב גבי, גב עליון"),
+    [
+      T("Anchor the resistance band securely overhead.", "ثبّت حبل المقاومة فوق بشكل آمن.", "עגן גומייה בבטחה מעל הראש."),
+      T("Grip the band with both hands.", "امسك الحبل بإيديك.", "אחוז בגומייה בשתי ידיים."),
+      T("Pull toward your upper chest.", "اسحب باتجاه أعلى صدرك.", "משוך לכיוון החזה העליון."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Using an insecure anchor.", "تثبيت الحبل بمكان مش آمن.", "עיגון לא בטוח."),
+      T("Jerking the band.", "سحب الحبل فجأة.", "משיכה חדה של הגומייה.")
+    ]
+  );
+
+  add(
+    "Seated Row",
+    T("Middle back, lats, biceps", "منتصف الظهر، الظهر الجانبي، البايسبس", "גב אמצעי, רחב גבי, יד קדמית"),
+    [
+      T("Sit with your feet supported.", "اقعد وثبّت رجليك.", "שב עם רגליים נתמכות."),
+      T("Pull the handle toward your lower ribs.", "اسحب المقبض باتجاه أسفل القفص الصدري.", "משוך את הידית לצלעות התחתונות."),
+      T("Keep your torso stable.", "خلّي ظهرك ثابت.", "שמור על גוף יציב."),
+      T("Extend your arms slowly.", "مدّ إيديك ببطء.", "יישר את הידיים לאט.")
+    ],
+    [
+      T("Jerking your torso.", "سحب الوزن باندفاع الظهر.", "משיכה חדה עם הגוף."),
+      T("Rounding excessively.", "تقويس الظهر بشكل زائد.", "עיגול מוגזם של הגב.")
+    ]
+  );
+
+  add(
+    "Chest Supported Row",
+    T("Middle back, lats, biceps", "منتصف الظهر، الظهر الجانبي، البايسبس", "גב אמצעי, רחב גבי, יד קדמית"),
+    [
+      T("Rest your chest against the pad.", "ثبّت صدرك على المسند.", "הצמד את החזה למשענת."),
+      T("Pull the handles toward your ribs.", "اسحب المقابض باتجاه أضلاعك.", "משוך את הידיות לכיוון הצלעות."),
+      T("Squeeze your shoulder blades gently.", "قرّب لوحي كتافك من بعض.", "קרב בעדינות את השכמות."),
+      T("Lower slowly.", "نزّل الوزن ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Lifting your chest off the pad.", "رفع صدرك عن المسند.", "הרמת החזה מהמשענת."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "One Arm Dumbbell Row",
+    T("Lats, middle back, biceps", "الظهر الجانبي، منتصف الظهر، البايسبس", "רחב גבי, גב אמצעי, יד קדמית"),
+    [
+      T("Support one hand on a stable bench.", "اسند إيدك على بنش ثابت.", "תמוך ביד אחת על ספסל יציב."),
+      T("Keep your back neutral.", "خلّي ظهرك بوضعية مستقرة.", "שמור על גב ניטרלי."),
+      T("Pull the dumbbell toward your hip.", "اسحب الدمبل باتجاه حوضك.", "משוך את המשקולת לכיוון האגן."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Twisting the torso excessively.", "لفّ الجسم بشكل زائد.", "סיבוב מוגזם של הגוף."),
+      T("Jerking the weight.", "سحب الوزن باندفاع.", "משיכת המשקל בתנופה.")
+    ]
+  );
+
+  add(
+    "Backpack Row",
+    T("Back, biceps", "الظهر، البايسبس", "גב, יד קדמית"),
+    [
+      T("Hold a securely closed backpack.", "امسك شنطة مسكّرة منيح.", "החזק תיק סגור היטב."),
+      T("Hinge at your hips with a neutral back.", "ميل من الحوض مع تثبيت الظهر.", "התכופף מהאגן עם גב ניטרלי."),
+      T("Pull the backpack toward your torso.", "اسحب الشنطة باتجاه جسمك.", "משוך את התיק לכיוון הגוף."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Using a loose or damaged backpack.", "استخدام شنطة ضعيفة أو مفتوحة.", "שימוש בתיק רופף או פגום."),
+      T("Rounding the back excessively.", "تقويس الظهر كثير.", "עיגול מוגזם של הגב.")
+    ]
+  );
+
+  // LEGS
+
+  add(
+    "Squat / Leg Press",
+    T("Quadriceps, glutes", "الفخذ الأمامي، المؤخرة", "ארבע ראשי, ישבן"),
+    [
+      T("Choose a squat or leg press variation.", "اختار السكوات أو جهاز الليج برس.", "בחר סקוואט או לחיצת רגליים."),
+      T("Keep your knees aligned with your feet.", "خلّي ركبك باتجاه أصابع رجليك.", "שמור על ברכיים בכיוון כפות הרגליים."),
+      T("Lower with control.", "انزل بتحكّم.", "רד בשליטה."),
+      T("Push back to the starting position.", "ادفع وارجع لوضعية البداية.", "דחוף חזרה למצב ההתחלה.")
+    ],
+    [
+      T("Using an uncontrolled range.", "النزول بدون تحكّم.", "טווח תנועה לא מבוקר."),
+      T("Allowing knees to collapse inward.", "دخول الركب لجوا بشكل زائد.", "קריסת הברכיים פנימה.")
+    ]
+  );
+
+  add(
+    "Leg Press",
+    T("Quadriceps, glutes", "الفخذ الأمامي، المؤخرة", "ארבע ראשי, ישבן"),
+    [
+      T("Sit with your back against the pad.", "اقعد وثبّت ظهرك على المسند.", "שב עם גב צמוד למשענת."),
+      T("Place your feet on the platform.", "حط رجليك على المنصة.", "הנח את הרגליים על המשטח."),
+      T("Lower the platform with control.", "نزّل الوزن بتحكّم.", "הורד את המשקל בשליטה."),
+      T("Push through your feet without locking hard.", "ادفع برجليك بدون ما تقفل الركب بعنف.", "דחוף דרך הרגליים ללא נעילה חזקה.")
+    ],
+    [
+      T("Lifting your hips off the seat.", "رفع الحوض عن الكرسي.", "הרמת האגן מהמושב."),
+      T("Lowering farther than your mobility allows.", "النزول أكثر من مرونتك.", "ירידה מעבר לטווח הנוח.")
+    ]
+  );
+
+  add(
+    "Goblet Squat",
+    T("Quadriceps, glutes, core", "الفخذ الأمامي، المؤخرة، البطن", "ארבע ראשי, ישבן, ליבה"),
+    [
+      T("Hold a dumbbell close to your chest.", "امسك دمبل قريب من صدرك.", "החזק משקולת ליד החזה."),
+      T("Keep your feet comfortably apart.", "افتح رجليك بمسافة مريحة.", "עמוד בפישוק נוח."),
+      T("Squat down with control.", "انزل سكوات بتحكّم.", "רד לסקוואט בשליטה."),
+      T("Stand up by pushing through your feet.", "اطلع لفوق بالدفع من رجليك.", "קום בדחיפה דרך כפות הרגליים.")
+    ],
+    [
+      T("Rounding the back excessively.", "تقويس الظهر كثير.", "עיגול מוגזם של הגב."),
+      T("Lifting your heels.", "رفع الكعبين عن الأرض.", "הרמת העקבים.")
+    ]
+  );
+
+  add(
+    "Bodyweight Squat",
+    T("Quadriceps, glutes", "الفخذ الأمامي، المؤخرة", "ארבע ראשי, ישבן"),
+    [
+      T("Stand with feet comfortably apart.", "وقف وافتح رجليك بمسافة مريحة.", "עמוד בפישוק נוח."),
+      T("Bend your knees and hips.", "اثنِ الركب والحوض.", "כופף ברכיים ואגן."),
+      T("Lower as far as comfortable.", "انزل لقد ما بتقدر براحة.", "רד לטווח נוח."),
+      T("Stand back up.", "ارجع وقف.", "חזור לעמידה.")
+    ],
+    [
+      T("Lifting the heels.", "رفع الكعبين.", "הרמת העקבים."),
+      T("Losing balance.", "فقدان التوازن.", "איבוד שיווי משקל.")
+    ]
+  );
+
+  add(
+    "Romanian Deadlift",
+    T("Hamstrings, glutes, back stabilizers", "الفخذ الخلفي، المؤخرة، مثبتات الظهر", "ירך אחורית, ישבן, מייצבי גב"),
+    [
+      T("Hold the weight close to your thighs.", "امسك الوزن قريب من فخادك.", "החזק את המשקל קרוב לירכיים."),
+      T("Keep a slight bend in your knees.", "اثنِ ركبك شوي.", "שמור על כיפוף קל בברכיים."),
+      T("Push your hips backward.", "ارجع بحوضك لورا.", "דחוף את האגן לאחור."),
+      T("Stand up by moving your hips forward.", "ارجع وقف بدفع الحوض لقدّام.", "קום בדחיפת האגן קדימה.")
+    ],
+    [
+      T("Rounding the back excessively.", "تقويس الظهر بشكل زائد.", "עיגול מוגזם של הגב."),
+      T("Moving the weight far from your legs.", "إبعاد الوزن كثير عن الرجلين.", "הרחקת המשקל מהרגליים.")
+    ]
+  );
+
+  add(
+    "Dumbbell Romanian Deadlift",
+    T("Hamstrings, glutes", "الفخذ الخلفي، المؤخرة", "ירך אחורית, ישבן"),
+    [
+      T("Hold dumbbells beside your thighs.", "امسك الدمبلز جنب فخادك.", "החזק משקולות ליד הירכיים."),
+      T("Keep your knees slightly bent.", "اثنِ ركبك شوي.", "כופף מעט את הברכיים."),
+      T("Push your hips backward while lowering.", "ارجع بحوضك لورا وإنت بتنزل.", "דחוף את האגן לאחור בזמן הירידה."),
+      T("Stand tall with control.", "ارجع وقف بتحكّم.", "חזור לעמידה בשליטה.")
+    ],
+    [
+      T("Rounding the back.", "تقويس الظهر.", "עיגול הגב."),
+      T("Turning the movement into a squat.", "تحويل الحركة لسكوات.", "הפיכת התנועה לסקוואט.")
+    ]
+  );
+
+  add(
+    "Backpack Romanian Deadlift",
+    T("Hamstrings, glutes", "الفخذ الخلفي، المؤخرة", "ירך אחורית, ישבן"),
+    [
+      T("Hold a securely closed backpack.", "امسك شنطة مسكّرة وثابتة.", "החזק תיק סגור היטב."),
+      T("Keep your knees slightly bent.", "اثنِ ركبك شوي.", "כופף מעט את הברכיים."),
+      T("Move your hips backward.", "ارجع بحوضك لورا.", "דחוף את האגן לאחור."),
+      T("Stand back up.", "ارجع وقف.", "חזור לעמידה.")
+    ],
+    [
+      T("Using an unstable load.", "استخدام شنطة وزنها مش ثابت.", "שימוש במשקל לא יציב."),
+      T("Rounding the back.", "تقويس الظهر.", "עיגול הגב.")
+    ]
+  );
+
+  add(
+    "Leg Curl",
+    T("Hamstrings", "الفخذ الخلفي", "ירך אחורית"),
+    [
+      T("Adjust the machine to your body.", "اضبط الجهاز حسب جسمك.", "כוון את המכשיר לגופך."),
+      T("Keep your hips stable.", "ثبّت حوضك.", "שמור על אגן יציב."),
+      T("Bend your knees against resistance.", "اثنِ ركبك ضد المقاومة.", "כופף את הברכיים כנגד ההתנגדות."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Lifting the hips.", "رفع الحوض.", "הרמת האגן."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Seated Leg Curl",
+    T("Hamstrings", "الفخذ الخلفي", "ירך אחורית"),
+    [
+      T("Adjust the seat and leg pads.", "اضبط الكرسي ومساند الرجلين.", "כוון את המושב והרפידות."),
+      T("Keep your back supported.", "ثبّت ظهرك.", "שמור על הגב נתמך."),
+      T("Bend your knees to move the pad.", "اثنِ ركبك لتحريك الوزن.", "כופף את הברכיים להזזת המשקל."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Lifting off the seat.", "رفع الجسم عن الكرسي.", "התרוממות מהמושב."),
+      T("Moving too quickly.", "الحركة بسرعة زيادة.", "תנועה מהירה מדי.")
+    ]
+  );
+
+  add(
+    "Sliding Leg Curl",
+    T("Hamstrings, glutes", "الفخذ الخلفي، المؤخرة", "ירך אחורית, ישבן"),
+    [
+      T("Lie on your back with heels on sliders.", "استلقِ على ظهرك وحط كعابك على سطح قابل للانزلاق.", "שכב על הגב עם עקבים על משטחי החלקה."),
+      T("Lift your hips.", "ارفع حوضك.", "הרם את האגן."),
+      T("Slide your heels toward your body.", "اسحب كعابك باتجاه جسمك.", "החלק את העקבים לכיוון הגוף."),
+      T("Extend slowly.", "مدّ رجليك ببطء.", "יישר את הרגליים לאט.")
+    ],
+    [
+      T("Dropping the hips.", "تنزيل الحوض.", "שקיעת האגן."),
+      T("Sliding too quickly.", "الانزلاق بسرعة.", "החלקה מהירה מדי.")
+    ]
+  );
+
+  add(
+    "Leg Extension",
+    T("Quadriceps", "الفخذ الأمامي", "ארבע ראשי"),
+    [
+      T("Adjust the machine to your leg length.", "اضبط الجهاز حسب طول رجليك.", "כוון את המכשיר לאורך הרגליים."),
+      T("Keep your back supported.", "ثبّت ظهرك.", "שמור על הגב נתמך."),
+      T("Extend your knees smoothly.", "مدّ ركبك بتحكّم.", "יישר את הברכיים בשליטה."),
+      T("Lower slowly.", "نزّل الوزن ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Kicking the weight.", "ركل الوزن باندفاع.", "בעיטה במשקל."),
+      T("Using excessive weight.", "استخدام وزن ثقيل زيادة.", "משקל כבד מדי.")
+    ]
+  );
+
+  add(
+    "Single Leg Extension",
+    T("Quadriceps", "الفخذ الأمامي", "ארבע ראשי"),
+    [
+      T("Adjust the leg extension machine.", "اضبط جهاز الليج إكستنشن.", "כוון את מכשיר פשיטת הברך."),
+      T("Use one leg at a time.", "اشتغل برجل واحدة كل مرة.", "עבוד עם רגל אחת בכל פעם."),
+      T("Extend the knee smoothly.", "مدّ الركبة بتحكّم.", "יישר את הברך בשליטה."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Twisting the hips.", "لفّ الحوض.", "סיבוב האגן."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Wall Sit",
+    T("Quadriceps, glutes", "الفخذ الأمامي، المؤخرة", "ארבע ראשי, ישבן"),
+    [
+      T("Place your back against a wall.", "اسند ظهرك على الحيط.", "הצמד את הגב לקיר."),
+      T("Slide down into a comfortable seated position.", "انزل لوضعية قعدة مريحة.", "החלק למצב ישיבה נוח."),
+      T("Keep your feet planted.", "ثبّت رجليك.", "שמור על כפות רגליים יציבות."),
+      T("Hold the position.", "اثبت بهاي الوضعية.", "החזק את התנוחה.")
+    ],
+    [
+      T("Holding your breath.", "حبس النفس.", "עצירת נשימה."),
+      T("Forcing a painful knee angle.", "إجبار الركبة على زاوية بتوجع.", "כפיית זווית ברך כואבת.")
+    ]
+  );
+
+  add(
+    "Calf Raise",
+    T("Calves", "عضلات السمانة", "שרירי התאומים"),
+    [
+      T("Stand with your feet supported.", "وقف وثبّت رجليك.", "עמוד עם רגליים יציבות."),
+      T("Raise your heels.", "ارفع كعابك.", "הרם את העקבים."),
+      T("Pause briefly at the top.", "اثبت شوي فوق.", "עצור לרגע למעלה."),
+      T("Lower slowly.", "انزل ببطء.", "רד לאט.")
+    ],
+    [
+      T("Bouncing rapidly.", "النط بسرعة.", "קפיצות מהירות."),
+      T("Using an uncontrolled range.", "الحركة بدون تحكّم.", "טווח תנועה לא מבוקר.")
+    ]
+  );
+
+  add(
+    "Standing Calf Raise",
+    T("Calves", "عضلات السمانة", "שרירי התאומים"),
+    [
+      T("Stand upright with support if needed.", "وقف مستقيم واستند إذا احتجت.", "עמוד זקוף עם תמיכה במידת הצורך."),
+      T("Raise your heels.", "ارفع كعابك.", "הרם את העקבים."),
+      T("Pause briefly.", "اثبت شوي.", "עצור לרגע."),
+      T("Lower slowly.", "انزل ببطء.", "רד לאט.")
+    ],
+    [
+      T("Bouncing.", "النط بدون تحكّم.", "קפיצות ללא שליטה."),
+      T("Rolling the ankles excessively.", "ميلان الكاحل بشكل زائد.", "גלגול מוגזם של הקרסוליים.")
+    ]
+  );
+
+  add(
+    "Seated Calf Raise",
+    T("Calves", "عضلات السمانة", "שרירי התאומים"),
+    [
+      T("Sit with the pad positioned over your thighs.", "اقعد وخلي المسند فوق فخادك.", "שב כשהרפידה מעל הירכיים."),
+      T("Raise your heels.", "ارفع كعابك.", "הרם את העקבים."),
+      T("Pause briefly.", "اثبت شوي.", "עצור לרגע."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה."),
+      T("Moving too quickly.", "الحركة بسرعة زيادة.", "תנועה מהירה מדי.")
+    ]
+  );
+
+  // SHOULDERS
+
+  add(
+    "Shoulder Press",
+    T("Shoulders, triceps", "الأكتاف، الترايسبس", "כתפיים, יד אחורית"),
+    [
+      T("Start with the weight at shoulder height.", "ابدأ والوزن بمستوى كتافك.", "התחל עם המשקל בגובה הכתפיים."),
+      T("Brace your core.", "شدّ بطنك.", "כווץ את שרירי הליבה."),
+      T("Press overhead.", "ادفع الوزن لفوق.", "דחוף מעל הראש."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Arching the lower back excessively.", "تقويس أسفل الظهر كثير.", "הקשתת יתר בגב התחתון."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Dumbbell Shoulder Press",
+    T("Shoulders, triceps", "الأكتاف، الترايسبس", "כתפיים, יד אחורית"),
+    [
+      T("Hold dumbbells near shoulder height.", "امسك الدمبلز بمستوى كتافك.", "החזק משקולות בגובה הכתפיים."),
+      T("Keep your torso stable.", "خلّي جسمك ثابت.", "שמור על גוף יציב."),
+      T("Press overhead.", "ادفع لفوق.", "דחוף מעל הראש."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Overarching the back.", "تقويس الظهر كثير.", "הקשתת יתר של הגב."),
+      T("Using excessive weight.", "وزن ثقيل زيادة.", "משקל כבד מדי.")
+    ]
+  );
+
+  add(
+    "Machine Shoulder Press",
+    T("Shoulders, triceps", "الأكتاف، الترايسبس", "כתפיים, יד אחורית"),
+    [
+      T("Adjust the seat and handles.", "اضبط الكرسي والمقابض.", "כוון את המושב והידיות."),
+      T("Keep your back supported.", "ثبّت ظهرك.", "שמור על הגב נתמך."),
+      T("Press upward.", "ادفع لفوق.", "דחוף למעלה."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Lifting off the seat.", "رفع جسمك عن الكرسي.", "התרוממות מהמושב."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Pike Push-ups",
+    T("Shoulders, triceps", "الأكتاف، الترايسبس", "כתפיים, יד אחורית"),
+    [
+      T("Start in an inverted V position.", "ابدأ بوضعية جسمك فيها مثل حرف V مقلوب.", "התחל בתנוחת V הפוכה."),
+      T("Keep your hands firmly planted.", "ثبّت إيديك على الأرض.", "הצמד את הידיים לרצפה."),
+      T("Lower your head toward the floor.", "نزّل راسك باتجاه الأرض بتحكّم.", "הורד את הראש לכיוון הרצפה בשליטה."),
+      T("Push back up.", "ادفع جسمك لفوق.", "דחוף למעלה.")
+    ],
+    [
+      T("Dropping the head suddenly.", "تنزيل الراس فجأة.", "הורדת הראש בפתאומיות."),
+      T("Losing shoulder control.", "فقدان التحكم بالكتاف.", "איבוד שליטה בכתפיים.")
+    ]
+  );
+
+  add(
+    "Lateral Raise",
+    T("Side shoulders", "الكتف الجانبي", "כתף צידית"),
+    [
+      T("Hold dumbbells beside your thighs.", "امسك الدمبلز جنب فخادك.", "החזק משקולות ליד הירכיים."),
+      T("Keep your elbows slightly bent.", "اثنِ كواعك شوي.", "כופף מעט את המרפקים."),
+      T("Raise your arms to around shoulder height.", "ارفع إيديك لجنبك لحد مستوى الكتف تقريبًا.", "הרם את הידיים לצדדים עד גובה הכתפיים."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Swinging the torso.", "ترجيح الجسم.", "נדנוד הגוף."),
+      T("Shrugging excessively.", "رفع الكتاف لفوق كثير.", "הרמת כתפיים מוגזמת.")
+    ]
+  );
+
+  add(
+    "Cable Lateral Raise",
+    T("Side shoulders", "الكتف الجانبي", "כתף צידית"),
+    [
+      T("Set the cable pulley low.", "اضبط الكيبل على مستوى منخفض.", "כוון את הכבל לגובה נמוך."),
+      T("Hold the handle at your side.", "امسك المقبض جنب جسمك.", "החזק את הידית לצד הגוף."),
+      T("Raise your arm outward.", "ارفع إيدك لجنبك.", "הרם את היד הצידה."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Twisting the torso.", "لفّ الجسم.", "סיבוב הגוף."),
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה.")
+    ]
+  );
+
+  add(
+    "Water Bottle Lateral Raise",
+    T("Side shoulders", "الكتف الجانبي", "כתף צידית"),
+    [
+      T("Hold securely closed water bottles.", "امسك قناني مي مسكّرة منيح.", "החזק בקבוקי מים סגורים היטב."),
+      T("Keep your elbows slightly bent.", "اثنِ كواعك شوي.", "כופף מעט את המרפקים."),
+      T("Raise your arms to the sides.", "ارفع إيديك لجنبك.", "הרם את הידיים לצדדים."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Swinging the bottles.", "ترجيح القناني.", "הנפת הבקבוקים."),
+      T("Using bottles that are difficult to grip.", "استخدام قناني صعب تمسكها.", "שימוש בבקבוקים שקשה לאחוז בהם.")
+    ]
+  );
+
+  add(
+    "Rear Delt Fly",
+    T("Rear shoulders, upper back", "الكتف الخلفي، أعلى الظهر", "כתף אחורית, גב עליון"),
+    [
+      T("Hinge forward with a neutral back.", "ميل لقدّام من الحوض مع تثبيت ظهرك.", "התכופף קדימה עם גב ניטרלי."),
+      T("Keep your elbows slightly bent.", "اثنِ كواعك شوي.", "כופף מעט את המרפקים."),
+      T("Raise your arms outward.", "افتح إيديك لجوانبك.", "הרם את הידיים לצדדים."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Using momentum.", "استخدام الاندفاع.", "שימוש בתנופה."),
+      T("Shrugging excessively.", "رفع الكتاف كثير.", "הרמת כתפיים מוגזמת.")
+    ]
+  );
+
+  add(
+    "Reverse Pec Deck",
+    T("Rear shoulders, upper back", "الكتف الخلفي، أعلى الظهر", "כתף אחורית, גב עליון"),
+    [
+      T("Adjust the machine seat.", "اضبط كرسي الجهاز.", "כוון את מושב המכשיר."),
+      T("Face the pad and grip the handles.", "اقعد باتجاه المسند وامسك المقابض.", "פנה למשענת ואחוז בידיות."),
+      T("Open your arms outward.", "افتح إيديك لجوانبك.", "פתח את הידיים לצדדים."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Lifting the chest off the pad.", "رفع الصدر عن المسند.", "הרמת החזה מהמשענת."),
+      T("Using excessive weight.", "وزن ثقيل زيادة.", "משקל כבד מדי.")
+    ]
+  );
+
+  add(
+    "Bent-over Reverse Fly",
+    T("Rear shoulders, upper back", "الكتف الخلفي، أعلى الظهر", "כתף אחורית, גב עליון"),
+    [
+      T("Bend forward at your hips.", "ميل لقدّام من الحوض.", "התכופף קדימה מהאגן."),
+      T("Keep your back neutral.", "ثبّت ظهرك.", "שמור על גב ניטרלי."),
+      T("Raise your arms out to the sides.", "ارفع إيديك لجنبك.", "הרם את הידיים לצדדים."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Swinging the torso.", "ترجيح الجسم.", "נדנוד הגוף."),
+      T("Using excessive weight.", "وزن ثقيل زيادة.", "משקל כבד מדי.")
+    ]
+  );
+
+  // ARMS
+
+  add(
+    "Biceps Curl",
+    T("Biceps", "البايسبس", "יד קדמית"),
+    [
+      T("Keep your elbows near your sides.", "خلّي كواعك قريبين من جسمك.", "שמור על המרפקים ליד הגוף."),
+      T("Curl the weight upward.", "ارفع الوزن باتجاه كتافك.", "כופף את היד כלפי מעלה."),
+      T("Avoid swinging.", "تجنّب ترجيح الجسم.", "הימנע מתנופה."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Swinging your torso.", "ترجيح الجسم.", "נדנוד הגוף."),
+      T("Moving the elbows excessively.", "تحريك الكواع كثير.", "תנועה מוגזמת של המרפקים.")
+    ]
+  );
+
+  add(
+    "Hammer Curl",
+    T("Biceps, brachialis, forearms", "البايسبس، العضلة العضدية، الساعد", "יד קדמית, ברכיאליס, אמות"),
+    [
+      T("Hold dumbbells with palms facing inward.", "امسك الدمبلز وراحة إيديك باتجاه جسمك.", "החזק משקולות כשכפות הידיים פונות פנימה."),
+      T("Keep elbows near your sides.", "ثبّت كواعك جنب جسمك.", "שמור על המרפקים ליד הגוף."),
+      T("Curl the dumbbells upward.", "ارفع الدمبلز لفوق.", "כופף את המשקולות למעלה."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Swinging the torso.", "ترجيح الجسم.", "נדנוד הגוף."),
+      T("Rotating the wrists unnecessarily.", "لفّ المعصم بدون داعي.", "סיבוב מיותר של שורש כף היד.")
+    ]
+  );
+
+  add(
+    "Cable Curl",
+    T("Biceps", "البايسبس", "יד קדמית"),
+    [
+      T("Set the cable pulley low.", "اضبط الكيبل على مستوى منخفض.", "כוון את הכבל לגובה נמוך."),
+      T("Keep elbows close to your body.", "ثبّت كواعك جنب جسمك.", "שמור על המרפקים ליד הגוף."),
+      T("Curl the handle upward.", "اسحب المقبض لفوق.", "כופף את הידית למעלה."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Leaning backward.", "الميلان لورا.", "הישענות לאחור."),
+      T("Moving elbows excessively.", "تحريك الكواع كثير.", "תנועה מוגזמת של המרפקים.")
+    ]
+  );
+
+  add(
+    "Backpack Curl",
+    T("Biceps", "البايسبس", "יד קדמית"),
+    [
+      T("Hold a securely closed backpack.", "امسك شنطة مسكّرة منيح.", "החזק תיק סגור היטב."),
+      T("Keep elbows near your sides.", "خلّي كواعك جنب جسمك.", "שמור על המרפקים ליד הגוף."),
+      T("Curl the backpack upward.", "ارفع الشنطة لفوق.", "הרם את התיק בכיפוף מרפקים."),
+      T("Lower slowly.", "نزّل ببطء.", "הורד לאט.")
+    ],
+    [
+      T("Using an unstable backpack.", "استخدام شنطة مش ثابتة.", "שימוש בתיק לא יציב."),
+      T("Swinging the torso.", "ترجيح الجسم.", "נדנוד הגוף.")
+    ]
+  );
+
+  add(
+    "Triceps Pushdown",
+    T("Triceps", "الترايسبس", "יד אחורית"),
+    [
+      T("Stand close to the cable machine.", "وقف قريب من جهاز الكيبل.", "עמוד קרוב למכשיר הכבלים."),
+      T("Keep elbows near your torso.", "ثبّت كواعك جنب جسمك.", "שמור על המרפקים ליד הגוף."),
+      T("Push the handle downward.", "ادفع المقبض لتحت.", "דחוף את הידית למטה."),
+      T("Return slowly.", "ارجع ببطء.", "חזור לאט.")
+    ],
+    [
+      T("Moving elbows excessively.", "تحريك الكواع كثير.", "תנועה מוגזמת של המרפקים."),
+      T("Using body momentum.", "استخدام اندفاع الجسم.", "שימוש בתנופת הגוף.")
+    ]
+  );
+
+  add(
+    "Overhead Triceps Extension",
+    T("Triceps", "الترايسبس", "יד אחורית"),
+    [
+      T("Hold a manageable weight overhead.", "امسك وزن مناسب فوق راسك.", "החזק משקל מתאים מעל הראש."),
+      T("Keep upper arms relatively stable.", "ثبّت الجزء العلوي من إيديك.", "שמור על הזרועות העליונות יציבות."),
+      T("Bend your elbows to lower the weight.", "اثنِ كواعك لتنزّل الوزن.", "כופף את המרפקים להורדת המשקל."),
+      T("Extend your elbows upward.", "مدّ كواعك لفوق.", "יישר את המרפקים למעלה.")
+    ],
+    [
+      T("Arching the lower back excessively.", "تقويس أسفل الظهر كثير.", "הקשתת יתר בגב התחתון."),
+      T("Using excessive weight.", "وزن ثقيل زيادة.", "משקל כבד מדי.")
+    ]
+  );
+
+  add(
+    "Close-grip Push-ups",
+    T("Triceps, chest, shoulders", "الترايسبس، الصدر، الأكتاف", "יד אחורית, חזה, כתפיים"),
+    [
+      T("Place your hands slightly narrower than usual.", "حط إيديك أقرب لبعض من البوش أب العادي.", "מקם ידיים מעט קרובות יותר."),
+      T("Keep your body straight.", "خلّي جسمك مستقيم.", "שמור על גוף ישר."),
+      T("Lower with elbows close to your body.", "انزل وكواعك قريبين من جسمك.", "רד עם מרפקים קרובים לגוף."),
+      T("Push back up.", "ادفع لفوق.", "דחוף למעלה.")
+    ],
+    [
+      T("Forcing an uncomfortable hand position.", "وضع الإيدين بمسافة بتوجع المعصم.", "מיקום ידיים לא נוח."),
+      T("Dropping the hips.", "تنزيل الحوض.", "שקיעת האגן.")
+    ]
+  );
+
+  // CORE
+
+  add(
+    "Plank",
+    T("Core, abdominal stabilizers", "عضلات البطن وتثبيت الجسم", "שרירי ליבה ומייצבים"),
+    [
+      T("Place forearms on the floor.", "حط ساعديك على الأرض.", "הנח אמות על הרצפה."),
+      T("Keep your body in a straight line.", "خلّي جسمك بخط مستقيم.", "שמור על גוף בקו ישר."),
+      T("Brace your core and breathe normally.", "شدّ بطنك وتنفس بشكل طبيعي.", "כווץ את הליבה ונשום כרגיל."),
+      T("Hold for the prescribed time.", "اثبت للوقت المطلوب.", "החזק למשך הזמן שנקבע.")
+    ],
+    [
+      T("Dropping the hips.", "تنزيل الحوض.", "שקיעת האגן."),
+      T("Holding your breath.", "حبس النفس.", "עצירת נשימה.")
+    ]
+  );
+
+  function language() {
+    let code = "en";
+
+    if (typeof window.getLanguage === "function") {
+      code = window.getLanguage();
+    } else {
+      code =
+        localStorage.getItem("bodymode_language") ||
+        "en";
+    }
+
+    return ["en", "ar", "he", "es", "fr", "de", "tr", "pt", "ru", "it"].includes(code)
+      ? code
+      : "en";
+  }
+
+  function translate(value, code) {
+    if (!value) return "";
+
+    if (typeof value === "string") {
+      return value;
+    }
+
+    return value[code] || value.en || "";
+  }
+
+  window.BodyModeExercises = {
+    get(name) {
+      const item = library[name];
+
+      if (!item) return null;
+
+      const code = language();
+      const localized = genericGuide(item, code, name);
+      if (localized) return localized;
+
+      return {
+        muscles: translate(item.muscles, code),
+        steps: item.steps.map(step =>
+          translate(step, code)
+        ),
+        mistakes: item.mistakes.map(mistake =>
+          translate(mistake, code)
+        ),
+        video: item.video || "",
+        openVideo: openVideoFor(name)
+      };
+    },
+
+    has(name) {
+      return Boolean(library[name]);
+    },
+
+    names() {
+      return Object.keys(library);
+    }
+  };
+})();
+
+let key='bodymode-guest';
+function monday(){let t=new Date();t.setDate(t.getDate()-(t.getDay()+6)%7);return t.toLocaleDateString('sv-SE')}
+let db={},storageOK=true;
+try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{storageOK=false}
+let p=db.p||defaults,page=4,d=db.day??((new Date().getDay()+6)%7),x=db.x||0,until=db.until||0;
+let current=monday(),state=db.current||{logs:{},swaps:{}};
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({...db,p,day:d,x,until,current:state,date:current}))}catch{storageOK=false}
+ document.querySelector('.local').textContent=member?'Signed in':'Guest'
+}
+const pendingSets=new Set();
+function rollover(){
+ const next=monday();
+ if(!authReady||!member||current===next||pendingSets.size)return false;
+ db.date=current;current=next;reset();d=todayIndex();save();return true
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rollover()&&[0,1,2,3,4,16].includes(page))render()});
+function reset(){
+ if(Object.values(state.logs).some(l=>l.done))(db.history??=[]).unshift({date:db.date||current,logs:state.logs});
+ state={logs:{},swaps:{}};d=Number(p.startDay)||0;x=until=0;db.date=current;save()
+}
+
+function setMenu(on){
+ document.body.classList.toggle('open',on);
+ document.getElementById('menu').setAttribute('aria-expanded',String(on));
+ if(on)window.scrollTo(0,0);
+}
+function go(i){if(i===8&&page!==8)window.lastMusicPage=page;setMenu(false);if(i!==page)history.pushState({i},'', '#'+routes[i]);page=i;render();window.scrollTo(0,0)}
+function choose(i){d=i;x=until=0;render()}
+function clock(){let t=document.querySelector('#timer');if(t)t.textContent=until>Date.now()?'Rest · '+Math.ceil((until-Date.now())/1000)+' s':'Ready for your next set'}
+setInterval(clock,300)
+const title=a=>a?labels[a.type]+' '+a.variant:'Rest';
+function plan(){
+ if(state.keepOrder==null)state.keepOrder=!!(Object.keys(state.logs).length||Object.keys(state.swaps).length);
+ const week=bodyModeWeek({...p,keepOrder:state.keepOrder});
+ week.forEach((a,i)=>a?.exercises.forEach((e,j)=>{
+ if(state.keepOrder){
+ for(let set=0;set<4;set++)if(state.logs[[i,j,set]]?.done)e.sets=Math.max(e.sets,set+1)
+ }
+ if(db.recovery?.[today()]?.lighter && i===todayIndex() && e.sets>1 && !state.logs[[i,j,e.sets-1]]?.done)e.sets--;
+ if(state.swaps[[i,j]])[e.name,e.instructions,e.other,e.cue]=[e.other,e.cue,e.name,e.instructions]
+ }));return week
+}
+function logInput(j,field,input){
+ if(pendingSets.has([d,x,j].join(',')))return;
+ let id=[d,x,j],l=state.logs[id]??={};
+ l[field]=input.value===''?null:input.valueAsNumber;save()
+}
+async function toggle(j){
+ if(rollover()){render();toast('New week started. Review your workout before logging.');return}
+ const day=d,exercise=x,originState=state,token=[day,exercise,j].join(',');
+ if(pendingSets.has(token))return;
+ const id=[d,x,j],e=plan()[d].exercises[x],l=state.logs[id]??={};
+ if(!l.done){const row=document.getElementById('record'+j);for(const input of row.querySelectorAll('input'))if(!input.reportValidity())return}
+ const button=document.querySelector('#record'+j+' button');
+ if(button.disabled)return;
+ button.disabled=true;pendingSets.add(token);
+ const controls=Array.from(document.querySelectorAll('#record'+j+' input'));
+ controls.forEach(input=>input.disabled=true);
+ try{
+ if(!l.done){
+ state.sessions??={};state.sessions[d]??=crypto.randomUUID();save();
+ const result=ok(await authClient.from('workout_sets').insert({user_id:member.id,session_id:state.sessions[d],exercise_key:[p.split,d,x,e.name].join(':'),exercise_name:e.name,set_number:j+1,weight_kg:Number(l.kg||0),reps:Number(l.reps)}).select('id').single());
+ l.remoteId=result.id;
+ }else if(l.remoteId){ok(await authClient.from('workout_sets').delete().eq('id',l.remoteId).eq('user_id',member.id))}
+  }catch(err){message(err);return}finally{
+ pendingSets.delete(token);button.disabled=false;controls.forEach(input=>input.disabled=!!l.done)
+ }
+ Object.assign(l,{name:e.name,day,done:!l.done});
+ if(state===originState&&d===day&&x===exercise&&page===1){db.timerSeconds=e.rest;until=l.done?Date.now()+e.rest*1000:0;render()}
+ else{save();if([0,1,3,4].includes(page))render()}
+}
+function changeExercise(){
+ if([...pendingSets].some(t=>t.startsWith(d+','+x+',')))return;
+ if(Object.keys(state.logs).some(k=>k.startsWith(d+','+x+',')&&state.logs[k].done))return;
+ state.swaps[[d,x]]=!state.swaps[[d,x]];render()
+}
+function move(i){x=i;go(1)}
+function render(){
+ document.body.dataset.screen=routes[page];
+ drawPage();
+ decorateScreen();
+}
+function drawPage(){
+ window.captureMealDraft?.();
+ rollover();
+ const week=plan();
+ if(page===1&&!week[d]){d=week.findIndex((a,i)=>a&&i>d);if(d<0)d=week.findIndex(Boolean);x=0}
+ const s=week[d],list=s?.exercises||[],total=list.reduce((a,e)=>a+e.sets,0);
+ if(list.length&&!list[x])x=0;
+ save();
+ navigation();
+ const musicVisible=!!member&&page===8;
+ main.hidden=musicVisible;
+ document.querySelector('#music-hub').hidden=!musicVisible;
+ document.querySelector('#music-shortcut').hidden=!member;
+ document.body.classList.toggle('guest',!member);
+ if(musicVisible){main.replaceChildren();drawQueue();window.refreshMusic?.();return}
+ if(connectedView())return;
+ if(page>=4){extra(week);return}
+ const completed=Object.values(state.logs).filter(l=>l.done),done=completed.filter(l=>l.day===d).length;
+ const count=i=>completed.filter(l=>l.day===i).length;
+ const complete=(a,i)=>a&&count(i)===a.exercises.reduce((n,e)=>n+e.sets,0);
+ if(page===2){
+ main.innerHTML=`<h2 class=accent>My training plan</h2><p class=muted>Changes start a fresh week. Completed sets stay in Progress.</p><form class="box form plan-builder">${Object.entries(fields).map(([key,[title,opts]])=>`${key==='split'?'<h3 class="wide accent">01 · Your week</h3>':key==='priority'?'<h3 class="wide accent">02 · Focus and effort</h3>':key==='pace'?'<h3 class="wide accent">03 · Session style</h3>':''}<label>${title}<select name="${key}">${Object.entries(opts).map(([v,t])=>`<option value="${v}" ${v==p[key]?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}<button class=primary>Apply plan →</button><button type=button class=outline onclick="go(0)">Cancel</button></form><p class=notice id=hint aria-live=polite></p><div id=plan-preview></div>`;
+ const form=main.querySelector('form');
+ function hint(){
+ const v=Object.fromEntries(new FormData(form)),sample=bodyModeWeek(v);
+ document.querySelector('#hint').textContent= (sample.every(day=>!day||day.type==='full')&&!['auto','full_body'].includes(v.split)?'Full body covers all muscle groups in your available days. ':'')+sample.map(title).join('  ·  ')+(v.days==7?' — Seven sessions leave no full rest day.':'');
+ const preview=document.getElementById('plan-preview');
+ const expanded=preview.querySelector('details[open]')?.dataset.day;
+ const selected=expanded!=null&&sample[expanded]&&preview.dataset.start===v.startDay?Number(expanded):Number(v.startDay);
+ preview.dataset.start=v.startDay;
+ preview.innerHTML=sample.map((day,i)=>!day?'<p class=muted>'+days[i]+' · Rest day</p>':`<details data-day="${i}" ${selected===i?"open":""} class="box plan-day"><summary class="row"><b>${days[i]} · ${title(day)}</b><span>${day.exercises.length} exercises · ${day.total} sets</span><i>+</i></summary><div class=plan-inner><p class=notice>${day.guidance}</p>${day.exercises.map(e=>`<div class=plan-move><div><strong>${e.name}</strong><small>${e.sets} × ${e.reps} · ${e.rest} s rest</small></div>${BMDemo.html(e.name)}</div>`).join('')}</div></details>`).join('')
+ }
+ hint();form.onchange=hint;
+ form.onsubmit=e=>{e.preventDefault();let next=Object.fromEntries(new FormData(form));if(Object.keys(next).some(k=>next[k]!=(p[k]??defaults[k])))return run(form.querySelector("button"),()=>updatePlan(next));go(0)};return
+ }
+ if(page===3){
+ const volume=completed.reduce((a,l)=>a+(l.kg||0)*(l.reps||0),0);
+ function history(logs){return days.map((day,i)=>{
+ const entries=Object.values(logs).filter(l=>l.done&&l.day===i);
+ return entries.length?`<div class=history><b class=accent>${day} · ${entries.length} sets</b>${entries.map(l=>`<div>${l.name} · ${l.reps} reps${l.kg?' × '+l.kg+' kg':''}</div>`).join('')}</div>`:''}).join('')}
+ main.innerHTML=`<div class=line><h2 class=accent>Weekly progress</h2><button class=outline onclick="go(0)">Training →</button></div><p class=muted>Week of ${current} · Sets sync with your account. This view shows this device’s history.</p><div class=stats><article class=box><b>${week.filter(complete).length} / ${p.days}</b>Workouts</article><article class=box><b>${completed.length}</b>Sets logged</article><article class=box><b>${+volume.toFixed(2)}</b>Volume (kg)</article></div><div class=tools><a class=link target="_blank" rel="noopener" href="/exercises.html#training-progress">Open cloud history and records ↗</a></div>${records()}<h2 class=section>Training log</h2><div class=box>${history(state.logs)||'<div class=history>Complete a set to see your reps and weights here.</div>'}</div>${(db.history||[]).map(h=>`<details class="box section"><summary class=row>Previous plan · ${h.date}<i>+</i></summary>${history(h.logs)}</details>`).join('')}`;return
+ }
+ if(page===1){
+ const e=list[x],locked=Object.entries(state.logs).some(([k,v])=>k.startsWith(d+','+x+',')&&v.done);
+ main.innerHTML=`<div class=line><h2>${days[d]} · <span class=accent>${title(s)}</span></h2><button class=outline onclick="go(0)">All exercises</button></div><div class=bar><div style="width:${done/total*100}%"></div></div>${done} of ${total} sets complete
+ <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1><p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
+ ${!locked&&!list.some(a=>a.name===e.other)?`<p><button class=outline onclick="changeExercise()">Swap for ${e.other} ⇄</button></p>`:''}
+ ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>`}).join('')}
+ <div class="line section"><strong id=timer class=accent></strong><button class=outline onclick="until=0;save();clock()">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>`;clock();return
+ }
+ let next=(d+[1,2,3,4,5,6,7].find(j=>week[(d+j)%7]))%7;
+ const resume=list.findIndex((e,i)=>Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).some(v=>!v));
+ main.innerHTML=`<div class=line><h2>${fields.split[1][p.split]} <span class=accent>· ${p.days} days</span></h2><button class=outline onclick="go(2)">Edit plan ↗</button></div>
+ ${week.find(Boolean).type==='full'&&!['auto','full_body'].includes(p.split)?'<p class=notice>Full body covers all muscle groups in your available days.</p>':''}
+ <div class=tools><button onclick="go(10)">Exercise library ↗</button><button onclick="go(16)">Rest timer ◷</button></div><div class=week>${week.map((a,i)=>`<button class="day ${a?'':'off'} ${i===d?'chosen':''}" aria-pressed="${i===d}" onclick="choose(${i})"><small>${days[i].slice(0,3)} ${complete(a,i)?'✓':''}</small>${title(a)}</button>`).join('')}</div>
+ <div class=hero>${art()}<small>${days[d]} &nbsp; / &nbsp; ${s?fields.goal[1][p.goal]:'Recovery'}</small><h1>${s?title(s):'Rest day'}</h1><p>${s?list.length+' exercises &nbsp; · &nbsp; '+total+' sets &nbsp; · &nbsp; '+fields.location[1][s.location]:'Next up · '+days[next]+' · '+title(week[next])}</p><button class=primary onclick="${s?'move('+Math.max(0,resume)+')':'choose('+next+')'}">${s?(done===total?'Review workout':done?'Resume workout':'Start workout'):'Next workout'} &nbsp; →</button></div>
+ ${s?`<div class="line section"><h2>Training exercises</h2><span class=muted>${done} / ${total} sets complete</span></div><p class=notice>${s.guidance}</p><div class=box>${list.map((e,i)=>`<details><summary class=row><small>${Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).every(Boolean)?'✓':'0'+(i+1)}</small><b>${e.name}</b><span>${e.sets} × ${e.reps} reps</span><span>${e.rest} s rest</span><i>+</i></summary><div class=cue>${e.instructions} <div>${BMDemo.html(e.name)}</div><button onclick="move(${i})">Log sets →</button></div></details>`).join('')}</div>`:'<p class=notice>Take a break from lifting. A comfortable walk or light mobility is optional.</p>'}`
+}
+  const dietMeals = {
+    anything: [["Greek yogurt, oats and berries", "Greek yogurt|Oats|Berries"], ["Chicken, brown rice and greens", "Chicken|Brown rice|Leafy greens"], ["Salmon, potatoes and vegetables", "Salmon|Potatoes|Mixed vegetables"]],
+    vegetarian: [["Greek yogurt, oats and berries", "Greek yogurt|Oats|Berries"], ["Lentils, brown rice and greens", "Lentils|Brown rice|Leafy greens"], ["Eggs, potatoes and vegetables", "Eggs|Potatoes|Mixed vegetables"]],
+    vegan: [["Soy yogurt, oats and berries", "Soy yogurt|Oats|Berries"], ["Lentils, brown rice and greens", "Lentils|Brown rice|Leafy greens"], ["Tofu, potatoes and vegetables", "Tofu|Potatoes|Mixed vegetables"]],
+    halal: [["Plain yogurt, oats and berries", "Plain yogurt|Oats|Berries"], ["Halal-certified chicken, brown rice and greens", "Halal-certified chicken|Brown rice|Leafy greens"], ["Lentils, potatoes and vegetables", "Lentils|Potatoes|Mixed vegetables"]]
+  };
+
+  function mealSuggestions(profile) {
+    const count = Number(profile.meals);
+    const main = dietMeals[profile.diet].slice(0, Math.min(count, 3));
+    const snacks = [["Apple and nuts", "Apples|Nuts"], ["Hummus and carrots", "Hummus|Carrots"], ["Banana and oat toast", "Bananas|Whole-grain bread"]];
+    return main.concat(snacks.slice(0, Math.max(count - main.length, 0)));
+  }
+
+const routes=['training','workout','plan','progress','dashboard','nutrition','recovery','coach','music','community','library','courses','billing','profile','account','home','timer','login','signup','skills','offline'];
+const names=['Training','Workout','My plan','Progress','Dashboard','Nutrition','Recovery','Coach','Music','Community','Exercise library','Courses','Membership','Fitness profile','Account','Home','Rest timer','Sign in','Create profile','Calisthenics','Offline'];
+const paths=['M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12','M7 4v16l13-8z','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16','M4 20V9m7 11V4m7 16v-7','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M12 8C1 1 1 16 8 21l4-1 4 1C23 16 23 1 12 8ZM12 8q0-6 5-6','M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5','M9 17V6l11-3v12M9 17a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3','M3 20a6 6 0 0 1 12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 4q6 4 0 8m1 2q4 0 4 6','M4 4h6v16H4zM14 4l4-1 4 16-4 1z','M2 9l10-5 10 5-10 5zM6 12v5l6 3 6-3v-5','M3 5h18v14H3zM3 10h18m-15 5h4','M4 21a8 8 0 0 1 16 0M12 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8','M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-6 2v4','M3 11l9-8 9 8v10H3zM9 21v-7h6v7','M12 6a8 8 0 1 0 .01 0M9 2h6m-3 8v5'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE'),todayIndex=()=>(new Date().getDay()+6)%7;
+const profile=()=>({diet:'anything',meals:3,...db.profile});
+let toastId;
+function toast(msg='Saved on this device'){const el=document.querySelector('#toast');el.textContent=storageOK?msg:'Session only · storage unavailable';clearTimeout(toastId);toastId=setTimeout(()=>el.textContent='',2300)}
+function commit(msg){save();render();toast(msg)}
+// Keep the existing headings and controls in the accessibility tree.
+function decorateScreen(){
+ const host=main.hidden?document.querySelector('#music-hub'):main;
+ const heading=host.firstElementChild;
+ if(!heading||heading.classList.contains('bm-banner')||[4,15].includes(page)&&heading.matches('.lead,.bm-stage'))return;
+ if(!heading.matches('.lead,.line,h2,.auth'))return;
+ const special={17:'M10 5h10v14H10M3 12h12m-5-5 5 5-5 5',18:'M3 20a7 7 0 0 1 14 0M10 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M20 6v6m-3-3h6',19:'M2 4h20M5 4v5l7 4 7-4V4M12 13v5m0 0-4 4m4-4 4 4M12 10a2 2 0 1 0 0-4 2 2 0 1 0 0 4',20:'M3 8q9-8 18 0M6 12q6-6 12 0M9 16q3-3 6 0M12 20h.1M3 3l18 18'};
+ const icon=special[page]||paths[page]||paths[0];
+ const shape=page===8||page===7?Array.from({length:29},(_,i)=>{const h=6+Math.round(25*Math.abs(Math.cos(i*.7)));return `<path class="bm-wave" style="--beat:${-i*.13}s" d="M${8+i*8} ${60-h}v${2*h}"/>`}).join(''):page===3||page===5||page===16?Array.from({length:15},(_,i)=>`<path d="M${10+i*15} 112v-${12+(i*11)%41+i*3}"/>`).join(''):Array.from({length:8},(_,i)=>`<ellipse cx="151" cy="60" rx="${62+i*10}" ry="${37+i*6}" transform="rotate(-24 151 60)"/>`).join('');
+ heading.classList.add('bm-banner');
+ heading.insertAdjacentHTML('beforeend',`<svg class="bm-emblem" aria-hidden="true" focusable="false" viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g opacity=".29" stroke-width="${page===8||page===7?3:1}">${shape}</g><circle cx="153" cy="60" r="44" fill="#17160f" stroke-opacity=".45"/><circle class="bm-orbit" cx="153" cy="60" r="49" stroke-dasharray="57 12 3 82" stroke-width="2"/><path class="bm-glyph" transform="translate(124 31) scale(2.42)" stroke-width="1.55" d="${icon}"/></svg>`);
+}
+new MutationObserver(decorateScreen).observe(main,{childList:true});
+function navigation(){
+ document.querySelector('.brand').onclick=()=>go(15);
+ document.querySelector('.links').innerHTML=[4,0,5,3,14].map(i=>`<button class="${page===i?'active':''}" onclick="go(${i})">${names[i]}</button>`).join('');
+ document.querySelector('aside').innerHTML=[['Overview',15,4,11],['Training',0,1,2,10,16,19],['Wellness',5,6,3],['Connect',7,8,9],['Personal',13,12,14]].map(([label,...ids])=>'<small>'+label+'</small>'+ids.map(i=>`<button class="${i===page?'on':''}" onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${i===19?'M2 4h20M5 4v5l7 4 7-4V4M12 13v5m0 0-4 4m4-4 4 4':paths[i]||paths[0]}"/></svg>${names[i]}</button>`).join('')).join('');
+ document.title=(window.bmText?.(names[page])||names[page])+' | Body Mode';
+}
+const btn=(i,label=names[i],style='outline')=>`<button class="${style}" onclick="go(${i})">${label}</button>`;
+const lead=(h,sub='')=>`<div class=lead><h2>${h}</h2><p>${sub}</p></div>`;
+const panel=(h,body)=>`<section class=panel><h3>${h}</h3>${body}</section>`;
+const row=(a,b)=>`<div class=entry><b>${a}</b><span>${b}</span></div>`;
+const tile=(i,label,num,desc,percentage)=>`<button class="tile panel" onclick="go(${i})"><small>${label}</small><div class=num>${num}</div><p>${desc}</p>${percentage==null?'':'<div class=bar><div style="width:'+Math.min(100,percentage)+'%"></div></div>'}</button>`;
+const tools=(...ids)=>'<div class=tools>'+ids.map(i=>btn(i,names[i]+' ↗','link')).join('')+'</div>';
+const input=(k,label,value='',attrs='required')=>`<label>${label}<input name="${k}" value="${esc(value)}" ${attrs}></label>`;
+const num=(k,label,v='',min=0,max=20000,step=.1,required='required')=>input(k,label,v,`type=number min=${min} max=${max} step=${step} ${required}`);
+const select=(k,label,opts,v)=>`<label>${label}<select name="${k}">${(Array.isArray(opts)?opts.map(a=>[a,a]):Object.entries(opts)).map(([a,b])=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+const form=(id,body,text)=>`<form data-kind="${id}"><div class=fields>${body}</div><button class=primary>${text}</button></form>`;
+const metrics={calories:'Calories (kcal)',protein:'Protein (g)',carbs:'Carbs (g)',fat:'Fat (g)'};
+function totals(date){return Object.fromEntries(Object.keys(metrics).map(k=>[k,+((db.meals||[]).filter(m=>m.date===date).reduce((a,m)=>a+Number(m[k]),0)).toFixed(1)]))}
+function records(){
+ let map={};for(const a of [state,...db.history||[]])for(const l of Object.values(a.logs))if(l.done){let r=map[l.name]??={kg:0,reps:0};r.kg=Math.max(r.kg,+l.kg);r.reps=Math.max(r.reps,+l.reps)}
+ const weights=Object.entries(db.weight||{}).sort().slice(-14);
+ return '<div class=columns>'+panel('Personal records',Object.entries(map).map(([k,r])=>row(esc(k),r.kg+' kg max · '+r.reps+' best reps')).join('')||'<p>Your best weights and reps will appear here.</p>')+panel('Body weight',form('weight',num('kg','Weight (kg)',db.weight?.[today()]||profile().weight,20,800),'Save weight')+(weights.length?'<div class=graph>'+weights.map(([k,v])=>'<div title="'+k+' · '+v+' kg" style="height:'+100*v/Math.max(...weights.map(a=>a[1]))+'%"></div>').join('')+'</div>'+weights.reverse().map(([k,v])=>row(k,v+' kg')).join(''):'<p>Log a measurement to start your trend.</p>'))+'</div>'
+}
+function openDay(i){if(d!==i)until=0;d=i;x=0;go(0)}
+function removeEntry(k,i){deleteCloud(k,i)}
+function extra(week){
+ const a=profile(),now=today(),idx=todayIndex(),s=week[idx],target=db.targets||{},m=totals(now),r=db.recovery?.[now]||{};
+ const logs=Object.values(state.logs).filter(l=>l.done),done=logs.filter(l=>l.day===idx).length;
+ const next=(idx+[1,2,3,4,5,6,7].find(j=>week[(idx+j)%7]))%7;
+ const amount=b=>b.exercises.reduce((n,e)=>n+e.sets,0);
+ const finished=week.filter((b,i)=>b&&logs.filter(l=>l.day===i).length===amount(b)).length;
+ const ideas=mealSuggestions(a);
+ const header=lead(names[page]);
+ let html='';
+ if(page===4||page===15){
+ const dateFor=i=>{const date=new Date();date.setDate(date.getDate()+i-idx);return date.getDate()};
+ const rail=week.map((session,i)=>{
+ const logged=logs.filter(l=>l.day===i).length,percent=session?Math.min(100,100*logged/amount(session)):0;
+ return `<button type="button" class="bm-date ${i===idx?'bm-now':''} ${session?'':'bm-off'}" style="--delay:${i*45}ms;--filled:${percent}%" onclick="openDay(${i})" ${i===idx?'aria-current="date"':''} title="${days[i]} · ${title(session)}" aria-label="${days[i]} · ${title(session)}"><small>${days[i].slice(0,3)}</small><b>${dateFor(i)}</b><i></i></button>`
+ }).join('');
+ if(page===4)html=lead('Welcome back'+(a.name?', <span translate=no class=accent>'+esc(a.name)+'</span>':''),new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' &nbsp; · &nbsp; '+fields.goal[1][p.goal])+
+ `<section class="bm-stage"><div class="hero bm-arena">${art()}<small>Today’s training &nbsp; / &nbsp; ${fields.split[1][p.split]}</small><h1>${title(s)}</h1><p>${s?s.exercises.length+' exercises &nbsp; · &nbsp; '+done+' of '+amount(s)+' sets done &nbsp; · &nbsp; '+fields.location[1][s.location]:'Next session · '+days[next]+' · '+title(week[next])}</p><button class=primary onclick="openDay(${s?idx:next})">${s?'View workout':'View next session'} &nbsp; →</button><button class=bm-edit onclick="go(2)">Edit plan ↗</button></div><div class=bm-dates aria-label="Your week">${rail}</div></section>`+
+ '<div class="tiles bm-metrics">'+tile(3,'This week',finished+' <span>/ '+p.days+' sessions</span>',logs.length+' sets logged',100*finished/p.days)+tile(5,'Nutrition',m.calories+' <span>kcal</span>',m.protein+' g protein today',target.calories?100*m.calories/target.calories:0)+tile(6,'Recovery',r.sleep?r.sleep+' <span>hours</span>':'Check in',r.energy?'Energy · '+r.energy:'Log sleep and energy',r.sleep?100*r.sleep/24:0)+'</div>'+
+ '<div class=columns>'+panel('Your week',week.map((b,i)=>`<button class="entry bm-session" style="width:100%;text-align:start" onclick="openDay(${i})"><b class="${i===idx?'accent':''}">${days[i]}</b><span>${title(b)} &nbsp; ›</span></button>`).join(''))+panel('Today’s meals',ideas.map(([meal],i)=>row(esc(meal),'0'+(i+1))).join('')+tools(5,13)+'<h3>Quick access</h3>'+tools(7,8,9,10,16,19))+'</div>'
+ else html=`<section class="bm-stage bm-landing"><div class="hero bm-arena">${art()}<small>BODY MODE &nbsp; / &nbsp; CONNECTED EDITION</small><h1 class=sub>UNLOCK YOUR<br>FULL POTENTIAL.</h1><p>Build a weekly routine around your goals, your equipment and your time.</p>${member?btn(4,'Dashboard →','primary')+btn(2,'Edit plan ↗','bm-edit'):btn(13,'Build my profile →','primary')}</div>${member?'<div class="bm-dates">'+rail+'</div>':''}</section>`+(member?tools(0,7,8,11):tools(4,17,18,11))+'<h2 class=section>Explore Body Mode</h2><div class="tiles bm-metrics">'+tile(0,'Training','Move','Your week, set by set.')+tile(5,'Nutrition','Fuel','Plan meals and track macros.')+tile(3,'Progress','Grow','See your records and trends.')+'</div><div class=space>'+panel('About Body Mode',(member?'':'<p>One place to plan your training, log meals and follow your progress. Sign in with your original Body Mode account.</p>')+tools(12,9,20))+'</div>'
+ }else if(page===5){
+ const values=v=>Object.entries(metrics).map(([k,label])=>num(k,label,v[k])).join('');
+ html=lead('Daily nutrition','Log meals and set your own targets for today.')+'<div class=columns>'+panel('Today’s totals',Object.entries(metrics).map(([k,label])=>row(label,m[k]+(Number(target[k])?' / '+target[k]:''))+(+target[k]?'<div class=bar><div style="width:'+Math.min(100,100*m[k]/target[k])+'%"></div></div>':'')).join('')+'<details class=space><summary class=accent>Edit daily targets</summary>'+form('targets',values(target),'Save targets')+'</details>')+panel('Manual entry',form('meal',input('name','Meal name','','required maxlength=90')+input('date','Date',now,'type=date required max='+now)+values({}),'Add meal'))+'</div><div class=columns>'+panel('Meal ideas · '+esc(a.diet),ideas.map(([v])=>row(v,'')).join('')+tools(13))+panel('Grocery checklist',[...new Set(ideas.flatMap(q=>q[1].split('|')))].map(g=>`<label class=check><input type=checkbox ${db.grocery?.[g]?'checked':''} onchange="checkGrocery(this,'${g}')">${g}</label>`).join(''))+'</div><div class=space>'+panel('Seven-day log',Array.from({length:7},(_,i)=>{const dt=new Date();dt.setDate(dt.getDate()-i);let date=dt.toLocaleDateString('sv-SE');return row(date,totals(date).calories+' kcal · '+totals(date).protein+' g protein')}).join(''))+panel('Saved meals',(db.meals||[]).map((v,i)=>row('<span translate=no>'+esc(v.name)+'</span> · '+v.date,v.calories+' kcal <button onclick="removeEntry(\'meals\','+i+')">Remove</button>')).join('')||'<p>No meals yet.</p>')+'</div>'
+ }else if(page===6){
+ html=lead('Recovery','Check in before today’s session.')+'<div class=columns>'+panel('Today’s check-in',form('recovery',num('sleep','Hours slept',r.sleep,0,24,.5)+select('energy','Energy',['Normal','Low','High'],r.energy)+select('soreness','Soreness',['Low','Moderate','High'],r.soreness)+'<label class=wide><span><input type=checkbox name=lighter '+(r.lighter?'checked':'')+'> One fewer set per exercise today, keeping logged sets</span></label>','Save check-in'))+panel('Recent check-ins',Object.entries(db.recovery||{}).reverse().map(([date,v])=>row(date,v.sleep+' h · '+v.energy+' energy · '+v.soreness+' soreness')).join('')||'<p>Sleep, energy and soreness will appear here.</p>')+'</div>'+tools(0,19,16)
+ }else if(page===19){
+ html=header+panel('Log practice',form('skills',select('move','Movement',['Incline push-up','Bodyweight squat','Dead bug','Push-up','Assisted pull-up','Split squat','Pull-up','Dip'])+BMDemo.html('Incline Push-ups')+num('reps','Clean reps','',1,500,1),'Save practice'))+panel('Practice history',(db.skills||[]).map((v,i)=>row(v.move+' · '+v.reps+' reps',v.date+' <button onclick="removeEntry(\'skills\','+i+')">Remove</button>')).join('')||'<p>Log a movement to track your practice.</p>')+tools(10,16)
+ }else if(page===10){
+ html=lead('Exercise library','Search by movement or muscle group. Expand a guide for technique and common mistakes.')+'<div class=fields><input aria-label="Search exercises" id=search placeholder="Search exercises…" oninput="library()"></div><div id=demo-count class=demo-index translate=no></div><div class=box id=results></div>';
+ }else if(page===7){
+ html=lead('Body Mode coach','Questions and recent chat messages go to the online coach. Avoid sharing sensitive details.')+panel('Ask about your routine','<p id=coachStatus role=status></p><div class=tools>'+['Today’s workout','Protein logged','Recovery','My progress'].map(q=>`<button onclick="ask(this.textContent)">${q}</button>`).join('')+'</div>'+(db.chat||[]).map(v=>'<div class="bubble me" dir=auto>'+esc(v.q)+'</div><div class="bubble coach-reply" dir=auto>'+esc(v.answer)+'</div>').join('')+form('coach','<label class=wide>Question<input name=q dir=auto required maxlength=400 placeholder="What am I training today?"></label>','Ask coach'))+tools(0,5,6)
+ }else if(page===13){
+ html=lead(page===13?'Fitness profile':'Create a local profile','Your profile syncs with Body Mode. Your training settings also appear in My plan.')+panel('About you',form('profile',input('name','Display name',a.name,'required maxlength=36')+num('age','Age',a.age,1,120,1,'')+select('sex','Sex',['Prefer not to say','Female','Male'],a.sex)+num('height','Height (cm)',a.height,40,260,.1,'')+num('weight','Weight (kg)',a.weight,20,800,.1,'')+num('targetWeight','Target (kg)',a.targetWeight,20,800,.1,'')+select('timeline','Timeline',['Flexible','3 months','6 months','12 months'],a.timeline)+'<h3 class=wide>Training</h3>'+Object.entries(fields).map(([k,[label,opts]])=>select(k,label,opts,p[k])).join('')+'<h3 class=wide>Nutrition & lifestyle</h3>'+select('diet','Diet',{anything:'Anything',vegetarian:'Vegetarian',vegan:'Vegan',halal:'Halal'},a.diet)+select('meals','Meals per day',[2,3,4,5,6],a.meals)+select('activity','Activity',['Light','Moderate','High'],a.activity)+select('sleep','Usual sleep',['Under 6 hours','6–8 hours','Over 8 hours'],a.sleep)+'<p class=wide>Changing training settings starts a new plan. Completed sets stay in Progress.</p>','Save profile'))
+ }else if(page===16){
+ html=header+panel('Between sets','<div class=timer role=timer id=standalone></div><div class=tools>'+[30,60,90,120,150].map(t=>`<button class="bm-preset" data-seconds="${t}" onclick="startRest(${t})">${t} sec</button>`).join('')+'</div><button class=outline onclick="startRest(0)">Reset</button> '+btn(1,'Back to workout','primary'))+tools(8,0)
+ }
+ main.innerHTML=html;
+ if(page===7&&window.coaching)coachPending(true);
+ if(page===5)window.mountFood();if(page===4)window.courseResume();if(page===5&&!access.premium){main.querySelectorAll('.check input').forEach(el=>el.disabled=true)}if(page===10){library()}
+ tick()
+}
+window.getLanguage=()=>window.uiLanguage?.()||'en';
+function library(){
+ const query=document.querySelector('#search').value.toLowerCase(),lib=window.BodyModeExercises;
+ const results=BMDemo.names.map(name=>[name,lib.get(name)||{muscles:'',steps:[window.bmText?.(BMDemo.cues[name])||BMDemo.cues[name]],mistakes:[]}]).filter(([name,v])=>(name+' '+(window.bmText?.(name)||name)+' '+v.muscles).toLowerCase().includes(query));
+ document.querySelector('#demo-count').textContent='▶  '+results.length+' / '+BMDemo.names.length+'  ·  '+BMDemo.label(3);
+ document.querySelector('#results').innerHTML=results.map(([name,v])=>`<details><summary class=row><b>${esc(name)}</b><i>+</i></summary><div class=cue dir=auto>${BMDemo.html(name)}<div></div><strong>${esc(v.muscles)}</strong><ol>${v.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${v.mistakes.length?'<strong>Common mistakes</strong>':''}<ul>${v.mistakes.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></details>`).join('')||'<p class=history>No matches. Try a different exercise or muscle.</p>'
+}
+main.addEventListener('submit',e=>{
+ const f=e.target,k=f.dataset.kind;if(!k)return;e.preventDefault();
+ const v=Object.fromEntries(new FormData(f)),date=today();
+ if(k!=='spotify')return run(f.querySelector('button.primary'),()=>onlineForm(k,v,f));
+ if(k==='spotify'){const u=new URL(v.url);if(u.origin!=='https://open.spotify.com'||!/^\/(track|playlist|album)\/[a-zA-Z0-9]+\/?$/.test(u.pathname))return toast('Use a Spotify track, playlist or album URL');(db.spotify??=[]).unshift(u.origin+u.pathname)}
+ commit()
+})
+let queue=[],playing=-1;
+const player=document.querySelector('#player');
+function queueFiles(files){if(!files.length)return;queue.forEach(q=>URL.revokeObjectURL(q.url));queue=Array.from(files,f=>({name:f.name,url:URL.createObjectURL(f)}));playAt(0)}
+function playAt(i){if(!queue[i])return;playing=i;window.musicMode("local");player.src=queue[i].url;player.hidden=false;player.play().catch(()=>toast('Press play or try another audio file'));drawQueue()}
+function drawQueue(){const q=document.querySelector('#queue');if(q)q.innerHTML=(queue.length?'<div class=tools><button onclick="playAt((playing+queue.length-1)%queue.length)">← Previous</button><button onclick="playAt((playing+1)%queue.length)">Next →</button><button onclick="player.pause();player.hidden=true;player.removeAttribute(\'src\');player.load();queue.forEach(t=>URL.revokeObjectURL(t.url));queue=[];window.musicMode("off");drawQueue()">Clear queue</button></div>':'')+queue.map((f,i)=>row(esc(f.name),`<button onclick="playAt(${i})">${i===playing?'Replay':'Play'}</button>`)).join('')}
+player.onended=()=>playAt(playing+1);
+function startRest(sec){db.timerSeconds=sec;until=sec?Date.now()+1000*sec:0;save();tick()}
+function tick(){const t=document.querySelector('#standalone');if(t){const n=Math.max(0,Math.ceil((until-Date.now())/1000));t.style.setProperty('--remaining',Math.min(1,n/Math.max(1,db.timerSeconds||n))+'turn');t.classList.toggle('counting',n>0);for(const b of main.querySelectorAll('.bm-preset')){const active=n>0&&Number(b.dataset.seconds)===db.timerSeconds;if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active))}t.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}}
+setInterval(tick,250);
+function backup(){save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,p,day:d,current:state},null,2)],{type:'application/json'}));a.download='BodyMode-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function route(){const index=routes.indexOf(location.hash.slice(1));page=index<0?4:index;setMenu(false);render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+window.onpopstate=route;main.innerHTML=lead('Connecting to Body Mode…');boot()
+
+</script><link rel="stylesheet" href="/finish.css"><script src="/locales.js"></script><script src="/language.js"></script></html>

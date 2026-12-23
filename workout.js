@@ -17,69 +17,146 @@
 
   const GOLD = "#e8bc50";
 
-  const plans = {
-    full: [
-      ["Squat / Leg Press", 3, "8–12"],
-      ["Bench Press", 3, "8–12"],
-      ["Lat Pulldown", 3, "10–12"],
-      ["Romanian Deadlift", 3, "8–12"],
-      ["Shoulder Press", 3, "10–12"],
-      ["Plank", 3, "30–60 sec"]
-    ],
-    upper: [
-      ["Bench Press", 3, "8–12"],
-      ["Lat Pulldown", 3, "10–12"],
-      ["Incline Dumbbell Press", 3, "10–12"],
-      ["Seated Row", 3, "10–12"],
-      ["Lateral Raise", 3, "12–15"],
-      ["Biceps Curl", 3, "10–15"],
-      ["Triceps Pushdown", 3, "10–15"]
-    ],
-    lower: [
-      ["Squat / Leg Press", 4, "6–10"],
-      ["Romanian Deadlift", 3, "8–12"],
-      ["Leg Curl", 3, "10–15"],
-      ["Leg Extension", 3, "10–15"],
-      ["Calf Raise", 4, "12–20"]
-    ],
-    push: [
-      ["Bench Press", 4, "6–10"],
-      ["Incline Dumbbell Press", 3, "8–12"],
-      ["Shoulder Press", 3, "8–12"],
-      ["Lateral Raise", 3, "12–20"],
-      ["Triceps Pushdown", 3, "10–15"]
-    ],
-    pull: [
-      ["Lat Pulldown", 4, "8–12"],
-      ["Seated Row", 3, "8–12"],
-      ["Chest Supported Row", 3, "10–12"],
-      ["Rear Delt Fly", 3, "12–20"],
-      ["Biceps Curl", 3, "10–15"],
-      ["Hammer Curl", 3, "10–15"]
-    ],
-    legs: [
-      ["Squat / Leg Press", 4, "6–10"],
-      ["Romanian Deadlift", 3, "8–12"],
-      ["Leg Extension", 3, "10–15"],
-      ["Leg Curl", 3, "10–15"],
-      ["Calf Raise", 4, "12–20"]
-    ],
-    chest_back: [
-      ["Bench Press", 4, "6–10"],
-      ["Lat Pulldown", 4, "8–12"],
-      ["Incline Dumbbell Press", 3, "8–12"],
-      ["Seated Row", 3, "8–12"],
-      ["Chest Supported Row", 3, "10–12"]
-    ],
-    shoulders_arms: [
-      ["Shoulder Press", 3, "8–12"],
-      ["Lateral Raise", 4, "12–20"],
-      ["Rear Delt Fly", 3, "12–20"],
-      ["Biceps Curl", 3, "10–15"],
-      ["Hammer Curl", 3, "10–15"],
-      ["Triceps Pushdown", 3, "10–15"]
-    ]
-  };
+  function bodyModeWeek(p) {
+  const n=Math.min(7,Math.max(1,Math.floor(+p.days||3)));
+  const slots=[[],[0],[0,3],[0,2,4],[0,1,3,4],[0,1,2,4,5],[0,1,2,3,4,5],[0,1,2,3,4,5,6]][n].map(d=>(d+Math.min(6,Math.max(0,Math.floor(+p.startDay||0))))%7);
+  const advanced=p.experience==='advanced', beginner=p.experience==='beginner';
+  const easy=p.recovery==='light'||p.effort==='easy';
+  const hard=!easy&&!beginner&&(p.effort==='hard'||advanced&&p.effort!=='steady');
+  const reserve=easy?4:beginner?3:hard?1:2;
+  const warm=p.warmup==='extended'?10:p.warmup==='quick'?3:5;
+  const priority=group=>p.priority===group||p.priority==='arms'&&['biceps','triceps'].includes(group)||p.priority==='legs'&&group==='hinge';
+  const cycles={upper_lower:['upper','lower'],ppl:['push','pull','legs'],arnold:['chest_back','shoulders_arms','legs'],full_body:['full']};
+  const cycle=cycles[p.split] || (n<=3?cycles.full_body:n===4?cycles.upper_lower:n===5?[...cycles.ppl,...cycles.upper_lower]:cycles.ppl);
+  // Each column supplies a different movement for the same training role.
+  const gym=[
+    ['Bench Press|Plant your feet and lower the bar to mid-chest before pressing up.','Incline Dumbbell Press|Keep your shoulder blades back and press above your upper chest.'],
+    ['Seated Row|Sit tall and pull the handle toward your ribs without rocking.','Lat Pulldown|Drive your elbows down and bring the bar toward your upper chest.'],
+    ['Shoulder Press|Keep ribs down and press vertically without arching.','Lateral Raise|Lead with the elbows and stop at shoulder height.'],
+    ['Biceps Curl|Keep elbows at your sides and lower slowly.','Hammer Curl|Keep palms facing inward and avoid swinging.'],
+    ['Triceps Pushdown|Pin elbows to your sides and straighten your arms.','Overhead Triceps Extension|Keep elbows close and lower the weight behind your head.'],
+    ['Leg Press|Keep hips against the pad and knees tracking over toes.','Goblet Squat|Hold the weight at your chest and sit between your hips.'],
+    ['Romanian Deadlift|Push hips back with soft knees and keep the weights close.','Hip Thrust|Brace against a bench and lift hips until your torso is level.'],
+    ['Leg Curl|Keep hips still and curl heels toward your seat.','Reverse Lunge|Step back and drive through the front foot. Repeat on each side.'],
+    ['Standing Calf Raise|Rise onto your toes, pause and lower fully.','Seated Calf Raise|Keep knees bent and lift heels through a comfortable range.'],
+    ['Dead Bug|Keep your back against the floor and extend opposite limbs. Alternate sides.','Bird Dog|From all fours reach opposite limbs out without twisting. Alternate sides.'],
+    ['Cable Fly|Keep elbows soft and bring hands together at chest level.','Machine Chest Press|Set handles at chest height and press without shrugging.'],
+    ['Face Pull|Pull the rope toward your brow and separate your hands.','Reverse Fly|Keep elbows soft and open your arms without shrugging.']
+  ];
+  const home=[
+    ['Push-up|Keep your body straight and lower your chest between your hands. Use knees if needed.','Pause Push-up|Pause just above the floor for one second, then press up.'],
+    ['Prone Pulldown|Lie face down, reach overhead and draw elbows toward your ribs.','Self-resisted Row|Resist one wrist with your other hand as you pull toward your hip. Switch sides.'],
+    ['Pike Push-up|Raise hips and bend elbows to lower your head between your hands.','Wall Slide|Keep forearms on the wall and slide upward without flaring ribs.'],
+    ['Self-resisted Biceps Curl|Press down with the opposite hand as you curl palm up. Switch sides.','Self-resisted Hammer Curl|Keep thumb up and resist the wrist with your other hand. Switch sides.'],
+    ['Wall Triceps Extension|Place hands on a wall, bend elbows toward it and press away.','Self-resisted Triceps Extension|Hold one elbow still and resist straightening it with your other hand. Switch sides.'],
+    ['Bodyweight Squat|Sit between your hips and push through the whole foot.','Split Squat|Stagger feet and lower the back knee vertically. Switch sides.'],
+    ['Glute Bridge|Lie on your back and lift your hips without arching.','Bodyweight Good Morning|Soften knees and push hips back with a long spine.'],
+    ['Reverse Lunge|Step back and push through the front foot. Switch sides.','Bridge Walkout|From a bridge take short heel steps out and back while keeping hips level.'],
+    ['Calf Raise|Stand tall and slowly lift and lower both heels.','Bent-knee Calf Raise|Maintain a slight squat while lifting and lowering heels.'],
+    gym[9],
+    ['Wall Push-up|Lower your chest toward the wall, then push away.','Wide Push-up|Place hands just outside shoulders and lower with control.'],
+    ['Prone W Raise|Lie face down and lift bent arms while squeezing shoulder blades.','Reverse Snow Angel|Lie face down and sweep arms from hips toward overhead.']
+  ];
+  gym.push(
+    ['Cable Curl|Keep your elbows still and curl the low cable toward your shoulders.','Cable Curl|Keep your elbows still and curl the low cable toward your shoulders.'],
+    ['Close-grip Push-ups|Keep hands under shoulders and elbows near your sides as you press.','Close-grip Push-ups|Keep hands under shoulders and elbows near your sides as you press.'],
+    ['Chest Supported Row|Keep your chest against the pad and pull your elbows toward your hips.','One Arm Dumbbell Row|Brace with one hand and row toward your hip. Switch sides.'],
+    ['Leg Extension|Align knees with the pivot and extend smoothly without kicking.','Seated Leg Curl|Keep hips on the seat and draw heels under the chair.']
+  );
+  home.push(
+    ['Self-resisted Reverse Curl|Palm down, bend one elbow against light pressure from your other hand. Switch sides.','Self-resisted Reverse Curl|Palm down, bend one elbow against light pressure from your other hand. Switch sides.'],
+    gym[13],home[11],
+    [home[5][1],home[5][0]]
+  );
+  const roles={upper:[0,1,2,3,4],lower:[5,6,7,8,9],legs:[5,6,7,8,9],push:[0,2,4,10],pull:[1,11,3],chest_back:[0,1,10,11],shoulders_arms:[2,3,4,11],full:[5,0,1,6,2,3,4,9]};
+  const seen={};
+  return Array.from({length:7},(_,day)=>{
+    const i=slots.indexOf(day);
+    if(i<0)return null;
+    const type=n<cycle.length?'full':cycle[i%cycle.length];
+    const k=seen[type]||0;
+    seen[type]=k+1;
+    const homeDay=p.location==='home'||p.equipment==='bodyweight'||(p.location==='both'&&i%2===1);
+    const bank=homeDay?home:gym;
+    const duration=+p.duration||60;
+    const ids=[...roles[type]];
+    if(duration>=60 && ['upper','pull','chest_back'].includes(type))ids.push(1);
+    if(duration>=75 && type==='upper')ids.push(0);
+    if(type==='upper'&&ids.length>5)ids.splice(2,0,...ids.splice(5));
+    
+    const groups=['chest','back','shoulders','biceps','triceps','legs','hinge','legs','calves','core','chest','back','biceps','triceps','back','legs'];
+    const choices=ids.map((id,j)=>[id,(k+Number(ids.indexOf(id)!==j))%2]);
+    const used=new Set(choices.map(([id,v])=>bank[id][v].split('|')[0]));
+    function fill(group,target,pool){
+      let count=choices.filter(([id])=>groups[id]===group).length;
+      for(const [id,variant] of pool){
+        if(count>=target)break;
+        const v=(k+variant)%2,name=bank[id][v].split('|')[0];
+        if(!used.has(name)){choices.push([id,v]);used.add(name);count++}
+      }
+    }
+    const focus=duration>=75?4:3;
+    const repeats=n<cycle.length?n:Array.from({length:n},(_,j)=>cycle[j%cycle.length]).filter(v=>v===type).length;
+    const multi=type==='full'||type==='upper';
+    const distributed=multi&&repeats>1&&(type==='full'||duration<60);
+    const major=distributed?2:multi?3:focus;
+    const arms=distributed?2:3;
+    if(['upper','push','chest_back','full'].includes(type))fill('chest',major,[[10,0],[0,1],[10,1]]);
+    if(['upper','pull','chest_back','full'].includes(type))fill('back',major,[[14,0],[1,1],[14,1],[11,0],[11,1]]);
+    if(['upper','pull','shoulders_arms','full'].includes(type))fill('biceps',arms,[[12,0],[3,1]]);
+    if(['upper','push','shoulders_arms','full'].includes(type))fill('triceps',arms,[[13,0],[4,1]]);
+    if(['push','shoulders_arms'].includes(type))fill('shoulders',2,[[2,1]]);
+    if(['legs','lower'].includes(type)){
+      fill('legs',3,[[15,0],[5,1]]);
+      fill('hinge',2,[[6,1]]);
+      if(duration>=60)fill('core',2,[[9,1]]);
+    }
+    if(type==='full'&&repeats>2&&k%3===2){
+      for(const [j,id] of [[choices.findIndex(([id])=>id===3),3],[choices.findIndex(([id])=>id===4),4]])choices[j]=[id,1];
+    }
+    if(!p.keepOrder){
+      const order=type==='full'?[5,0,1,6,10,14,2,3,4,12,13,9]:[0,1,10,14,5,6,7,15,2,11,3,4,12,13,8,9];
+      choices.sort(([a],[b])=>Number(priority(groups[b]))-Number(priority(groups[a]))||order.indexOf(a)-order.indexOf(b))
+    }
+    const exercises=choices.map(([id,alt],j)=>{
+      const [name,instructions]=bank[id][alt].split('|');
+      const [other,cue]=bank[id][1-alt].split('|');
+      const main=[0,1,5,6].includes(id)||id===2&&!alt;
+      const heavy=p.goal==='strength'&&main&&!homeDay&&!beginner&&!easy&&j<3;
+      const conditioning=['fitness','fat_loss'].includes(p.goal);
+      const reps=name==='Wall Sit'?(easy?'15–20 s':hard?'30–45 s':'20–30 s'):heavy?'4–6':p.goal==='strength'&&main&&!easy?'6–8':conditioning?(hard?'14–16':'12–15'):main?(hard&&!homeDay?'6–9':hard?'12–16':'8–12'):hard?'12–15':'10–15';
+      const base=heavy?150:conditioning?(p.goal==='fat_loss'?45:60):main?90:60;
+      const rest=p.pace==='long'?base+30:p.pace==='short'?Math.max(heavy?120:35,base-15):base;
+      return {name,instructions,sets:1,reps,rest,other,cue,group:groups[id],main}
+    });
+    // Budget additional sets after one pass through each movement.
+    const work=(p.tempo==='slow'?60:p.tempo==='pause'?55:45)+(hard&&p.effort==='hard'?1:0);
+    const finish=p.goal==='fat_loss'?Math.min(10,Math.floor(duration/10)):0;
+    let spare=(duration-warm-finish)*60-choices.length*(work+20);
+    const limit=easy||beginner?2:hard&&advanced?4:3;
+    const maxSets=Math.max(choices.length,Math.min(easy?12:beginner?14:advanced&&hard?26:hard?23:20,Math.floor((hard?52:42)/repeats),Math.floor(duration/5)+8));
+    let total=choices.length;
+    const queue=[...exercises].sort((a,b)=>Number(priority(b.group))-Number(priority(a.group))||Number(b.main)-Number(a.main));
+    for(let pass=2;pass<=limit;pass++)for(const e of queue){
+      const cost=e.rest+work;
+      if(e.sets!==pass-1||spare<cost||total>=maxSets||pass>3&&!e.main||pass>2&&(p.goal==='maintain'||n>=6&&!hard)||pass>Math.ceil(12/(repeats*arms))&&['biceps','triceps'].includes(e.group))continue;
+      e.sets++;total++;spare-=cost
+    }
+    // Move one working set to the chosen muscle without extending the time budget.
+    const target=queue.find(e=>priority(e.group)&&e.sets<limit);
+    if(target){
+      const donor=[...queue].reverse().find(e=>!priority(e.group)&&e.sets>1&&e.rest+spare>=target.rest);
+      if(donor){donor.sets--;target.sets++;spare+=donor.rest-target.rest}
+    }
+    const tempo=p.tempo==='slow'?'Lower for 3 seconds.':p.tempo==='pause'?'Pause for 1 second at the turnaround.':'Use smooth, controlled reps.';
+    const progression=easy?'Keep the load comfortable this week.':p.progression==='form'?'Repeat the load until every rep is controlled.':homeDay&&p.progression!=='reps'?'Move to a harder variation once all sets feel controlled.':p.progression==='reps'?'Add one clean rep per set next time within the range.':'Once every set reaches the top of the range with good form, use the smallest weight increase.';
+    const focusNote=queue.some(e=>priority(e.group))?' · '+queue[0].name+' · '+(easy?'Keep the load comfortable this week.':'Start with your priority muscle.'):'';
+    const challenge=hard&&p.effort==='hard'?' · Pause for 1 second on the last clean rep of each set.':'';
+    const finisher=finish?' · '+finish+' min brisk walk after training.':'';
+    const guidance=warm+' min warm-up · '+(warm===10?'Start with easy movement and two light practice sets.':'Start with easy movement and rehearse the first lift.')+' · Stop with '+reserve+' good '+(reserve===1?'rep':'reps')+' left. · '+tempo+' · '+progression+focusNote+challenge+finisher;
+    return {type,finish,guidance,reserve,warm,total,variant:String.fromCharCode(65+k),sessionIndex:i,location:homeDay?'home':'gym',exercises};
+  });
+}
 
   const alternatives = [
     ["Bench Press", "Dumbbell Bench Press", "Chest Press", "Push-ups"],
@@ -97,42 +174,6 @@
     ["Biceps Curl", "Cable Curl", "Backpack Curl"],
     ["Triceps Pushdown", "Overhead Triceps Extension", "Close-grip Push-ups"]
   ];
-
-  const homeAlternatives = {
-    "Bench Press": "Push-ups",
-    "Dumbbell Bench Press": "Push-ups",
-    "Chest Press": "Push-ups",
-    "Incline Dumbbell Press": "Incline Push-ups",
-    "Incline Bench Press": "Incline Push-ups",
-    "Lat Pulldown": "Band Pulldown",
-    "Pull-up": "Band Pulldown",
-    "Assisted Pull-up": "Band Pulldown",
-    "Seated Row": "Backpack Row",
-    "Chest Supported Row": "Backpack Row",
-    "One Arm Dumbbell Row": "Backpack Row",
-    "Squat / Leg Press": "Bodyweight Squat",
-    "Leg Press": "Bodyweight Squat",
-    "Goblet Squat": "Bodyweight Squat",
-    "Romanian Deadlift": "Backpack Romanian Deadlift",
-    "Dumbbell Romanian Deadlift": "Backpack Romanian Deadlift",
-    "Leg Curl": "Sliding Leg Curl",
-    "Seated Leg Curl": "Sliding Leg Curl",
-    "Leg Extension": "Wall Sit",
-    "Single Leg Extension": "Wall Sit",
-    "Calf Raise": "Standing Calf Raise",
-    "Seated Calf Raise": "Standing Calf Raise",
-    "Shoulder Press": "Pike Push-ups",
-    "Dumbbell Shoulder Press": "Pike Push-ups",
-    "Machine Shoulder Press": "Pike Push-ups",
-    "Lateral Raise": "Water Bottle Lateral Raise",
-    "Cable Lateral Raise": "Water Bottle Lateral Raise",
-    "Rear Delt Fly": "Bent-over Reverse Fly",
-    "Reverse Pec Deck": "Bent-over Reverse Fly",
-    "Biceps Curl": "Backpack Curl",
-    "Cable Curl": "Backpack Curl",
-    "Triceps Pushdown": "Close-grip Push-ups",
-    "Overhead Triceps Extension": "Close-grip Push-ups"
-  };
 
   const homeNames = new Set([
     "Push-ups",
@@ -346,114 +387,6 @@
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
-  }
-
-  function splitFor(days, selected) {
-    const count = clamp(Math.floor(Number(days) || 3), 1, 7);
-
-    if ((selected === "ppl" || selected === "arnold") && count < 3) {
-      return Array(count).fill("full");
-    }
-
-    if (selected === "full_body") {
-      return Array(count).fill("full");
-    }
-
-    if (selected === "upper_lower") {
-      return Array.from(
-        { length: count },
-        (_, i) => i % 2 === 0 ? "upper" : "lower"
-      );
-    }
-
-    if (selected === "ppl") {
-      const types = ["push", "pull", "legs"];
-      return Array.from(
-        { length: count },
-        (_, i) => types[i % types.length]
-      );
-    }
-
-    if (selected === "arnold") {
-      const types = [
-        "chest_back",
-        "shoulders_arms",
-        "legs"
-      ];
-      return Array.from(
-        { length: count },
-        (_, i) => types[i % types.length]
-      );
-    }
-
-    if (count <= 3) {
-      return Array(count).fill("full");
-    }
-
-    if (count === 4) {
-      return ["upper", "lower", "upper", "lower"];
-    }
-
-    if (count === 5) {
-      return ["push", "pull", "legs", "upper", "lower"];
-    }
-
-    return Array.from(
-      { length: count },
-      (_, i) => ["push", "pull", "legs"][i % 3]
-    );
-  }
-
-  function exercisesFor(type, data) {
-    let exercises = (plans[type] || plans.full).map(
-      ([name, sets, reps]) => ({
-        name,
-        sets,
-        reps
-      })
-    );
-
-    const duration = Number(data.duration) || 60;
-
-    const maxExercises =
-      duration <= 30 ? 3 :
-      duration <= 45 ? 4 :
-      duration <= 60 ? 5 :
-      duration <= 75 ? 6 : 8;
-
-    exercises = exercises.slice(0, maxExercises);
-
-    const goal = data.goal || "muscle";
-    const isIsolation = name => /curl|raise|fly|pushdown|extension|calf/i.test(name);
-    exercises = exercises.map(exercise => {
-      const isolation = isIsolation(exercise.name);
-      let sets = exercise.sets;
-      let reps = exercise.reps;
-      if (goal === "strength") {
-        sets = isolation ? 3 : 4;
-        reps = isolation ? "8–12" : "4–6";
-      } else if (goal === "fat_loss" || goal === "fitness") {
-        sets = isolation ? 2 : 3;
-        reps = isolation ? "12–15" : "8–15";
-      } else if (goal === "maintain") {
-        sets = isolation ? 2 : 3;
-        reps = "8–12";
-      } else {
-        sets = isolation ? 3 : 3;
-        reps = isolation ? "10–15" : "8–12";
-      }
-      if (data.experience === "beginner") sets = Math.min(sets, 3);
-      return { ...exercise, sets, reps };
-    });
-
-    if (data.location === "home") {
-      exercises = exercises.map(exercise => ({
-        ...exercise,
-        name: homeAlternatives[exercise.name] || exercise.name
-      }));
-    }
-
-    return exercises;
   }
 
   function alternativesFor(name, location) {
@@ -761,42 +694,6 @@
       addList(text.steps, guide.steps, true);
       addList(text.mistakes, guide.mistakes, false);
 
-      if (guide.openVideo) {
-        const video = create("video", "bmw-open-video");
-        video.controls = true;
-        video.preload = "none";
-        video.playsInline = true;
-        video.setAttribute("aria-label", videoTr("watch") + ": " + name);
-        const source = create("source");
-        source.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(guide.openVideo.file);
-        source.type = "video/webm";
-        video.appendChild(source);
-        content.appendChild(video);
-
-        const attribution = create("p", "bmw-video-credit");
-        attribution.appendChild(create("span", "", videoTr("credit") + ": "));
-        const creator = create("a", "", guide.openVideo.author + " · Wikimedia Commons");
-        creator.href = guide.openVideo.page;
-        creator.target = "_blank";
-        creator.rel = "noopener noreferrer";
-        attribution.appendChild(creator);
-        attribution.appendChild(create("span", "", " · "));
-        const license = create("a", "", guide.openVideo.license);
-        license.href = guide.openVideo.licenseUrl;
-        license.target = "_blank";
-        license.rel = "noopener noreferrer";
-        attribution.appendChild(license);
-        content.appendChild(attribution);
-      } else {
-        const videoSearch = new URL("https://commons.wikimedia.org/wiki/Special:MediaSearch");
-        videoSearch.searchParams.set("type", "video");
-        videoSearch.searchParams.set("search", name);
-        const videoLink = create("a", "bmw-video-link", "▶ " + videoTr("browse"));
-        videoLink.href = videoSearch.href;
-        videoLink.target = "_blank";
-        videoLink.rel = "noopener noreferrer";
-        content.appendChild(videoLink);
-      }
     }
 
     details.appendChild(content);
@@ -852,7 +749,7 @@
       savedName ||
       exercise.name;
 
-    const compact = document.getElementById("dashboardContent")?.hasAttribute("data-training-center");
+    const compact = Boolean(container.closest("[data-training-center]"));
     const card = create(compact ? "details" : "article", "bmw-exercise");
     const titleRow = compact ? create("summary", "training-exercise-summary") : card;
     if (compact) card.appendChild(titleRow);
@@ -883,13 +780,16 @@
       )
     );
 
+    pills.appendChild(create("span", "bmw-pill", "⏱ " + exercise.rest + " s"));
     titleRow.appendChild(pills);
+    if (currentName === exercise.name) card.appendChild(create("p", "bmw-cue", exercise.instructions));
 
-    addGuide(card, currentName);
+    if(window.BMDemo && BMDemo.index(currentName)>=0)card.insertAdjacentHTML('beforeend',BMDemo.html(currentName));
+    if (window.BodyModeExercises?.get?.(currentName) || currentName !== exercise.name) addGuide(card, currentName);
 
     const choices = alternativesFor(
       currentName,
-      profile?.location
+      exercise.location || profile?.location
     );
 
     if (choices.length) {
@@ -1094,20 +994,10 @@
     });
     if (!compact) section.appendChild(controls);
 
-    const split = splitFor(days, data.split);
-    const schedule = Array(7).fill(null);
+    const schedule = bodyModeWeek({...data,days});
+    const sessionLabel = session => (text.labels[session.type] || session.type) + " " + session.variant;
 
-    split.forEach((type, index) => {
-      const dayIndex = Math.floor(
-        index * 7 / split.length
-      );
-
-      schedule[dayIndex] = {
-        type,
-        sessionIndex: index
-      };
-    });
-
+    if (schedule[0].type === "full" && ["ppl","arnold","upper_lower"].includes(data.split)) section.append(create("p", "bmw-status", "Full body this week to cover all muscle groups in the selected days."));
     const grid = create("div", "bmw-grid");
 
     const picker = create("div", "training-week");
@@ -1119,9 +1009,9 @@
       const session = schedule[today];
       const summary = create("section", "training-workout-hero");
       summary.append(create("h2", "", "Today’s workout"));
-      const sessionName = session ? (text.labels[session.type] || session.type) : text.rest;
+      const sessionName = session ? (sessionLabel(session)) : text.rest;
       summary.append(create("p", "training-session-name", sessionName));
-      const count = session ? exercisesFor(session.type, data).length : 0;
+      const count = session ? session.exercises.length : 0;
       if (session) summary.append(create("p", "training-session-meta", count + " exercises · " + data.duration + " min"));
       const start = create("button", "btn training-start", session ? "Start workout" : "View weekly program");
       start.type = "button";
@@ -1150,10 +1040,10 @@
       schedule.forEach((session, dayIndex) => {
         const label = text.days[dayIndex] + (dayIndex === today ? " · Today" : "");
         const button = create("button", "training-day-button", text.days[dayIndex].slice(0, 2));
-        button.setAttribute("aria-label", label + " · " + (session ? (text.labels[session.type] || session.type) : text.rest));
+        button.setAttribute("aria-label", label + " · " + (session ? (sessionLabel(session)) : text.rest));
         button.type = "button";
         button.setAttribute("aria-pressed", String(dayIndex === selectedTrainingDay));
-        const marker = create("small", "", session ? "◆" : "☾");
+        const marker = create("small", "", session ? sessionLabel(session) : text.rest);
         marker.setAttribute("aria-hidden", "true");
         button.appendChild(marker);
         button.addEventListener("click", () => {
@@ -1189,7 +1079,7 @@
           create(
             "span",
             "bmw-day-type",
-            text.labels[session.type] || session.type
+            sessionLabel(session)
           )
         );
 
@@ -1198,19 +1088,17 @@
           session.sessionIndex
         ].join(":");
 
-        const exercises = exercisesFor(
-          session.type,
-          data
-        );
+        const exercises = session.exercises;
 
         const lighter = dayIndex === today && dashboard.hasAttribute("data-training-center") && window.BodyModeTrainingLighter;
         exercises.forEach((exercise, index) => {
           const key = [
             data.split || "auto",
             session.sessionIndex,
-            index
+            exercise.name
           ].join(":");
 
+          exercise.location = session.location;
           renderExercise(
             lighter ? { ...exercise, sets: Math.max(1, exercise.sets - 1) } : exercise,
             key,
@@ -1354,3 +1242,4 @@
     initialize();
   }
 })();
+

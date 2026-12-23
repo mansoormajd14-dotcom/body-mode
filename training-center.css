@@ -63,3 +63,6 @@ body :is(button).training-day-button { text-align: center; padding: .4rem .12rem
 #training-music { background: #121e16; border-color: #365c43; }
 .training-music-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .training-music-heading h2 { margin-bottom: .2rem; }
+
+.training-day-button small{overflow-wrap:anywhere} @media(max-width:680px){.training-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.training-day-button small{overflow-wrap:anywhere} @media(max-width:680px){.training-week{grid-template-columns:repeat(4,minmax(0,1fr))}}

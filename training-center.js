@@ -371,6 +371,7 @@
     const beginner = profile.experience === "beginner";
     const movement = beginner ? "Incline push-up" : profile.location === "home" ? "Push-up" : "Assisted pull-up";
     get("skill-form").elements.movement.value = movement;
+    if(window.BMDemo)get("skill-form").elements.movement.closest('label').insertAdjacentHTML('afterend',BMDemo.html(movement));
     setStatus("skill-suggestion", "Start with " + movement.toLowerCase() + " and stop while you can still repeat the movement with control.");
     bindSave("skill-form", "skill-status", async (values, form) => {
       const key = form.dataset.pendingKey || (form.dataset.pendingKey = today + ":" + crypto.randomUUID());
@@ -497,7 +498,7 @@
     loading.remove();
 
     const schedule = (async () => {
-      for (const file of ["exercise-library.js", "workout-tracker.js", "workout.js?v=3", "workout-history.js", "personal-records.js"]) await loadScript(file);
+      for (const file of ["exercise-library.js", "workout-tracker.js", "workout.js?v=4", "workout-history.js", "personal-records.js"]) await loadScript(file);
     })().catch(error => {
       console.error(error);
       setStatus("workoutPlanSection", "The workout tools could not load. Refresh to try again.");

@@ -15,3 +15,9 @@ await copyFile(new URL('ai-coach/ai.html', root), new URL('ai-coach/ai.html', ou
 const clientId = process.env.BODYMODE_SPOTIFY_CLIENT_ID || "513e5e80a39a4fd9b22b502570d296a5";
 if (clientId && !/^[a-f0-9]{32}$/i.test(clientId)) throw new Error("Invalid Spotify Client ID");
 await writeFile(new URL("spotify-config.js", output), "window.BodyModeSpotifyClientId = " + JSON.stringify(clientId) + ";\n");
+
+await mkdir(new URL('./demos/', output), {recursive:true});
+const clips=(await readdir(new URL('./demos/',root))).filter(n=>/^[0-9]{2}\.mp4$/.test(n));
+if(clips.length!==79) throw new Error('Incomplete workout videos');
+for(const clip of clips) await copyFile(new URL('demos/'+clip,root),new URL('demos/'+clip,output));
+await copyFile(new URL('_headers',root),new URL('_headers',output));

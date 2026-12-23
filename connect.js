@@ -1,0 +1,192 @@
+const authClient=window.supabaseClient;
+let member=null,access={},remotePosts=[],remoteReplies=[],loadingFeed=false,feedError='',billing=null,authReady=false,authBusy=false;
+function message(error){toast(error?.message||String(error))}
+function ok(result){if(result.error)throw result.error;return result.data}
+async function run(button,fn){
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ try{await fn()}catch(error){message(error)}finally{if(button)button.disabled=false}
+}
+function authView(signup=false){
+ return '<div class=authgrid><div class="hero bm-arena">'+art()+'<small>Body Mode</small><h1>Train on<br>your terms.</h1></div>'+panel(signup?'Create account':'Welcome back',form(signup?'join':'signin',(signup?input('name','Full name','','required maxlength=70 autocomplete=name'):'')+input('email','Email','','type=email required autocomplete=email')+input('password','Password','','type=password required '+(signup?'minlength=8 ':'')+'autocomplete='+(signup?'new-password':'current-password')),signup?'Create account':'Sign in')+'<div class="bm-signins"><button type="button" data-provider="google" onclick="googleLogin(this)">Continue with Google</button><button type="button" hidden data-provider="apple" onclick="providerLogin(this,this.dataset.provider)">Sign in with Apple</button><button type="button" hidden data-provider="facebook" onclick="providerLogin(this,this.dataset.provider)">Continue with Facebook</button></div><div class=tools>'+btn(signup?17:18,signup?'Sign in':'Create account','link')+'</div><p id=authNote role=status aria-live=polite></p></div>')
+}
+async function providerLogin(button,provider){
+ if(!['apple','facebook'].includes(provider))return;
+ const note=document.getElementById('authNote');
+ await run(button,async()=>{
+ note.textContent='';
+ const enabled=await bodyModeSocial.availability();
+ if(!button.isConnected)return;
+ if(enabled[provider]!==true){note.textContent=(provider==='apple'?'Apple':'Facebook')+' sign-in is not enabled yet. Use Google or email.';return}
+ ok(await authClient.auth.signInWithOAuth({provider,options:bodyModeSocial.options(provider,location.origin+'/')}))
+ })
+}
+function googleLogin(button){run(button,async()=>ok(await authClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})))}
+async function signout(){
+ ok(await authClient.auth.signOut({scope:'local'}));sessionStorage.removeItem('bodymode.spotify.session');location.replace('/#login');location.reload()
+}
+function checkedPlan(answers){
+ const out={...defaults};for(const [k,[,opts]] of Object.entries(fields))if(Object.hasOwn(opts,answers?.[k]))out[k]=answers[k];return out
+}
+async function restoreMember(user){
+ member=user;key='bodymode-connected-'+(user?.id||'guest');
+ db={};try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+ p=db.p||{...defaults};state=db.current||{logs:{},swaps:{}};until=db.until||0;x=db.x||0;d=db.day??todayIndex();
+ if(db.date&&db.date!==current){reset();d=todayIndex();save()}
+ if(!member)return;
+ const checks=await Promise.all(['beginner','pro','premium'].map(async plan=>{
+ const {data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan});access[plan]=!error&&data===true;return error
+ }));
+ if(checks.some(Boolean))toast('Course access could not be checked.');
+ const result=await authClient.from('fitness_profiles').select('answers').eq('user_id',member.id).maybeSingle();
+ if(result.error){toast('Could not read your fitness profile.');return}
+ const a=result.data?.answers;
+ if(a){p=checkedPlan(a);db.profile={...a,name:String(a.name||member.user_metadata?.full_name||''),diet:Object.hasOwn(dietMeals,a.diet)?a.diet:'anything',meals:Math.max(2,Math.min(6,+a.meals||3))}}
+ if(access.beginner)await pullEntries()
+}
+async function pullEntries(){
+ const {data,error}=await authClient.from('training_center_entries').select('kind,entry_key,payload').eq('user_id',member.id).order('entry_key',{ascending:false}).limit(500);
+ if(error){toast('Training entries could not be loaded.');return}
+ db.meals=[];db.skills=[];db.recovery={};db.grocery={};db.weight={};db.targets={};
+ const clean=v=>Object.fromEntries(Object.keys(metrics).map(k=>[k,Number(v[k])||0]));
+ for(const {kind,entry_key:k,payload:v} of data){
+ if(kind==='targets')db.targets=clean(v);
+ if(kind==='grocery'){db.grocery[k]=!!v.checked;continue}
+ if(!/^\d{4}-\d\d-\d\d/.test(k))continue;
+ const date=k.slice(0,10);
+ if(kind==='meal')db.meals.push({name:String(v.name),...clean(v),entryKey:k,date,nutrients:Array.isArray(v.nutrients)?v.nutrients.slice(0,21):null,portions:Array.isArray(v.portions)?v.portions.slice(0,18):null});
+ if(kind==='measurement')db.weight[date]=+v.weight;
+ if(kind==='recovery')db.recovery[date]={sleep:String(+v.sleep),energy:String(v.energy).replace(/[^a-z]/gi,''),soreness:String(v.soreness).replace(/[^a-z]/gi,''),lighter:v.lighter===true};
+ if(kind==='skill')db.skills.push({move:String(v.movement).replace(/[^a-z -]/gi,''),reps:+v.reps,entryKey:k,date})
+ }
+}
+async function saveEntry(kind,entry_key,payload){
+ ok(await authClient.from('training_center_entries').upsert({user_id:member.id,kind,entry_key,payload},{onConflict:'user_id,kind,entry_key'}))
+}
+async function onlineForm(k,v,f){
+ if(k==='signin'||k==='join'){
+ if(authBusy)return;
+ authBusy=true;
+ const notice=document.querySelector('#authNote');
+ try{
+ const args={email:v.email.trim(),password:v.password};
+ const data=ok(k==='signin'?await authClient.auth.signInWithPassword(args):await authClient.auth.signUp({...args,options:{emailRedirectTo:location.origin+'/',data:{full_name:v.name.trim()}}}));
+ if(data.session){location.replace('/');location.reload()}else{f.reset();notice.textContent='Check your email to confirm your account before signing in.'}
+ }catch(e){notice.textContent=e.message}finally{authBusy=false}
+ return
+ }
+ if(k==='coach')return ask(v.q);
+ if(k==='post'||k.startsWith('reply-')){
+ const reply=k!=='post',table=reply?'community_comments':'community_posts';
+ const record={user_id:member.id,body:v.body.trim()};
+ if(!record.body)throw Error('Enter a message first.');
+ if(reply)record.post_id=Number(k.slice(6));
+ ok(await authClient.from(table).insert(record));f.reset();return refreshFeed()
+ }
+ if(k==='password'){ok(await authClient.auth.updateUser({password:v.password}));f.reset();toast('Password updated.');return}
+ if(k==='profile'){
+ if(pendingSets.size)throw Error('Wait for your set to finish saving.');
+ if(!v.name.trim())throw Error('Enter a display name.');
+ const a={...db.profile,...v};ok(await authClient.from('fitness_profiles').upsert({user_id:member.id,answers:a},{onConflict:'user_id'}));
+ const next=checkedPlan(a);
+ if(Object.keys(next).some(k=>next[k]!=p[k])){p=next;reset()}
+ db.profile=a;save();go(4);toast('Profile saved to Body Mode.');return
+ }
+ const kind=({weight:'measurement',skills:'skill'})[k]||k;
+ const key=kind==='targets'?'daily':kind==='meal'||kind==='skill'?(v.date||today())+':'+crypto.randomUUID():today();
+ const payload=kind==='measurement'?{weight:+v.kg}:kind==='skill'?{movement:v.move,reps:+v.reps,loggedAt:new Date().toISOString()}:kind==='recovery'?{sleep:+v.sleep,energy:v.energy.toLowerCase(),soreness:v.soreness.toLowerCase(),lighter:!!v.lighter}:Object.fromEntries(Object.keys(metrics).map(m=>[m,+v[m]]));
+ if(kind==='meal')payload.name=v.name;
+ await saveEntry(kind,key,payload);await pullEntries();commit('Saved to Body Mode.')
+}
+async function updatePlan(next){
+ if(pendingSets.size){toast('Wait for your set to finish saving.');return}
+ if(member){const answers={...db.profile,...next};ok(await authClient.from('fitness_profiles').upsert({user_id:member.id,answers},{onConflict:'user_id'}));db.profile=answers}
+ p=next;reset();go(0)
+}
+function deleteCloud(k,i){run(null,async()=>{
+ const item=db[k][i];if(!confirm(window.bmText('Remove this entry from Body Mode?')))return;
+ ok(await authClient.from('training_center_entries').delete().eq('user_id',member.id).eq('kind',k==='meals'?'meal':'skill').eq('entry_key',item.entryKey));await pullEntries();commit('Removed')
+})}
+function checkGrocery(box,name){run(null,async()=>{try{await saveEntry('grocery',name,{checked:box.checked});(db.grocery??={})[name]=box.checked;save()}catch(e){box.checked=!box.checked;throw e}})}
+function coachPending(active){
+ const note=document.getElementById('coachStatus');
+ if(!note)return;
+ if(active)note.textContent='Waiting for AI Coach…';
+ else if(note.textContent==='Waiting for AI Coach…')note.textContent='';
+ main.querySelectorAll('form button,button[onclick^="ask("]').forEach(b=>b.disabled=active);
+ const field=main.querySelector('input[name=q]');if(field)field.readOnly=active
+}
+async function ask(q){
+ if(!member){go(17);return}
+ if(!q.trim()||window.coaching)return;
+ window.coaching=true;coachPending(true);
+ try{
+ const history=(db.chat||[]).slice(-3).flatMap(v=>[{role:'user',content:v.q},{role:'assistant',content:v.answer}]);
+ const user=member.id,workout=plan()[todayIndex()];
+ const {data,error}=await authClient.functions.invoke('ai-coach',{body:{question:q.trim(),history}});
+ if(error)throw Error('Try again later.');
+ if(!data?.reply)throw Error('No answer received.');
+ if(member?.id!==user)return;
+ (db.chat??=[]).push({q,answer:data.reply});save();if(page===7){render();main.querySelector('form').scrollIntoView({block:'nearest'})}
+ }catch(e){const note=document.getElementById('coachStatus');if(note){
+ const workout=plan()[todayIndex()],n=totals(today()),check=db.recovery?.[today()];
+ const fallback=/what (is|are) (a )?(workout )?sets?\b/i.test(q)?'A set is a group of repetitions of one exercise performed before taking a break.':/protein|meal|calor/i.test(q)?'Today’s log has '+n.protein+' g of protein and '+n.calories+' kcal.':/sleep|recovery/i.test(q)?(check?'You recorded '+check.sleep+' hours of sleep.':'There is no recovery check-in for today.'):/progress|volume/i.test(q)?'This plan has '+Object.values(state.logs).filter(l=>l.done).length+' sets logged on this device.':/workout|train|exercise|today/i.test(q)?(workout?title(workout)+' · '+workout.exercises.map(e=>e.name+' ('+e.sets+' × '+e.reps+')').join(', '):'Today is a rest day.'):'I can show today’s workout, your logged protein, recovery or progress while AI is unavailable.';
+ note.textContent='AI Coach unavailable. '+e.message;
+ const box=document.createElement('div');box.className='bubble';box.textContent='Local guide · '+fallback;note.append(box)
+ }else message(e)}finally{window.coaching=false;coachPending(false)}
+}
+async function refreshFeed(){
+ if(loadingFeed||!member)return;
+ loadingFeed=true;feedError='';if(page===9)main.innerHTML=feed();
+ try{
+ const posts=ok(await authClient.from('community_posts').select('id,user_id,body,created_at').order('created_at',{ascending:false}).limit(50));
+ const replies=posts.length?ok(await authClient.from('community_comments').select('id,user_id,body,post_id,created_at').in('post_id',posts.map(p=>p.id)).order('created_at').limit(500)):[];
+ remotePosts=posts;remoteReplies=replies
+ }catch(e){feedError=e.message}finally{loadingFeed=false;if(page===9)main.innerHTML=feed()}
+}
+function deletePost(reply,id){if(!confirm(window.bmText('Delete this from the live community?')))return;run(null,async()=>{
+ ok(await authClient.from(reply?'community_comments':'community_posts').delete().eq('user_id',member.id).eq('id',id));await refreshFeed()
+})}
+function feed(){
+ const author=v=>v.user_id===member.id?'You':'Member '+esc(v.user_id.slice(0,5));
+ const del=(v,b)=>v.user_id===member.id?`<button class=link onclick="deletePost(${b},${Number(v.id)})">Delete</button>`:'';
+ return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loading…':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' · '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' · <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
+}
+function paymentPage(){
+ return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
+}
+function accountPage(){
+ const methods=[...new Set((member.identities||[]).map(row=>row.provider).filter(k=>['google','email','apple','facebook'].includes(k)))];
+ const badges=methods.map(k=>'<span translate=no>'+({google:'Google',apple:'Apple',facebook:'Facebook',email:'Email'})[k]+'</span>').join('');
+ return lead('Account',esc(member.email))+(badges?'<div class="bm-identities"><small>Sign-in methods</small>'+badges+'</div>':'')+panel('Body Mode',row('Live access',Object.keys(access).filter(k=>access[k]).join(', ')||'No active course')+tools(13,12,8)+'<button class=outline onclick="run(this,signout)">Sign out</button>')+panel('Change password',form('password',input('password','New password','','type=password autocomplete=new-password minlength=8 required'),'Save password'))+panel('This device','<p>Workout history and coach conversations are cached for this account on this device. Sign out before sharing it.</p><button class=outline onclick="backup()">Download my data</button>')
+}
+function showAuth(signup=false){
+ main.innerHTML=authView(signup);
+ bodyModeSocial.refresh(main.querySelector('.bm-signins'));
+}
+function connectedView(){
+ if(!authReady){main.innerHTML=lead('Connecting to Body Mode…');return true}
+ if(!member&&![15,11,12,17,18,20].includes(page)){showAuth();return true}
+ if([17,18,14].includes(page)){if(member)main.innerHTML=accountPage();else showAuth(page===18);return true}
+ if(page===11){window.academy();return true}
+ if(page===12){main.innerHTML=paymentPage();return true}
+ if(page===9){main.innerHTML=feed();refreshFeed();return true}
+ if(page===20){main.innerHTML=lead('Connection','The connected edition needs internet access. Local workout history stays on this device.')+tools(4,14);return true}
+ const required=[6,19].includes(page)?'premium':[0,1,2,5,10,16].includes(page)?'beginner':null;
+ if(required&&!access[required]){main.innerHTML=lead('Course access required','Your original Body Mode account needs '+required+' access for this page.')+tools(11,14);return true}
+ return false
+}
+async function boot(){
+ const initialURL=location.href;
+ try{
+ const session=ok(await authClient.auth.getSession()).session;
+ const user=session?ok(await authClient.auth.getUser()).user:null;
+ await restoreMember(user);authReady=true;
+ authClient.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||event==='SIGNED_IN'&&member&&s?.user.id!==member.id){sessionStorage.removeItem('bodymode.spotify.session');location.replace('/#login');location.reload()}});
+ const result=bodyModeSocial.finish(initialURL,!!user);
+ if(result)history.replaceState({},'','/#'+result);
+ if(!user&&!location.hash)history.replaceState({},'','/#home');
+ route();
+ if(result==='login'){const note=document.getElementById('authNote');if(note)note.textContent='Sign-in was not completed. Try again or use email.'}
+ }catch(e){authReady=true;main.innerHTML=lead('Could not connect',esc(e.message))+'<button class=primary onclick="location.reload()">Retry</button><button class=outline onclick="run(this,signout)">Clear session</button>'}
+}

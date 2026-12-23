@@ -4,7 +4,7 @@
   "short_name": "Body Mode",
   "description": "Your Body Mode workouts, progress, and fitness tools.",
   "lang": "en",
-  "start_url": "/dashboard.html",
+  "start_url": "/#dashboard",
   "scope": "/",
   "display": "standalone",
   "categories": ["fitness", "health", "lifestyle"],
@@ -17,7 +17,7 @@
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Dashboard", "url": "/dashboard.html" },
+    { "name": "Dashboard", "url": "/#dashboard" },
     { "name": "Training center", "url": "/exercises.html" },
     { "name": "Workout music", "url": "/music.html" }
   ]
