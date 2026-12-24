@@ -23,6 +23,7 @@ async function providerLogin(button,provider){
 }
 function googleLogin(button){run(button,async()=>ok(await authClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})))}
 async function signout(){
+ sessionStorage.removeItem(checkoutKey);sessionStorage.removeItem(payDestination);
  ok(await authClient.auth.signOut({scope:'local'}));sessionStorage.removeItem('bodymode.spotify.session');location.replace('/#login');location.reload()
 }
 function checkedPlan(answers){
@@ -35,8 +36,11 @@ async function restoreMember(user){
  if(db.date&&db.date!==current){reset();d=todayIndex();save()}
  if(!member)return;
  const checks=await Promise.all(['beginner','pro','premium'].map(async plan=>{
- const {data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan});access[plan]=!error&&data===true;return error
+ let {data,error}=await authClient.rpc('bodymode_non_paypal_access',{requested_plan:plan});
+ if(error?.code==='PGRST202')({data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan}));
+ access[plan]=!error&&data===true;return error
  }));
+ liveAccess={...access};
  if(checks.some(Boolean))toast('Course access could not be checked.');
  const result=await authClient.from('fitness_profiles').select('answers').eq('user_id',member.id).maybeSingle();
  if(result.error){toast('Could not read your fitness profile.');return}
@@ -152,8 +156,105 @@ function feed(){
  const del=(v,b)=>v.user_id===member.id?`<button class=link onclick="deletePost(${b},${Number(v.id)})">Delete</button>`:'';
  return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loading…':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' · '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' · <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
 }
+async function paypal(action,plan){
+ if(navigator.userAgent.includes('BodyModeIOS/')&&action!=='verify')throw Error('Web checkout unavailable in this app.');
+ const session=ok(await authClient.auth.getSession()).session;
+ const res=await fetch('/api/paypal/'+action,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify({plan})});
+ const data=await res.json().catch(()=>null);
+ if(!data||res.status===503||res.status===404)throw Error('PayPal is unavailable. Check your payment status before trying again.');
+ if(!res.ok)throw Error(data.error||'Could not reach PayPal. Please retry.');return data
+}
+const checkoutPlans=['beginner','pro','premium'];
+const checkoutKey='bm.membership.plan';
+let paying=false,liveAccess={},expiryTimer,checking=false;
+async function refreshBilling(){
+ if(!member||paying||checking||location.origin!=='https://bodymode.net'||!authReady)return;
+ checking=true;
+ const previous=billing;
+ try{
+  const data=await paypal('verify');
+  if(previous!==billing||paying)return;
+  const changed=data.active!==previous?.active||data.plan!==previous?.plan||data.status!==previous?.status;
+  await syncPayment(data);if(changed)render()
+ }catch{}finally{checking=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBilling()});
+setInterval(()=>{if(!document.hidden&&billing?.active)refreshBilling()},120000);
+const payDestination='bm.payment.next';
+function paidPage(n){return n===3?'pro':[6,19].includes(n)?'premium':[0,1,2,5,10,16].includes(n)?'beginner':null}
+function checkoutDestination(){
+ const next=Number(sessionStorage.getItem(payDestination)??4);
+ sessionStorage.removeItem(payDestination);sessionStorage.removeItem(checkoutKey);
+ return paidPage(next)&&access[paidPage(next)]?next:4
+}
+async function syncPayment(data){
+ const load=!access.beginner;
+ const active=applyPayment(data);
+ if(active&&load)await pullEntries().catch(()=>toast('Training entries could not be loaded.'));
+ return active
+}
+function applyPayment(data){
+ billing=data;
+ clearTimeout(expiryTimer);
+ if(data.until&&data.active){
+  const expire=()=>{
+   if(billing!==data)return;
+   const left=Date.parse(data.until)-Date.now();
+   if(left>0){expiryTimer=setTimeout(expire,Math.min(left,86400000));return}
+   billing={active:false,status:'EXPIRED'};access={...liveAccess};render();refreshBilling()
+  };
+  expiryTimer=setTimeout(expire,Math.max(0,Math.min(Date.parse(data.until)-Date.now(),86400000)))
+ }
+ access={...liveAccess};
+ if(!data.active||!checkoutPlans.includes(data.plan)||!(Date.parse(data.until)>Date.now())){return false}
+ if(location.origin==='https://bodymode.net'&&Date.parse(data.until)>Date.now()){
+  for(const tier of checkoutPlans.slice(0,checkoutPlans.indexOf(data.plan)+1))access[tier]=true;
+ }
+ return !!access[data.plan]
+}
+function payAction(action,plan,button){
+ if(paying)return;
+ if(!member){if(checkoutPlans.includes(plan))sessionStorage.setItem(checkoutKey,plan);go(17);return}
+ if(action==='cancel'&&!confirm('Cancel this PayPal subscription? Paid access will end immediately.'))return;
+ const notice=document.getElementById('paymentNotice');
+ const subscribedBefore=billing?.active;
+ const label=button.textContent;
+ paying=true;button.disabled=true;button.textContent=action==='checkout'?'Opening PayPal…':'Checking…';
+ if(notice)notice.textContent='';
+ return paypal(action,plan).then(async data=>{
+  if(action==='checkout'&&data.approval){
+   const target=new URL(data.approval);
+   if(target.origin!=='https://www.paypal.com'||target.username||target.password)throw Error('Invalid PayPal approval link.');
+   sessionStorage.removeItem(checkoutKey);location.assign(target.href);return
+  }
+  if(await syncPayment(data)&&action!=='cancel'&&(action==='checkout'||(!subscribedBefore&&sessionStorage.getItem(payDestination)))){go(checkoutDestination());return}render()
+ }).catch(e=>{
+  if(notice){notice.textContent=e.message;notice.scrollIntoView({block:'nearest'})}else message(e)
+ }).finally(()=>{paying=false;button.disabled=false;button.textContent=label})
+}
 function paymentPage(){
- return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
+ if(navigator.userAgent.includes('BodyModeIOS/'))return lead('Membership','Your current course access')+panel('Body Mode',checkoutPlans.map(plan=>row(plan,access[plan]?'Included':'Locked')).join('')+tools(11,14));
+ const choice=sessionStorage.getItem(checkoutKey);
+ const subscribed=['ACTIVE','SUSPENDED'].includes(billing?.status);
+ function paymentButton(plan){
+  if(subscribed){
+   if(!billing.active)return '<p>Verify your subscription before continuing.</p>';
+   if(plan===billing.plan)return '<button class="payButton" onclick="go(11)">Current plan · Open courses</button>';
+   return access[plan]?'<p class=accent>Included in your plan ✓</p>':'<p>Requires a separate plan. Manage your subscription below.</p>'
+  }
+  if(billing?.status==='APPROVAL_PENDING'&&billing.plan!==plan)return '<p>Another plan is awaiting approval.</p>';
+  return `<button class="payButton" onclick="payAction('checkout','${plan}',this)">${member?(billing?.status==='APPROVAL_PENDING'?'Resume PayPal checkout':'Continue to PayPal'):'Sign in to pay with PayPal'}</button>`
+ }
+ const status=billing?.active?'Verified subscription · '+billing.plan:billing?.status==='APPROVAL_PENDING'?'Awaiting PayPal approval':billing?.status==='NONE'?'No subscription found':billing?.status||'';
+ return lead('Membership',billing?.active?'Your verified plan and course access':'Choose a monthly plan and review it on PayPal.')+
+ '<div class="payIntro"><strong>PayPal</strong> · Monthly billing · Review before paying</div><p id="paymentNotice" role="alert" aria-live="polite">'+esc(billing?.notice||'')+'</p>'+
+ '<div class="membership-grid payGrid">'+checkoutPlans.map((plan,i)=>panel(['Beginner','Pro','Premium'][i],
+ (choice===plan?'<p class=accent>Your selection</p>':'')+
+ '<div class=num>₪'+[29,49,79][i]+' <span>/ month</span></div>'+
+ paymentButton(plan)+
+ courseBenefits(i,true)+(liveAccess[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+
+ '</div><p>Monthly subscription. Review the price and recurring payments on PayPal before approving.</p>'+
+ (member?panel('Subscription status',esc(status)+'<div class=tools><button onclick="payAction(&quot;verify&quot;,null,this)">Check PayPal status</button>'+(['ACTIVE','SUSPENDED'].includes(billing?.status)?'<button onclick="payAction(&quot;cancel&quot;,null,this)">Cancel subscription</button>':'')+'</div>'):'')+tools(14,0)
 }
 function accountPage(){
  const methods=[...new Set((member.identities||[]).map(row=>row.provider).filter(k=>['google','email','apple','facebook'].includes(k)))];
@@ -172,8 +273,8 @@ function connectedView(){
  if(page===12){main.innerHTML=paymentPage();return true}
  if(page===9){main.innerHTML=feed();refreshFeed();return true}
  if(page===20){main.innerHTML=lead('Connection','The connected edition needs internet access. Local workout history stays on this device.')+tools(4,14);return true}
- const required=[6,19].includes(page)?'premium':[0,1,2,5,10,16].includes(page)?'beginner':null;
- if(required&&!access[required]){main.innerHTML=lead('Course access required','Your original Body Mode account needs '+required+' access for this page.')+tools(11,14);return true}
+ const required=paidPage(page);
+ if(required&&!access[required]){sessionStorage.setItem(payDestination,String(page));main.innerHTML=paymentPage();return true}
  return false
 }
 async function boot(){
@@ -183,8 +284,24 @@ async function boot(){
  const user=session?ok(await authClient.auth.getUser()).user:null;
  await restoreMember(user);authReady=true;
  authClient.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||event==='SIGNED_IN'&&member&&s?.user.id!==member.id){sessionStorage.removeItem('bodymode.spotify.session');location.replace('/#login');location.reload()}});
+ const returned=new URL(initialURL).searchParams.get('paypal');
+ if((!returned||returned==='cancel')&&user&&location.origin==='https://bodymode.net'){
+  try{await syncPayment(await paypal('verify'))}catch{billing={status:'Payment verification unavailable.'}}
+ }
+ if(returned){
+  history.replaceState({},'','/#billing');
+  if(returned==='cancel')billing={...billing,notice:'Checkout cancelled. No new access granted.'};
+  else if(returned==='return'&&user){
+   try{
+    const verified=await paypal('verify');
+    if(await syncPayment(verified))history.replaceState({},'','/#'+routes[checkoutDestination()]);
+    else billing={...verified,notice:'Payment not confirmed. Check PayPal status before trying again.'}
+   }catch(e){billing={status:e.message}}
+  }else billing={status:'Sign in to verify your payment.'}
+ }
  const result=bodyModeSocial.finish(initialURL,!!user);
  if(result)history.replaceState({},'','/#'+result);
+ if(user&&!returned&&checkoutPlans.includes(sessionStorage.getItem(checkoutKey))&&(result==='dashboard'||!location.hash))history.replaceState({},'','/#billing');
  if(!user&&!location.hash)history.replaceState({},'','/#home');
  route();
  if(result==='login'){const note=document.getElementById('authNote');if(note)note.textContent='Sign-in was not completed. Try again or use email.'}

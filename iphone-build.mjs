@@ -9,7 +9,7 @@ function cut(text,start,end,sub='') {
   assert(a>=0 && b>a,'Unexpected portal layout at '+start);
   return text.slice(0,a)+sub+text.slice(b);
 }
-let page=await read('index.html'), client=await read('connect.js');
+let page=await read('index.html'), client=await readFile(new URL('./netlify/lib/iphone-client.txt',import.meta.url),'utf8');
 // Generate separate files so the iPhone never needs to initialize a provider or fetch a social feed.
 page = cut(page,'<button id=music-shortcut','<div class=local>');
 page = cut(page,'<section id="music-hub"','<div id="toast"','</div></div>');
