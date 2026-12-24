@@ -21,3 +21,5 @@ const clips=(await readdir(new URL('./demos/',root))).filter(n=>/^[0-9]{2}\.mp4$
 if(clips.length!==79) throw new Error('Incomplete workout videos');
 for(const clip of clips) await copyFile(new URL('demos/'+clip,root),new URL('demos/'+clip,output));
 await copyFile(new URL('_headers',root),new URL('_headers',output));
+
+await import('./iphone-build.mjs');
