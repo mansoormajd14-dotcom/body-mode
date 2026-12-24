@@ -36,7 +36,12 @@ export default async function handler(req){
   requireOk(user.ok,'Sign in again',401);uid=(await user.json()).id;
   [row]=await db('bm_paypal?user_id=eq.'+uid);
   if(action==='verify'&&!row?.subscription_id)return reply({status:'NONE',active:false});
-  if(action==='checkout')requireOk(Object.hasOwn(prices,body.plan),'Unknown plan');
+  if(action==='checkout'){
+   requireOk(Object.hasOwn(prices,body.plan),'Unknown plan');
+   const existing=await fetch(project+'/rest/v1/rpc/bodymode_non_paypal_access',{method:'POST',headers:{apikey:secret,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify({requested_plan:body.plan})});
+   requireOk(existing.ok,'Could not confirm existing course access.',503);
+   requireOk(await existing.json()===false,'This plan is already included in your account.',409);
+  }
   call=await paypal(env)
  }
  const path='bm_paypal?user_id=eq.'+uid;

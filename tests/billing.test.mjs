@@ -40,6 +40,7 @@ test('live handler binds a checkout to the authenticated buyer and revokes on ca
  global.fetch=async(url,opts)=>{
  const u=new URL(url),p=u.pathname,b=opts.body&&opts.body!=='grant_type=client_credentials'?JSON.parse(opts.body):null;
  if(p==='/auth/v1/user')return out({id:'user1'});
+ if(p==='/rest/v1/rpc/bodymode_non_paypal_access')return out(false);
  if(p==='/rest/v1/bm_paypal'){
   if(b)row={...row,...b};
   return out(row?[row]:[])

@@ -24,3 +24,10 @@ for(const [rank,plan] of tiers.entries())test(plan+' web customer return, page r
  now+=30000;timer();assert.equal(run('Object.values(access).some(Boolean)'),false);
  assert.equal(run('billing.status'),'EXPIRED');
 });
+test('existing access does not prompt a second purchase',()=>{
+ const ctx=vm.createContext({window:{},document:{addEventListener(){}},setInterval(){},sessionStorage:{getItem:()=>null},lead:()=>'',panel:(a,b)=>a+b,esc:String,tools:()=>'',courseBenefits:()=>'',navigator:{userAgent:'Browser'}});
+ vm.runInContext(js,ctx);
+ const html=vm.runInContext('member={id:"existing"};liveAccess={beginner:true,pro:true,premium:true};paymentPage()',ctx);
+ assert.equal((html.match(/Included · Open courses/g)||[]).length,3);
+ assert.ok(!html.includes('Continue to PayPal'))
+});

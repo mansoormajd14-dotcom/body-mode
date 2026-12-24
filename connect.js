@@ -237,6 +237,7 @@ function paymentPage(){
  const choice=sessionStorage.getItem(checkoutKey);
  const subscribed=['ACTIVE','SUSPENDED'].includes(billing?.status);
  function paymentButton(plan){
+  if(liveAccess[plan])return '<button class="payButton" onclick="go(11)">Included · Open courses</button>';
   if(subscribed){
    if(!billing.active)return '<p>Verify your subscription before continuing.</p>';
    if(plan===billing.plan)return '<button class="payButton" onclick="go(11)">Current plan · Open courses</button>';
@@ -245,8 +246,8 @@ function paymentPage(){
   if(billing?.status==='APPROVAL_PENDING'&&billing.plan!==plan)return '<p>Another plan is awaiting approval.</p>';
   return `<button class="payButton" onclick="payAction('checkout','${plan}',this)">${member?(billing?.status==='APPROVAL_PENDING'?'Resume PayPal checkout':'Continue to PayPal'):'Sign in to pay with PayPal'}</button>`
  }
- const status=billing?.active?'Verified subscription · '+billing.plan:billing?.status==='APPROVAL_PENDING'?'Awaiting PayPal approval':billing?.status==='NONE'?'No subscription found':billing?.status||'';
- return lead('Membership',billing?.active?'Your verified plan and course access':'Choose a monthly plan and review it on PayPal.')+
+ const status=billing?.active?'Verified subscription · '+billing.plan:billing?.status==='APPROVAL_PENDING'?'Awaiting PayPal approval':billing?.status==='NONE'?'No PayPal subscription found':billing?.status||'';
+ return lead('Membership',liveAccess.premium?'Your account already includes all three plans.':billing?.active?'Your verified plan and course access':'Choose a monthly plan and review it on PayPal.')+
  '<div class="payIntro"><strong>PayPal</strong> · Monthly billing · Review before paying</div><p id="paymentNotice" role="alert" aria-live="polite">'+esc(billing?.notice||'')+'</p>'+
  '<div class="membership-grid payGrid">'+checkoutPlans.map((plan,i)=>panel(['Beginner','Pro','Premium'][i],
  (choice===plan?'<p class=accent>Your selection</p>':'')+
