@@ -116,11 +116,35 @@ function coachPending(active){
  main.querySelectorAll('form button,button[onclick^="ask("]').forEach(b=>b.disabled=active);
  const field=main.querySelector('input[name=q]');if(field)field.readOnly=active
 }
+function confirmInApp(title, message, action) {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('aria-labelledby', 'bm-confirm-title');
+    dialog.style.cssText = 'background:#17191c;color:white;border:1px solid #555;border-radius:18px;width:min(86vw,380px);padding:22px;margin:auto;line-height:1.5';
+    dialog.innerHTML = '<h2 id="bm-confirm-title"></h2><p></p><button type="button" class="outline" autofocus>Cancel</button> <button type="button" class="primary"></button>';
+    dialog.querySelector('h2').textContent = title;
+    dialog.querySelector('p').textContent = message;
+    const [cancel, accept] = dialog.querySelectorAll('button');
+    accept.textContent = action;
+    cancel.onclick = () => dialog.close('cancel');
+    accept.onclick = () => dialog.close('accept');
+    dialog.onclose = () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'accept');
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 async function ask(q){
  if(!member){go(17);return}
  if(!q.trim()||window.coaching)return;
  window.coaching=true;coachPending(true);
  try{
+ const owner=member.id;
+ const consent=await confirmInApp('Send to AI Coach?', 'Body Mode will send your question and up to three previous exchanges through Supabase to OpenAI for a reply. Avoid identifying or sensitive information.','Send to OpenAI');
+ if(!consent || member?.id!==owner)return;
  const history=(db.chat||[]).slice(-3).flatMap(v=>[{role:'user',content:v.q},{role:'assistant',content:v.answer}]);
  const user=member.id,workout=plan()[todayIndex()];
  const {data,error}=await authClient.functions.invoke('ai-coach',{body:{question:q.trim(),history}});
@@ -158,8 +182,8 @@ function paymentPage(){
 async function deleteAccount(button) {
   const target = member?.id;
   if (!target) return;
-  const confirmed = window.confirm(
-    'Delete ' + member.email + ' and all associated personal data? Any linked active PayPal subscription will be cancelled. This cannot be undone.'
+  const confirmed = await confirmInApp('Delete account?',
+    'Delete ' + member.email + ' and all associated personal data? Any linked active PayPal subscription will be cancelled. This cannot be undone. Quick log entries stay on this device. Swipe left in Quick log to remove them.', 'Permanently delete'
   );
 
   if (!confirmed) return;
@@ -195,11 +219,12 @@ async function deleteAccount(button) {
     );
 
     sessionStorage.removeItem('bodymode.spotify.session');
+    try { sessionStorage.setItem('bm-deletion-complete', '1'); } catch {}
 
     try {
       await authClient.auth.signOut({ scope: 'local' });
     } finally {
-      window.alert('Your account has been deleted.');
+
       location.replace('/iphone.html#login');
     }
   });
@@ -212,6 +237,10 @@ function accountPage(){
 }
 function showAuth(signup=false){
  main.innerHTML=authView(signup);
+ if(sessionStorage.getItem('bm-deletion-complete')==='1'){
+   document.getElementById('authNote').textContent='Your account has been deleted.';
+   sessionStorage.removeItem('bm-deletion-complete');
+ }
  bodyModeSocial.refresh(main.querySelector('.bm-signins'));
 }
 function connectedView(){
