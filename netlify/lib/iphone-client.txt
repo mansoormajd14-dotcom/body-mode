@@ -111,8 +111,8 @@ function checkGrocery(box,name){run(null,async()=>{try{await saveEntry('grocery'
 function coachPending(active){
  const note=document.getElementById('coachStatus');
  if(!note)return;
- if(active)note.textContent='Waiting for AI Coach…';
- else if(note.textContent==='Waiting for AI Coach…')note.textContent='';
+ if(active)note.textContent='Waiting for AI Coachâ€¦';
+ else if(note.textContent==='Waiting for AI Coachâ€¦')note.textContent='';
  main.querySelectorAll('form button,button[onclick^="ask("]').forEach(b=>b.disabled=active);
  const field=main.querySelector('input[name=q]');if(field)field.readOnly=active
 }
@@ -130,9 +130,9 @@ async function ask(q){
  (db.chat??=[]).push({q,answer:data.reply});save();if(page===7){render();main.querySelector('form').scrollIntoView({block:'nearest'})}
  }catch(e){const note=document.getElementById('coachStatus');if(note){
  const workout=plan()[todayIndex()],n=totals(today()),check=db.recovery?.[today()];
- const fallback=/what (is|are) (a )?(workout )?sets?\b/i.test(q)?'A set is a group of repetitions of one exercise performed before taking a break.':/protein|meal|calor/i.test(q)?'Today’s log has '+n.protein+' g of protein and '+n.calories+' kcal.':/sleep|recovery/i.test(q)?(check?'You recorded '+check.sleep+' hours of sleep.':'There is no recovery check-in for today.'):/progress|volume/i.test(q)?'This plan has '+Object.values(state.logs).filter(l=>l.done).length+' sets logged on this device.':/workout|train|exercise|today/i.test(q)?(workout?title(workout)+' · '+workout.exercises.map(e=>e.name+' ('+e.sets+' × '+e.reps+')').join(', '):'Today is a rest day.'):'I can show today’s workout, your logged protein, recovery or progress while AI is unavailable.';
+ const fallback=/what (is|are) (a )?(workout )?sets?\b/i.test(q)?'A set is a group of repetitions of one exercise performed before taking a break.':/protein|meal|calor/i.test(q)?'Todayâ€™s log has '+n.protein+' g of protein and '+n.calories+' kcal.':/sleep|recovery/i.test(q)?(check?'You recorded '+check.sleep+' hours of sleep.':'There is no recovery check-in for today.'):/progress|volume/i.test(q)?'This plan has '+Object.values(state.logs).filter(l=>l.done).length+' sets logged on this device.':/workout|train|exercise|today/i.test(q)?(workout?title(workout)+' Â· '+workout.exercises.map(e=>e.name+' ('+e.sets+' Ã— '+e.reps+')').join(', '):'Today is a rest day.'):'I can show todayâ€™s workout, your logged protein, recovery or progress while AI is unavailable.';
  note.textContent='AI Coach unavailable. '+e.message;
- const box=document.createElement('div');box.className='bubble';box.textContent='Local guide · '+fallback;note.append(box)
+ const box=document.createElement('div');box.className='bubble';box.textContent='Local guide Â· '+fallback;note.append(box)
  }else message(e)}finally{window.coaching=false;coachPending(false)}
 }
 async function refreshFeed(){
@@ -150,22 +150,72 @@ function deletePost(reply,id){if(!confirm(window.bmText('Delete this from the li
 function feed(){
  const author=v=>v.user_id===member.id?'You':'Member '+esc(v.user_id.slice(0,5));
  const del=(v,b)=>v.user_id===member.id?`<button class=link onclick="deletePost(${b},${Number(v.id)})">Delete</button>`:'';
- return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loading…':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' · '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' · <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
+ return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loadingâ€¦':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' Â· '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' Â· <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
 }
 function paymentPage(){
- return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
+ return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access âœ“</p>':''))).join('')+'</div>'+tools(11,14)
 }
+async function deleteAccount(button) {
+  const target = member?.id;
+  if (!target) return;
+  const confirmed = window.confirm(
+    'Delete ' + member.email + ' and all associated personal data? Any linked active PayPal subscription will be cancelled. This cannot be undone.'
+  );
+
+  if (!confirmed) return;
+
+  await run(button, async () => {
+    const session = ok(
+      await authClient.auth.getSession()
+    ).session;
+
+    if (session?.user?.id !== target || member?.id !== target) {
+      throw new Error('Please sign in again.');
+    }
+
+    const response = await fetch('/api/delete-account', {
+      method: 'POST',
+      headers: {
+        'X-Confirm-User': target,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || 'Account deletion failed.'
+      );
+    }
+
+    localStorage.removeItem(
+      'bodymode-connected-' + session.user.id
+    );
+
+    sessionStorage.removeItem('bodymode.spotify.session');
+
+    try {
+      await authClient.auth.signOut({ scope: 'local' });
+    } finally {
+      window.alert('Your account has been deleted.');
+      location.replace('/iphone.html#login');
+    }
+  });
+}
+
 function accountPage(){
  const methods=[...new Set((member.identities||[]).map(row=>row.provider).filter(k=>['google','email','apple','facebook'].includes(k)))];
  const badges=methods.map(k=>'<span translate=no>'+({google:'Google',apple:'Apple',facebook:'Facebook',email:'Email'})[k]+'</span>').join('');
- return lead('Account',esc(member.email))+(badges?'<div class="bm-identities"><small>Sign-in methods</small>'+badges+'</div>':'')+panel('Body Mode',row('Live access',Object.keys(access).filter(k=>access[k]).join(', ')||'No active course')+tools(13,12,8)+'<button class=outline onclick="run(this,signout)">Sign out</button>')+panel('Change password',form('password',input('password','New password','','type=password autocomplete=new-password minlength=8 required'),'Save password'))+panel('This device','<p>Workout history and coach conversations are cached for this account on this device. Sign out before sharing it.</p><button class=outline onclick="backup()">Download my data</button>')
+ return lead('Account',esc(member.email))+(badges?'<div class="bm-identities"><small>Sign-in methods</small>'+badges+'</div>':'')+panel('Body Mode',row('Live access',Object.keys(access).filter(k=>access[k]).join(', ')||'No active course')+tools(13,12,8)+'<button class=outline onclick="run(this,signout)">Sign out</button>')+panel('Change password',form('password',input('password','New password','','type=password autocomplete=new-password minlength=8 required'),'Save password'))+panel('This device','<p>Workout history and coach conversations are cached for this account on this device. Sign out before sharing it.</p><button class=outline onclick="backup()">Download my data</button>')+panel('Delete account','<p>Permanently delete your account and associated personal data. This action cannot be undone.</p><button type="button" class="outline" style="color:#ff5555;border-color:#a83c3c" onclick="deleteAccount(this)">Delete my account</button>')
 }
 function showAuth(signup=false){
  main.innerHTML=authView(signup);
  bodyModeSocial.refresh(main.querySelector('.bm-signins'));
 }
 function connectedView(){
- if(!authReady){main.innerHTML=lead('Connecting to Body Mode…');return true}
+ if(!authReady){main.innerHTML=lead('Connecting to Body Modeâ€¦');return true}
  if(!member&&![15,11,12,17,18,20].includes(page)){showAuth();return true}
  if([17,18,14].includes(page)){if(member)main.innerHTML=accountPage();else showAuth(page===18);return true}
  if(page===11){window.academy();return true}
