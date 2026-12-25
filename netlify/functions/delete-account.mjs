@@ -3,7 +3,10 @@ import { paypal } from '../lib/paypal.mjs';
 const project =
   'https://fwqrmzzxfucamfiznqvp.supabase.co';
 
-const site = 'https://bodymode.net';
+const allowedOrigins = new Set([
+  'https://bodymode.net',
+  'https://deploy-preview-2--rad-cat-6cbea2.netlify.app'
+]);
 
 export const config = {
   path: '/api/delete-account'
@@ -21,22 +24,35 @@ function reply(body, status = 200) {
 export default async function handler(req) {
   try {
     if (req.method !== 'POST') {
-      return reply({ error: 'Method not allowed' }, 405);
+      return reply({
+        error: 'Method not allowed'
+      }, 405);
     }
 
-    if (req.headers.get('origin') !== site) {
-      return reply({ error: 'Invalid origin' }, 403);
+    const origin = req.headers.get('origin');
+
+    if (!allowedOrigins.has(origin)) {
+      return reply({
+        error: 'Invalid origin'
+      }, 403);
     }
 
-    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const auth = req.headers.get('authorization');
+    const secret =
+      process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    const auth =
+      req.headers.get('authorization');
 
     if (!secret) {
-      return reply({ error: 'Server configuration missing' }, 503);
+      return reply({
+        error: 'Server configuration missing'
+      }, 503);
     }
 
     if (!auth || !/^Bearer \S+$/.test(auth)) {
-      return reply({ error: 'Please sign in again' }, 401);
+      return reply({
+        error: 'Please sign in again'
+      }, 401);
     }
 
     const userResponse = await fetch(
@@ -50,10 +66,18 @@ export default async function handler(req) {
     );
 
     if (!userResponse.ok) {
-      return reply({ error: 'Invalid session' }, 401);
+      return reply({
+        error: 'Invalid session'
+      }, 401);
     }
 
     const user = await userResponse.json();
+
+    if (!user.id) {
+      return reply({
+        error: 'Invalid user'
+      }, 401);
+    }
 
     const headers = {
       apikey: secret,
@@ -61,49 +85,70 @@ export default async function handler(req) {
       'Content-Type': 'application/json'
     };
 
-    // Check existing PayPal subscription.
     const billingResponse = await fetch(
       `${project}/rest/v1/bm_paypal?user_id=eq.${encodeURIComponent(user.id)}&select=subscription_id`,
       { headers }
     );
 
     if (!billingResponse.ok) {
-      throw new Error('Could not verify billing status');
+      throw new Error(
+        'Could not verify billing status'
+      );
     }
 
-    const subscriptions = await billingResponse.json();
+    const subscriptions =
+      await billingResponse.json();
 
     for (const subscription of subscriptions) {
-      if (!subscription.subscription_id) continue;
+      if (!subscription.subscription_id) {
+        continue;
+      }
 
       const call = await paypal(process.env);
 
       const path =
         '/v1/billing/subscriptions/' +
-        encodeURIComponent(subscription.subscription_id);
+        encodeURIComponent(
+          subscription.subscription_id
+        );
 
       const details = await call(path);
 
       if (details.custom_id !== user.id) {
-        throw new Error('Subscription ownership mismatch');
+        throw new Error(
+          'Subscription ownership mismatch'
+        );
       }
 
-      if (!['CANCELLED', 'EXPIRED'].includes(details.status)) {
+      if (
+        !['CANCELLED', 'EXPIRED'].includes(
+          details.status
+        )
+      ) {
         await call(
           path + '/cancel',
-          { reason: 'Account deletion requested by member' },
-          'delete-account-' + subscription.subscription_id
+          {
+            reason:
+              'Account deletion requested by member'
+          },
+          'delete-account-' +
+            subscription.subscription_id
         );
 
         const confirmed = await call(path);
 
-        if (!['CANCELLED', 'EXPIRED'].includes(confirmed.status)) {
-          throw new Error('Subscription cancellation not confirmed');
+        if (
+          !['CANCELLED', 'EXPIRED'].includes(
+            confirmed.status
+          )
+        ) {
+          throw new Error(
+            'Subscription cancellation not confirmed'
+          );
         }
       }
     }
 
-    // Delete the authenticated user's account.
     const deletion = await fetch(
       `${project}/auth/v1/admin/users/${encodeURIComponent(user.id)}`,
       {
@@ -113,16 +158,24 @@ export default async function handler(req) {
     );
 
     if (!deletion.ok) {
-      throw new Error('Account deletion failed');
+      throw new Error(
+        'Account deletion failed'
+      );
     }
 
-    return reply({ success: true });
+    return reply({
+      success: true
+    });
 
   } catch (error) {
-    console.error('Account deletion failed:', error.message);
+    console.error(
+      'Account deletion failed:',
+      error.message
+    );
 
     return reply({
-      error: 'Unable to delete account. Please try again or contact support.'
+      error:
+        'Unable to delete account. Please try again or contact support.'
     }, 502);
   }
 }
