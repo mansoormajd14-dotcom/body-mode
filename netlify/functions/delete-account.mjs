@@ -73,7 +73,7 @@ export default async function handler(req) {
 
     const user = await userResponse.json();
 
-    if (!user.id) {
+    if (!user.id || req.headers.get('x-confirm-user') !== user.id) {
       return reply({
         error: 'Invalid user'
       }, 401);
@@ -86,7 +86,7 @@ export default async function handler(req) {
     };
 
     const billingResponse = await fetch(
-      `${project}/rest/v1/bm_paypal?user_id=eq.${encodeURIComponent(user.id)}&select=subscription_id`,
+      `${project}/rest/v1/bm_paypal?user_id=eq.${encodeURIComponent(user.id)}&select=subscription_id,plan_id`,
       { headers }
     );
 
@@ -99,9 +99,12 @@ export default async function handler(req) {
     const subscriptions =
       await billingResponse.json();
 
+    if (!Array.isArray(subscriptions) || subscriptions.length > 1) {
+      throw new Error('Unexpected billing records');
+    }
     for (const subscription of subscriptions) {
       if (!subscription.subscription_id) {
-        continue;
+        return reply({ error: 'Checkout is unresolved. Please contact support before deleting your account.' }, 409);
       }
 
       const call = await paypal(process.env);
@@ -114,7 +117,7 @@ export default async function handler(req) {
 
       const details = await call(path);
 
-      if (details.custom_id !== user.id) {
+      if (details.custom_id !== user.id || details.id !== subscription.subscription_id || !subscription.plan_id || details.plan_id !== subscription.plan_id) {
         throw new Error(
           'Subscription ownership mismatch'
         );
@@ -138,6 +141,7 @@ export default async function handler(req) {
         const confirmed = await call(path);
 
         if (
+          confirmed.id !== details.id || confirmed.custom_id !== user.id || confirmed.plan_id !== details.plan_id ||
           !['CANCELLED', 'EXPIRED'].includes(
             confirmed.status
           )
