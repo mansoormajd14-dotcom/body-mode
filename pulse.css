@@ -253,3 +253,5 @@ body.bm-day .bm-pulse :is(input, select) {
   display: block;
   margin: auto;
 }
+
+.bm-pulse [hidden]{display:none!important}.bm-pulse :is(pre,#answer){white-space:pre-wrap;overflow-wrap:anywhere}.bm-pulse input[type=checkbox]{width:22px;min-height:22px}.bm-pulse textarea{width:100%;font:inherit;background:#8882;color:inherit;border-radius:12px;padding:12px}

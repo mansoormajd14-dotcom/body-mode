@@ -8,6 +8,7 @@
       "Body measurements",
       "Compare photos",
       "3D muscle map",
+      "Coach",
     ];
   let dialog,
     dispose,
@@ -103,7 +104,7 @@
         }
       };
     }
-    if ([0, 2, 3, 6].includes(tab)) {
+    if ([0, 2, 3, 6, 7].includes(tab)) {
       body.textContent = "Loading your training log…";
       try {
         let all = [];
@@ -130,13 +131,24 @@
         if (!valid()) return;
         rows = [];
         note("Could not load your history. Reopen to retry.");
-        if (tab !== 0) {
+        if (tab !== 0 && tab !== 7) {
           body.textContent = "Training log unavailable.";
           return;
         }
       }
     }
     const week = C.report(rows, date);
+    if (tab === 7)
+      dispose = mountCoach({
+        body,
+        el,
+        data,
+        rows,
+        valid,
+        persist,
+        date,
+        photo,
+      });
     if (tab === 0)
       dispose = mountGym({ body, el, data, date, rows, persist, valid, note });
     if (tab === 2) {
