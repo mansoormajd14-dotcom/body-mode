@@ -1,0 +1,504 @@
+(() => {
+  const families = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 48, 54, 55, 58, 59, 73, 74],
+    [8, 9, 10, 11, 12, 13, 14, 15, 60, 61, 76],
+    [16, 17, 18, 19, 26, 27, 28, 51, 68],
+    [20, 21, 22, 50, 69, 70],
+    [23, 24, 25, 71],
+    [29, 30, 31, 72],
+    [32, 33, 34, 35, 36, 37, 38, 62, 63],
+    [39, 40, 41, 56, 57, 75],
+    [42, 43, 44, 45, 64, 65, 78],
+    [46, 47, 66, 67, 77],
+    [49, 52, 53],
+  ];
+  const bare = [
+    3, 7, 19, 28, 30, 35, 48, 49, 51, 52, 53, 58, 59, 60, 61, 62, 63, 64, 65,
+    66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78,
+  ];
+  const gear = {
+    home: bare,
+    travel: [19, 51, 61, 63, 64, 67, 68, 70, 72, 73],
+    dumbbells: [1, 4, 14, 18, 21, 33, 36, 39, 41, 42, 43, 47, ...bare],
+    gym: families.flat(),
+  };
+  function plates(target, bar) {
+    if (
+      !Number.isFinite(target + bar) ||
+      bar <= 0 ||
+      target < bar ||
+      target > 1500
+    )
+      return "Check the total and bar weight.";
+    let remain = (target - bar) / 2;
+    const result = [];
+    for (const value of [25, 20, 15, 10, 5, 2.5, 1.25]) {
+      const n = Math.floor(remain / value);
+      if (n) result.push(n + " × " + value);
+      remain -= n * value;
+    }
+    return remain
+      ? "Cannot match exactly with these plates."
+      : result.length
+        ? result.join(" + ") + " kg per side"
+        : "Bar only";
+  }
+  function max(kg, reps) {
+    return kg > 0 &&
+      kg <= 1000 &&
+      Number.isInteger(reps) &&
+      reps >= 1 &&
+      reps <= 10
+      ? Math.round(((kg * 36) / (37 - reps)) * 10) / 10
+      : null;
+  }
+  function alternatives(id, mode, used) {
+    return (
+      families
+        .find((f) => f.includes(id))
+        ?.filter((i) => gear[mode].includes(i) && !used.includes(i)) || []
+    );
+  }
+  globalThis.GymTools = { plates, max, alternatives, gear };
+  globalThis.mountGym = ({
+    body,
+    el,
+    data,
+    date,
+    rows,
+    persist,
+    valid,
+    note,
+  }) => {
+    const C = PulseCore,
+      names = BMDemo.names,
+      settings = (data.gym ??= {
+        templates: [],
+        calendar: {},
+        notes: {},
+        pump: {},
+        equipment: "home",
+      });
+    let moves = [],
+      log = [],
+      session,
+      started,
+      rest = 0,
+      counts = {},
+      busy = false,
+      active = 0,
+      stop3d,
+      renderId = 0;
+    const options = (ids) =>
+      ids
+        .map((i) => '<option value="' + i + '">' + esc(names[i]) + "</option>")
+        .join("");
+    body.innerHTML =
+      '<div class="gym-head"><div><small>SESSION</small><strong id=elapsed>00:00</strong></div><div><small>SETS</small><strong id=sets>0</strong></div><div><small>KG LIFTED</small><strong id=volume>0</strong></div><button id=lock>Lock in</button></div><div id=soundtrack></div><div class=gym-config><form id=builder><label>Time<select name=time>' +
+      [5, 10, 12, 15, 20, 30, 45, 60]
+        .map(
+          (n) =>
+            "<option " +
+            (n === 12 ? "selected" : "") +
+            ' value="' +
+            n +
+            '">' +
+            n +
+            " min</option>",
+        )
+        .join("") +
+      '</select></label><label>Available equipment<select name=gear><option value=home>Bodyweight</option><option value=travel>Travel · standing only</option><option value=dumbbells>Dumbbells + bench</option><option value=gym>Full gym</option></select></label><label>Focus<select name=focus><option value=all>Full body</option><option value=upper>Upper body</option><option value=lower>Lower body</option></select></label><button>Build session</button></form><details><summary>Build your own · Templates & calendar</summary><select aria-label="Exercise" id=addmove></select><button id=add>Add exercise</button><input id=title maxlength=45 aria-label="Session name" placeholder="Session name"><button id=keep>Save template</button><input aria-label="Training date" id=when type=date><button id=schedule>Schedule current routine</button><div id=templates></div><div id=calendar></div><small>Plans and exercise notes are saved on this device for your account.</small></details><details><summary>Plate calculator & estimated 1RM</summary><label>Total kg<input type=number id=target value=80></label><label>Bar kg<input type=number id=bar value=20></label><p>Available pairs · 25 / 20 / 15 / 10 / 5 / 2.5 / 1.25 kg</p><output id=plates></output><label>Set weight kg<input type=number id=load value=50></label><label>Reps (1–10)<input type=number id=reps value=5></label><output id=max></output></details></div><div class=gym-actions><label>Method<select id=method><option>Standard</option><option>Superset pairs</option><option>Drop set</option></select></label><label>Rest<select id=delay>' +
+      [0, 30, 60, 90, 120]
+        .map(
+          (v) =>
+            "<option " +
+            (v === 60 ? "selected" : "") +
+            ' value="' +
+            v +
+            '">' +
+            v +
+            " s</option>",
+        )
+        .join("") +
+      "</select></label><button id=rest>Start rest</button></div><div id=warm></div><div id=session></div><button id=finish>Finish session</button><div id=recap></div>";
+    const form = el("#builder"),
+      mode = form.elements.gear,
+      clock = (n) =>
+        Math.floor(n / 60)
+          .toString()
+          .padStart(2, "0") +
+        ":" +
+        String(n % 60).padStart(2, "0");
+    const tick = () => {
+      if (!valid()) return;
+      el("#elapsed").textContent = clock(
+        started ? Math.floor((Date.now() - started) / 1000) : 0,
+      );
+      el("#sets").textContent = log.length;
+      el("#volume").textContent = Math.round(
+        log.reduce((s, r) => s + r.weight_kg * r.reps, 0),
+      );
+      el("#rest").textContent =
+        rest > Date.now()
+          ? "Skip · " + clock(Math.ceil((rest - Date.now()) / 1000))
+          : "Start rest";
+    };
+    const timer = setInterval(tick, 1000);
+    el("#rest").onclick = () => {
+      rest = rest > Date.now() ? 0 : Date.now() + 1000 * +el("#delay").value;
+      tick();
+    };
+    const calc = () => {
+      el("#plates").textContent = plates(
+        el("#target").valueAsNumber,
+        el("#bar").valueAsNumber,
+      );
+      const v = max(el("#load").valueAsNumber, el("#reps").valueAsNumber);
+      el("#max").textContent = v
+        ? "Estimated 1RM · " + v + " kg"
+        : "Enter a positive load and 1–10 reps.";
+    };
+    for (const id of ["target", "bar", "load", "reps"])
+      el("#" + id).oninput = calc;
+    calc();
+    const lock = () => body.closest("dialog").classList.toggle("gym-lock");
+    el("#lock").onclick = () => {
+      el("#lock").textContent = lock() ? "Exit" : "Lock in";
+      show(active);
+    };
+    function show(i) {
+      active = i;
+      const cards = [...el("#session").children];
+      cards.forEach((a, j) => {
+        a.classList.toggle("current", i === j);
+        if (i !== j) a.querySelector("video")?.pause();
+      });
+      cards[i]?.scrollIntoView({ block: "nearest" });
+    }
+    function saved() {
+      for (const key of ["templates", "calendar"]) {
+        const area = el("#" + key);
+        area.replaceChildren();
+        for (const [k, t] of Object.entries(settings[key]).sort()) {
+          const b = document.createElement("button");
+          b.textContent =
+            (key === "calendar" ? k + " · " : "") +
+            t.title +
+            " (" +
+            t.ids.length +
+            ")";
+          b.onclick = () => {
+            if (start(t.ids, t.gear)) {
+              el("#title").value = t.title;
+            }
+          };
+          const del = document.createElement("button");
+          del.textContent = "Remove";
+          del.onclick = () => {
+            if (key === "templates") settings.templates.splice(+k, 1);
+            else delete settings.calendar[k];
+            persist();
+            saved();
+          };
+          const line = document.createElement("div");
+          line.append(b, del);
+          area.append(line);
+        }
+      }
+    }
+    function snapshot() {
+      return {
+        title: el("#title").value.trim() || "My workout",
+        ids: moves.slice(),
+        gear: mode.value,
+      };
+    }
+    el("#keep").onclick = () => {
+      settings.templates.push(snapshot());
+      persist();
+      saved();
+    };
+    el("#when").value = date;
+    el("#schedule").onclick = () => {
+      let day = el("#when").value;
+      if (!day) return;
+      if (settings.calendar[day] && !confirm("Replace this day’s routine?"))
+        return;
+      settings.calendar[day] = snapshot();
+      persist();
+      saved();
+    };
+    el("#add").onclick = () => {
+      if (!busy && !moves.includes(+el("#addmove").value)) {
+        moves.push(+el("#addmove").value);
+        render();
+      }
+    };
+    function build() {
+      let ids = C.workout(
+        30,
+        mode.value === "travel" ? "home" : mode.value,
+        form.elements.focus.value,
+      );
+      if (mode.value === "travel")
+        ids = {
+          all: [19, 73, 61, 51, 63, 70],
+          lower: [19, 51, 70],
+          upper: [73, 61, 63],
+        }[form.elements.focus.value];
+      if (
+        !start(
+          ids.slice(0, Math.max(1, Math.floor(+form.elements.time.value / 4))),
+          mode.value,
+        )
+      )
+        mode.value = settings.equipment;
+    }
+    function start(ids, g) {
+      if (
+        busy ||
+        !ids.length ||
+        (log.length &&
+          !confirm("Start a new session? Saved sets stay in your history."))
+      )
+        return false;
+      mode.value = g;
+      settings.equipment = g;
+      persist();
+      el("#addmove").innerHTML = options(gear[g]);
+      moves = ids.slice();
+      counts = {};
+      log = [];
+      active = 0;
+      rest = 0;
+      started = null;
+      session = crypto.randomUUID();
+      tick();
+      render();
+      return true;
+    }
+    mode.value = settings.equipment;
+    mode.onchange = build;
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      build();
+    };
+    el("#method").onchange = () => {
+      if (!busy) render();
+    };
+    function render() {
+      stop3d?.();
+      stop3d = null;
+      renderId++;
+      const lower = moves.some((i) =>
+          families.slice(2, 6).some((f) => f.includes(i)),
+        ),
+        upper = moves.some(
+          (i) => !families.slice(2, 6).some((f) => f.includes(i)),
+        );
+      el("#warm").textContent =
+        "Warm up · Easy march" +
+        (upper ? " · Shoulder circles" : "") +
+        (lower ? " · Gentle hip hinges" : "") +
+        ". Allow about " +
+        Math.max(1, Math.floor((form.elements.time.value - 2) / moves.length)) +
+        " min per exercise with breaks. Stop if painful.";
+      const area = el("#session");
+      area.replaceChildren();
+      moves.forEach((id, j) => {
+        const card = document.createElement("article"),
+          name = names[id],
+          swap = alternatives(id, mode.value, moves),
+          last = rows.find((r) => r.exercise_name === name);
+        card.className = "gym-card";
+        card.classList.toggle("current", j === active);
+        card.innerHTML =
+          "<small>" +
+          (el("#method").selectedIndex === 1
+            ? "PAIR " + (1 + Math.floor(j / 2)) + " · "
+            : "") +
+          (j + 1) +
+          " / " +
+          moves.length +
+          "</small><h3>" +
+          esc(name) +
+          '</h3><video muted playsinline controls preload=none src="/demos/' +
+          String(id).padStart(2, "0") +
+          '.mp4"></video><div class=demo3></div><p>' +
+          esc(C.suggestion(last)) +
+          '</p><div class=summary></div><button data-log="' +
+          id +
+          '">Log set</button><button class=next>Next move →</button><details><summary>Swap · Notes · Pump</summary><select aria-label="Swap exercise">' +
+          (options(swap) || "<option>No similar move available</option>") +
+          '</select><button class=swap>Swap</button><button class=remove>Remove</button><button class=up>Move up</button><label>Exercise notes<input maxlength=300></label><label>Pump · 1 to 5<select class=pump><option value="">Unrated</option>' +
+          [1, 2, 3, 4, 5].map((v) => "<option>" + v + "</option>").join("") +
+          "</select></label></details>";
+        area.append(card);
+        const q = (s) => card.querySelector(s);
+        if ([19, 42, 43].includes(id)) {
+          const view = document.createElement("button");
+          view.textContent = "3D movement";
+          q(".demo3").before(view);
+          view.onclick = async () => {
+            const rev = ++renderId,
+              wasOpen = view.dataset.open;
+            stop3d?.();
+            stop3d = null;
+            if (wasOpen) return;
+            try {
+              const mod = await import("/motion.js");
+              if (valid() && rev === renderId) {
+                const cleanup = mod.demo(
+                  q(".demo3"),
+                  id === 19 ? "squat" : "curl",
+                );
+                view.dataset.open = "1";
+                view.textContent = "Close 3D";
+                stop3d = () => {
+                  cleanup();
+                  delete view.dataset.open;
+                  view.textContent = "3D movement";
+                };
+              }
+            } catch {
+              note("3D requires WebGL. Use the video above.");
+            }
+          };
+        }
+        q(".summary").textContent = counts[id]
+          ? "Saved sets · " + counts[id]
+          : "";
+        q(".next").onclick = () => show((j + 1) % moves.length);
+        q(".swap").disabled = !swap.length;
+        q(".swap").onclick = () => {
+          if (!busy) {
+            moves[j] = +q("select").value;
+            render();
+          }
+        };
+        q(".remove").disabled = moves.length === 1;
+        q(".remove").onclick = () => {
+          if (!busy) {
+            moves.splice(j, 1);
+            active = Math.min(active, moves.length - 1);
+            render();
+          }
+        };
+        q(".up").disabled = !j;
+        q(".up").onclick = () => {
+          if (!busy) {
+            [moves[j - 1], moves[j]] = [moves[j], moves[j - 1]];
+            active = j - 1;
+            render();
+          }
+        };
+        q("input").value = settings.notes[id] || "";
+        q("input").onchange = (e) => {
+          settings.notes[id] = e.target.value;
+          persist();
+        };
+        q(".pump").value = settings.pump[date + ":" + id] || "";
+        q(".pump").onchange = (e) => {
+          settings.pump[date + ":" + id] = e.target.value;
+          persist();
+        };
+        q("[data-log]").onclick = () => {
+          if (q("form") || busy) return;
+          show(j);
+          started ??= Date.now();
+          const f = document.createElement("form");
+          f.innerHTML =
+            "<label>Reps<input type=number name=reps min=1 max=999 required></label><label>Weight in kg<input type=number name=kg min=0 max=1000 step=any required></label><button>Save set</button>";
+          f.elements.kg.value = last?.weight_kg || 0;
+          card.append(f);
+          f.onsubmit = async (e) => {
+            e.preventDefault();
+            if (busy || !valid() || !f.isConnected) return;
+            busy = true;
+            e.submitter.disabled = true;
+            const reps = +f.elements.reps.value,
+              kg = +f.elements.kg.value,
+              r = { exercise_name: name, weight_kg: kg, reps, date: today() };
+            try {
+              ok(
+                await authClient
+                  .from("workout_sets")
+                  .insert({
+                    user_id: member.id,
+                    session_id: session,
+                    exercise_key: "smart:" + id + ":" + name,
+                    exercise_name: name,
+                    set_number: (counts[id] || 0) + 1,
+                    weight_kg: kg,
+                    reps,
+                  }),
+              );
+              if (!valid()) return;
+              const same = rows.filter(
+                  (t) => t.exercise_name === name && !!+t.weight_kg === !!kg,
+                ),
+                pr =
+                  same.length &&
+                  same.every((t) => (kg ? +t.weight_kg < kg : +t.reps < reps));
+              rows.unshift(r);
+              log.push(r);
+              counts[id] = (counts[id] || 0) + 1;
+              q(".summary").textContent =
+                (pr ? "★ Personal best! · " : "") +
+                "Set " +
+                counts[id] +
+                " · " +
+                kg +
+                " kg × " +
+                reps;
+              f.remove();
+              const method = el("#method").selectedIndex,
+                other = j % 2 ? j - 1 : j + 1;
+              rest =
+                method === 2 ||
+                (method === 1 && j % 2 === 0 && other < moves.length)
+                  ? 0
+                  : Date.now() + 1000 * +el("#delay").value;
+              tick();
+              busy = false;
+              if (method === 1 && other < moves.length) show(other);
+              if (method === 2 && kg > 0) {
+                q("[data-log]").click();
+                q("form").elements.kg.value = Math.round(kg * 0.8 * 10) / 10;
+              }
+            } catch {
+              note("Could not save this set. Try again.");
+              e.submitter.disabled = false;
+            } finally {
+              busy = false;
+            }
+          };
+        };
+      });
+    }
+    el("#finish").onclick = () => {
+      if (busy || !log.length) return note("Log at least one set first.");
+      tick();
+      el("#recap").textContent =
+        "SESSION COMPLETE · " +
+        el("#elapsed").textContent +
+        " · " +
+        log.length +
+        " sets · " +
+        el("#volume").textContent +
+        " kg lifted";
+      log = [];
+      start(moves, mode.value);
+      el("#recap").scrollIntoView({ block: "nearest" });
+    };
+    saved();
+    const plan = settings.calendar[date];
+    if (plan) start(plan.ids, plan.gear);
+    else build();
+    return () => {
+      clearInterval(timer);
+      renderId++;
+      stop3d?.();
+    };
+  };
+})();

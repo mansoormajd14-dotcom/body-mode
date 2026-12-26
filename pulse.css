@@ -156,3 +156,100 @@ body.bm-day .bm-pulse :is(input, select) {
   background: #fff !important;
   color: #181818 !important;
 }
+
+.bm-pulse .gym-head,
+.gym-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bm-pulse .gym-head {
+  position: sticky;
+  top: -20px;
+  z-index: 3;
+  padding: 14px 8px;
+  background: #181a1d;
+  color: #fff;
+  border-bottom: 2px solid #edc162;
+}
+.gym-head strong {
+  display: block;
+  font: 700 20px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.gym-head small,
+.gym-card small {
+  letter-spacing: 0.12em;
+  font-size: 10px;
+}
+.gym-head small,
+.gym-card .summary {
+  color: #e6b957;
+}
+.bm-pulse details {
+  padding: 12px 0;
+  border-bottom: 1px solid #8885;
+}
+.bm-pulse summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 10px 0;
+}
+.bm-pulse .gym-card {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 18px;
+}
+.bm-pulse .gym-card h3 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.bm-pulse .gym-card [data-log],
+.bm-pulse .gym-card form button,
+.bm-pulse #lock {
+  background: #ffcf66;
+  color: #141414;
+}
+.bm-pulse.gym-lock {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: #050505 !important;
+  color: white !important;
+}
+.gym-lock :is(nav, h2, footer, .gym-config, .gym-card:not(.current)) {
+  display: none !important;
+}
+.gym-lock .gym-card button {
+  min-height: 56px;
+  font-size: 18px;
+}
+.gym-lock .gym-card video {
+  max-height: 26vh;
+}
+.gym-card video {
+  width: 100%;
+  max-height: 250px;
+}
+.gym-card .summary {
+  margin-bottom: 8px;
+}
+.bm-pulse #recap:not(:empty) {
+  background: #efc15b;
+  color: #101010;
+  font-weight: 800;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.demo3 canvas {
+  max-width: 100%;
+  height: auto !important;
+  display: block;
+  margin: auto;
+}
