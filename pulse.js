@@ -362,6 +362,7 @@
       };
       body.querySelectorAll("select").forEach((s) => (s.onchange = draw));
       draw();
+      dispose = mountFuel({ body, el, data, persist, date, note, valid });
       const img = el("#preview");
       el("#photo").onchange = async () => {
         img.removeAttribute("src");

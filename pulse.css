@@ -254,4 +254,58 @@ body.bm-day .bm-pulse :is(input, select) {
   margin: auto;
 }
 
-.bm-pulse [hidden]{display:none!important}.bm-pulse :is(pre,#answer){white-space:pre-wrap;overflow-wrap:anywhere}.bm-pulse input[type=checkbox]{width:22px;min-height:22px}.bm-pulse textarea{width:100%;font:inherit;background:#8882;color:inherit;border-radius:12px;padding:12px}
+.bm-pulse [hidden] {
+  display: none !important;
+}
+.bm-pulse :is(pre, #answer) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bm-pulse input[type="checkbox"] {
+  width: 22px;
+  min-height: 22px;
+}
+.bm-pulse textarea {
+  width: 100%;
+  font: inherit;
+  background: #8882;
+  color: inherit;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.bm-pulse .macro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+}
+.macro div {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  font: 600 13px system-ui;
+  padding: 15px;
+  background:
+    radial-gradient(circle, #202225 61%, transparent 62%),
+    conic-gradient(#efc360 var(--amount), #54565a 0);
+  color: white;
+  animation: bloom 0.45s ease-out;
+}
+.macro div:nth-child(even) {
+  background:
+    radial-gradient(circle, #202225 61%, transparent 62%),
+    conic-gradient(#68d6ac var(--amount), #54565a 0);
+}
+@keyframes bloom {
+  from {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .macro div {
+    animation: none;
+  }
+}
