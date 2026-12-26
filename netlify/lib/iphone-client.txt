@@ -118,11 +118,35 @@ function coachPending(active){
  main.querySelectorAll('form button,button[onclick^="ask("]').forEach(b=>b.disabled=active);
  const field=main.querySelector('input[name=q]');if(field)field.readOnly=active
 }
+function confirmInApp(title, message, action) {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('aria-labelledby', 'bm-confirm-title');
+    dialog.style.cssText = 'background:#17191c;color:white;border:1px solid #555;border-radius:18px;width:min(86vw,380px);padding:22px;margin:auto;line-height:1.5';
+    dialog.innerHTML = '<h2 id="bm-confirm-title"></h2><p></p><button type="button" class="outline" autofocus>Cancel</button> <button type="button" class="primary"></button>';
+    dialog.querySelector('h2').textContent = title;
+    dialog.querySelector('p').textContent = message;
+    const [cancel, accept] = dialog.querySelectorAll('button');
+    accept.textContent = action;
+    cancel.onclick = () => dialog.close('cancel');
+    accept.onclick = () => dialog.close('accept');
+    dialog.onclose = () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'accept');
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 async function ask(q){
  if(!member){go(17);return}
  if(!q.trim()||window.coaching)return;
  window.coaching=true;coachPending(true);
  try{
+ const owner=member.id;
+ const consent=await confirmInApp('Send to AI Coach?', 'Body Mode will send your question and up to three previous exchanges through Supabase to OpenAI for a reply. Avoid identifying or sensitive information.','Send to OpenAI');
+ if(!consent || member?.id!==owner)return;
  const history=(db.chat||[]).slice(-3).flatMap(v=>[{role:'user',content:v.q},{role:'assistant',content:v.answer}]);
  const user=member.id,workout=plan()[todayIndex()];
  const {data,error}=await authClient.functions.invoke('ai-coach',{body:{question:q.trim(),history}});
@@ -161,13 +185,72 @@ function paymentPage(){
  }
  return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
 }
+async function deleteAccount(button) {
+  const target = member?.id;
+  if (!target) return;
+  const confirmed = await confirmInApp('Delete account?',
+    'Delete ' + member.email + ' and all associated personal data? Any linked active PayPal subscription will be cancelled. This cannot be undone. Quick log entries stay on this device. Swipe left in Quick log to remove them.', 'Permanently delete'
+  );
+
+  if (!confirmed) return;
+
+  await run(button, async () => {
+    const session = ok(
+      await authClient.auth.getSession()
+    ).session;
+
+    if (session?.user?.id !== target || member?.id !== target) {
+      throw new Error('Please sign in again.');
+    }
+
+    const response = await fetch('/api/delete-account', {
+      method: 'POST',
+      headers: {
+        'X-Confirm-User': target,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || 'Account deletion failed.'
+      );
+    }
+
+    let cleared = true;
+    try { localStorage.removeItem('bodymode-connected-' + target); } catch { cleared = false; }
+    for (const key of ['bodymode.spotify.session','bodymode.spotify.oauth','bm.spotify.callback','bm.music.return']) {
+      try { sessionStorage.removeItem(key); } catch { cleared = false; }
+    }
+    try { sessionStorage.setItem('bm-deletion-complete', cleared ? '1' : 'storage'); } catch {}
+
+    try {
+      await authClient.auth.signOut({ scope: 'local' });
+    } finally {
+      location.replace('/iphone.html#login');
+    }
+  });
+}
+
 function accountPage(){
  const methods=[...new Set((member.identities||[]).map(row=>row.provider).filter(k=>['google','email','apple','facebook'].includes(k)))];
  const badges=methods.map(k=>'<span translate=no>'+({google:'Google',apple:'Apple',facebook:'Facebook',email:'Email'})[k]+'</span>').join('');
- return lead('Account',esc(member.email))+(badges?'<div class="bm-identities"><small>Sign-in methods</small>'+badges+'</div>':'')+panel('Body Mode',row('Live access',Object.keys(access).filter(k=>access[k]).join(', ')||'No active course')+tools(13,12,8)+'<button class=outline onclick="run(this,signout)">Sign out</button>')+panel('Change password',form('password',input('password','New password','','type=password autocomplete=new-password minlength=8 required'),'Save password'))+panel('This device','<p>Workout history and coach conversations are cached for this account on this device. Sign out before sharing it.</p><button class=outline onclick="backup()">Download my data</button>')
+ return lead('Account',esc(member.email))+(badges?'<div class="bm-identities"><small>Sign-in methods</small>'+badges+'</div>':'')+panel('Body Mode',row('Live access',Object.keys(access).filter(k=>access[k]).join(', ')||'No active course')+tools(13,12,8)+'<button class=outline onclick="run(this,signout)">Sign out</button>')+panel('Change password',form('password',input('password','New password','','type=password autocomplete=new-password minlength=8 required'),'Save password'))+panel('This device','<p>Workout history and coach conversations are cached for this account on this device. Sign out before sharing it.</p><button class=outline onclick="backup()">Download my data</button>')+panel('Delete account','<p>Permanently delete your account and associated personal data. This action cannot be undone.</p><button type="button" class="outline" style="color:#ff5555;border-color:#a83c3c" onclick="deleteAccount(this)">Delete my account</button>')
 }
 function showAuth(signup=false){
  main.innerHTML=authView(signup);
+ try {
+   const deleted=sessionStorage.getItem('bm-deletion-complete');
+   if(deleted){
+     document.getElementById('authNote').textContent=deleted==='storage'
+       ? 'Your account has been deleted. Some local data could not be cleared. Clear this app’s data on your device.'
+       : 'Your account has been deleted.';
+     sessionStorage.removeItem('bm-deletion-complete');
+   }
+ } catch {}
  bodyModeSocial.refresh(main.querySelector('.bm-signins'));
 }
 function connectedView(){
