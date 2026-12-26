@@ -36,3 +36,6 @@ if(freeAccess){
    await writeFile(new URL(f,output),`<!doctype html><meta charset=utf-8><script>location.replace((navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html':'/')+'#${route}')</script>`);
  }
 }
+
+await mkdir(new URL('vendor/',output),{recursive:true});
+for(const file of ['three.js','barcode.js','three-LICENSE.txt','barcode-LICENSE.txt']) await copyFile(new URL('vendor/'+file,root),new URL('vendor/'+file,output));
