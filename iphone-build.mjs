@@ -218,6 +218,7 @@ for (const f of await readdir(out)) {
     [
       'privacy.html',
       'support.html',
+      'music.html', // This callback consumes the Spotify query before routing to the app.
       'iphone.html',
       'iphone-notices.html'
     ].includes(f)

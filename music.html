@@ -1,5 +1,19 @@
-<!doctype html><meta charset=utf-8><title>Spotify · Body Mode</title><body style="background:#10100f;color:#ffe09a;font:18px Arial;padding:30px">Returning to Body Mode…<script>
-const params=new URLSearchParams(location.search);
-if(params.has('code')||params.has('error'))sessionStorage.setItem('bm.spotify.callback',location.search);
-location.replace('/#music')
+<!doctype html><meta charset=utf-8><meta name="referrer" content="no-referrer"><title>Spotify · Body Mode</title><body style="background:#10100f;color:#ffe09a;font:18px Arial;padding:30px">Returning to Body Mode…<script>
+// Keep Spotify authorization data out of the portal's Supabase callback URL.
+try {
+  const key = 'bm.spotify.callback';
+  sessionStorage.removeItem(key);
+  const pending = JSON.parse(sessionStorage.getItem('bodymode.spotify.oauth') || 'null');
+  const query = new URLSearchParams(location.search);
+  const state = query.get('state');
+  const field = query.has('error') ? 'error' : 'code';
+  if (state && state === pending?.state && query.getAll('state').length === 1 &&
+      query.getAll('code').length + query.getAll('error').length === 1 && query.get(field)) {
+    // spotify-account.js also checks owner and expiry before exchanging a code.
+    sessionStorage.setItem(key, new URLSearchParams({state, [field]: query.get(field)}).toString());
+  }
+} catch {
+  // Return without linking if this tab cannot use session storage.
+}
+location.replace(navigator.userAgent.includes('BodyModeIOS/') ? '/iphone.html#music' : '/#music');
 </script>

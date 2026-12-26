@@ -35,7 +35,7 @@ async function restoreMember(user){
  if(db.date&&db.date!==current){reset();d=todayIndex();save()}
  if(!member)return;
  const checks=await Promise.all(['beginner','pro','premium'].map(async plan=>{
- const {data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan});access[plan]=!error&&data===true;return error
+ const {data,error}=await authClient.rpc('bm_paid_access',{requested_plan:plan});access[plan]=!error&&data===true;return error
  }));
  if(checks.some(Boolean))toast('Course access could not be checked.');
  const result=await authClient.from('fitness_profiles').select('answers').eq('user_id',member.id).maybeSingle();
@@ -104,15 +104,16 @@ async function updatePlan(next){
  p=next;reset();go(0)
 }
 function deleteCloud(k,i){run(null,async()=>{
- const item=db[k][i];if(!confirm(window.bmText('Remove this entry from Body Mode?')))return;
+ const item=db[k][i],owner=member?.id;
+ if(!owner || !await confirmInApp('Remove entry?',window.bmText('Remove this entry from Body Mode?'),'Remove') || owner!==member?.id)return;
  ok(await authClient.from('training_center_entries').delete().eq('user_id',member.id).eq('kind',k==='meals'?'meal':'skill').eq('entry_key',item.entryKey));await pullEntries();commit('Removed')
 })}
 function checkGrocery(box,name){run(null,async()=>{try{await saveEntry('grocery',name,{checked:box.checked});(db.grocery??={})[name]=box.checked;save()}catch(e){box.checked=!box.checked;throw e}})}
 function coachPending(active){
  const note=document.getElementById('coachStatus');
  if(!note)return;
- if(active)note.textContent='Waiting for AI Coachâ€¦';
- else if(note.textContent==='Waiting for AI Coachâ€¦')note.textContent='';
+ if(active)note.textContent='Waiting for AI Coach…';
+ else if(note.textContent==='Waiting for AI Coach…')note.textContent='';
  main.querySelectorAll('form button,button[onclick^="ask("]').forEach(b=>b.disabled=active);
  const field=main.querySelector('input[name=q]');if(field)field.readOnly=active
 }
@@ -154,9 +155,9 @@ async function ask(q){
  (db.chat??=[]).push({q,answer:data.reply});save();if(page===7){render();main.querySelector('form').scrollIntoView({block:'nearest'})}
  }catch(e){const note=document.getElementById('coachStatus');if(note){
  const workout=plan()[todayIndex()],n=totals(today()),check=db.recovery?.[today()];
- const fallback=/what (is|are) (a )?(workout )?sets?\b/i.test(q)?'A set is a group of repetitions of one exercise performed before taking a break.':/protein|meal|calor/i.test(q)?'Todayâ€™s log has '+n.protein+' g of protein and '+n.calories+' kcal.':/sleep|recovery/i.test(q)?(check?'You recorded '+check.sleep+' hours of sleep.':'There is no recovery check-in for today.'):/progress|volume/i.test(q)?'This plan has '+Object.values(state.logs).filter(l=>l.done).length+' sets logged on this device.':/workout|train|exercise|today/i.test(q)?(workout?title(workout)+' Â· '+workout.exercises.map(e=>e.name+' ('+e.sets+' Ã— '+e.reps+')').join(', '):'Today is a rest day.'):'I can show todayâ€™s workout, your logged protein, recovery or progress while AI is unavailable.';
+ const fallback=/what (is|are) (a )?(workout )?sets?\b/i.test(q)?'A set is a group of repetitions of one exercise performed before taking a break.':/protein|meal|calor/i.test(q)?'Today’s log has '+n.protein+' g of protein and '+n.calories+' kcal.':/sleep|recovery/i.test(q)?(check?'You recorded '+check.sleep+' hours of sleep.':'There is no recovery check-in for today.'):/progress|volume/i.test(q)?'This plan has '+Object.values(state.logs).filter(l=>l.done).length+' sets logged on this device.':/workout|train|exercise|today/i.test(q)?(workout?title(workout)+' · '+workout.exercises.map(e=>e.name+' ('+e.sets+' × '+e.reps+')').join(', '):'Today is a rest day.'):'I can show today’s workout, your logged protein, recovery or progress while AI is unavailable.';
  note.textContent='AI Coach unavailable. '+e.message;
- const box=document.createElement('div');box.className='bubble';box.textContent='Local guide Â· '+fallback;note.append(box)
+ const box=document.createElement('div');box.className='bubble';box.textContent='Local guide · '+fallback;note.append(box)
  }else message(e)}finally{window.coaching=false;coachPending(false)}
 }
 async function refreshFeed(){
@@ -174,10 +175,10 @@ function deletePost(reply,id){if(!confirm(window.bmText('Delete this from the li
 function feed(){
  const author=v=>v.user_id===member.id?'You':'Member '+esc(v.user_id.slice(0,5));
  const del=(v,b)=>v.user_id===member.id?`<button class=link onclick="deletePost(${b},${Number(v.id)})">Delete</button>`:'';
- return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loadingâ€¦':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' Â· '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' Â· <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
+ return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loading…':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' · '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' · <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
 }
 function paymentPage(){
- return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access âœ“</p>':''))).join('')+'</div>'+tools(11,14)
+ return lead('Membership','View the courses included in your account.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
 }
 async function deleteAccount(button) {
   const target = member?.id;
@@ -214,17 +215,16 @@ async function deleteAccount(button) {
       );
     }
 
-    localStorage.removeItem(
-      'bodymode-connected-' + session.user.id
-    );
-
-    sessionStorage.removeItem('bodymode.spotify.session');
-    try { sessionStorage.setItem('bm-deletion-complete', '1'); } catch {}
+    let cleared = true;
+    try { localStorage.removeItem('bodymode-connected-' + target); } catch { cleared = false; }
+    for (const key of ['bodymode.spotify.session','bodymode.spotify.oauth','bm.spotify.callback','bm.music.return']) {
+      try { sessionStorage.removeItem(key); } catch { cleared = false; }
+    }
+    try { sessionStorage.setItem('bm-deletion-complete', cleared ? '1' : 'storage'); } catch {}
 
     try {
       await authClient.auth.signOut({ scope: 'local' });
     } finally {
-
       location.replace('/iphone.html#login');
     }
   });
@@ -237,14 +237,19 @@ function accountPage(){
 }
 function showAuth(signup=false){
  main.innerHTML=authView(signup);
- if(sessionStorage.getItem('bm-deletion-complete')==='1'){
-   document.getElementById('authNote').textContent='Your account has been deleted.';
-   sessionStorage.removeItem('bm-deletion-complete');
- }
+ try {
+   const deleted=sessionStorage.getItem('bm-deletion-complete');
+   if(deleted){
+     document.getElementById('authNote').textContent=deleted==='storage'
+       ? 'Your account has been deleted. Some local data could not be cleared. Clear this app’s data on your device.'
+       : 'Your account has been deleted.';
+     sessionStorage.removeItem('bm-deletion-complete');
+   }
+ } catch {}
  bodyModeSocial.refresh(main.querySelector('.bm-signins'));
 }
 function connectedView(){
- if(!authReady){main.innerHTML=lead('Connecting to Body Modeâ€¦');return true}
+ if(!authReady){main.innerHTML=lead('Connecting to Body Mode…');return true}
  if(!member&&![15,11,12,17,18,20].includes(page)){showAuth();return true}
  if([17,18,14].includes(page)){if(member)main.innerHTML=accountPage();else showAuth(page===18);return true}
  if(page===11){window.academy();return true}

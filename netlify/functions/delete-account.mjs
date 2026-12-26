@@ -31,7 +31,7 @@ export default async function handler(req) {
 
     const origin = req.headers.get('origin');
 
-    if (!allowedOrigins.has(origin)) {
+    if (!allowedOrigins.has(origin) || new URL(req.url).origin !== origin) {
       return reply({
         error: 'Invalid origin'
       }, 403);
@@ -85,9 +85,15 @@ export default async function handler(req) {
       'Content-Type': 'application/json'
     };
 
+    const preview = origin !== 'https://bodymode.net' ||
+      (process.env.CONTEXT && process.env.CONTEXT !== 'production');
+    if (preview && process.env.BM_PREVIEW_TEST_USER_ID !== user.id) {
+      return reply({ error: 'Only the designated disposable test account is allowed here.' }, 403);
+    }
+
     const billingResponse = await fetch(
-      `${project}/rest/v1/bm_paypal?user_id=eq.${encodeURIComponent(user.id)}&select=subscription_id,plan_id`,
-      { headers }
+      project + '/rest/v1/rpc/bm_deletion_snapshot',
+      { headers, method: 'POST', body: JSON.stringify({ uid: user.id }) }
     );
 
     if (!billingResponse.ok) {
@@ -103,6 +109,9 @@ export default async function handler(req) {
       throw new Error('Unexpected billing records');
     }
     for (const subscription of subscriptions) {
+      if (preview || process.env.PAYPAL_LIVE_ENABLED !== 'true') {
+        return reply({ error: 'Billing cannot be processed in this environment.' }, 409);
+      }
       if (!subscription.subscription_id) {
         return reply({ error: 'Checkout is unresolved. Please contact support before deleting your account.' }, 409);
       }
@@ -123,11 +132,15 @@ export default async function handler(req) {
         );
       }
 
+      let finalStatus = details.status;
       if (
         !['CANCELLED', 'EXPIRED'].includes(
           details.status
         )
       ) {
+        if (!['ACTIVE', 'SUSPENDED'].includes(details.status)) {
+          return reply({ error: 'Checkout is unresolved. Contact support to resolve it before deleting your account.' }, 409);
+        }
         await call(
           path + '/cancel',
           {
@@ -150,6 +163,20 @@ export default async function handler(req) {
             'Subscription cancellation not confirmed'
           );
         }
+        finalStatus = confirmed.status;
+      }
+
+      // Compare-and-swap prevents stale checks from expiring a new purchase.
+      // The database guard also covers new checkouts after this sync.
+      const sync = await fetch(project + '/rest/v1/rpc/bm_sync_paypal', {
+        method: 'POST', headers,
+        body: JSON.stringify({
+          uid: user.id, sid: subscription.subscription_id, rev: subscription.revision,
+          st: finalStatus, paid_until: null, block_sale: false
+        })
+      });
+      if (!sync.ok || await sync.json() !== true) {
+        return reply({ error: 'Billing changed. Check your membership and retry deletion.' }, 409);
       }
     }
 
