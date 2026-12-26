@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {entitlement,checkPlan,prices} from '../netlify/lib/paypal.mjs';
-import handler from '../netlify/functions/paypal.mjs';
+import handler,{handleBilling} from '../netlify/functions/paypal.mjs';
 const now=Date.now();
 for(const [plan,price] of Object.entries(prices)){
  const row={plan,subscription_id:'I-ABC',user_id:'U',plan_id:'P-1'};
@@ -57,7 +57,7 @@ test('live handler binds a checkout to the authenticated buyer and revokes on ca
  if(p.endsWith('/I-TEST'))return out({id:'I-TEST',custom_id:'user1',plan_id:'P-ABC',status,billing_info:{last_payment:{time:new Date(Date.now()-60000).toISOString(),amount:{value:'49.00',currency_code:'ILS'}},next_billing_time:new Date(Date.now()+86400000).toISOString()}});
  throw Error('Unexpected URL')
  };
- const act=async action=>{const r=await handler(new Request('https://bodymode.net/api/paypal/'+action,{method:'POST',headers:{origin:'https://bodymode.net',authorization:'Bearer mock'},body:JSON.stringify({plan:'pro',user_id:'other',price:1})}));assert.equal(r.status,200);return r.json()};
+ const act=async action=>{const r=await handleBilling(new Request('https://bodymode.net/api/paypal/'+action,{method:'POST',headers:{origin:'https://bodymode.net',authorization:'Bearer mock'},body:JSON.stringify({plan:'pro',user_id:'other',price:1})}),false);assert.equal(r.status,200);return r.json()};
  try{
   assert.equal((await act('checkout')).approval,'https://www.paypal.com/approve');
   assert.equal((await act('verify')).active,false);assert.equal(granted,false);

@@ -35,6 +35,7 @@ async function restoreMember(user){
  p=db.p||{...defaults};state=db.current||{logs:{},swaps:{}};until=db.until||0;x=db.x||0;d=db.day??todayIndex();
  if(db.date&&db.date!==current){reset();d=todayIndex();save()}
  if(!member)return;
+ if(window.bodyModeFree){access={beginner:true,pro:true,premium:true};liveAccess={...access};}else{
  const checks=await Promise.all(['beginner','pro','premium'].map(async plan=>{
  let {data,error}=await authClient.rpc('bodymode_non_paypal_access',{requested_plan:plan});
  if(error?.code==='PGRST202')({data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan}));
@@ -42,6 +43,7 @@ async function restoreMember(user){
  }));
  liveAccess={...access};
  if(checks.some(Boolean))toast('Course access could not be checked.');
+ }
  const result=await authClient.from('fitness_profiles').select('answers').eq('user_id',member.id).maybeSingle();
  if(result.error){toast('Could not read your fitness profile.');return}
  const a=result.data?.answers;
@@ -215,7 +217,8 @@ function applyPayment(data){
 function payAction(action,plan,button){
  if(paying)return;
  if(!member){if(checkoutPlans.includes(plan))sessionStorage.setItem(checkoutKey,plan);go(17);return}
- if(action==='cancel'&&!confirm('Cancel this PayPal subscription? Paid access will end immediately.'))return;
+ if(window.bodyModeFree&&action==='checkout')return;
+ if(action==='cancel'&&!confirm(window.bodyModeFree?'Cancel renewal? Free course access will continue.':'Cancel this PayPal subscription? Paid access will end immediately.'))return;
  const notice=document.getElementById('paymentNotice');
  const subscribedBefore=billing?.active;
  const label=button.textContent;
@@ -233,6 +236,10 @@ function payAction(action,plan,button){
  }).finally(()=>{paying=false;button.disabled=false;button.textContent=label})
 }
 function paymentPage(){
+ if(window.bodyModeFree){
+  const levels=lead('Free courses','All three levels are open. Start anywhere and keep your progress.')+'<div class=membership-grid>'+['Beginner','Pro','Premium'].map((name,i)=>panel(name,courseBenefits(i,true)+'<button class=primary onclick="go(11)">Open courses</button>')).join('')+'</div>';
+  return levels+(member&&billing?.status!=='NONE'?panel('Existing subscriptions','Free access does not cancel an existing PayPal renewal. '+esc(billing?.status||'')+'<div class=tools><button onclick="payAction(&quot;verify&quot;,null,this)">Check status</button>'+(['ACTIVE','SUSPENDED'].includes(billing?.status)?'<button onclick="payAction(&quot;cancel&quot;,null,this)">Cancel subscription</button>':'')+'</div>'):'' )+tools(14,0)
+ }
  if(navigator.userAgent.includes('BodyModeIOS/'))return lead('Membership','Your current course access')+panel('Body Mode',checkoutPlans.map(plan=>row(plan,access[plan]?'Included':'Locked')).join('')+tools(11,14));
  const choice=sessionStorage.getItem(checkoutKey);
  const subscribed=['ACTIVE','SUSPENDED'].includes(billing?.status);

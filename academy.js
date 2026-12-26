@@ -26,24 +26,42 @@ const courses=[
  ['Retest and decide','Repeat the baseline with the same setup, range, rest and effort limit. Count only repetitions that meet your original standard. Use the result, your notes and recent recovery to decide whether to repeat the block or move up one variation.','Retest the original variation without going to failure.','Compare with week one and write your next goal.','What keeps a retest meaningful?','The same movement standard','A shorter range to raise the count',0,19]
  ]}
 ];
+courses[0].weeks.push(
+["Prepare your space","Walk through a session before starting. Check the floor, bench stability and overhead clearance.","Clear a movement area.","Pick a no-equipment alternative.","What should you check first?","Bench stability","Playlist length",0,10],
+["Build a short session","Keep a fallback for busy days. Choose one familiar lower-body move, one push and one pull. Allow time for setup and rest.","Write your three movements.","Time the session including breaks.","What makes a short plan repeatable?","Skipping all breaks","Leaving time to rest",1,16]
+);
+courses[1].weeks.push(
+["Compare two sessions","Compare total clean reps at the same load, range and rest. Mark any equipment change before drawing conclusions.","Record a reference session.","Repeat it with the same setup.","Which comparison is useful?","Same movement and load","Two unrelated machines",0,3],
+["Plan a substitution","If a station is busy, match the movement pattern and use a separate record for each variation.","Pair a row with another row.","Log the variant by name.","Which preserves a pulling pattern?","A squat","A supported row",1,10],
+["Audit your sets","Separate warm-up work from working sets. Count only sets that match the standard you wrote down.","Label your warm-ups.","Review the final set for consistency.","What belongs in your comparison?","Matched work sets","Every warm-up",0,1],
+["Design the next block","Choose one variable to change so you can interpret the result. Keep your other training conditions comparable.","Select reps or load.","Set a review date.","What makes results easier to interpret?","Changing everything","One planned change",1,2]
+);
+courses[2].weeks.push(
+["Map overlapping fatigue","Rows and loaded carries can both tax your grip. Mark shared demands before placing hard sessions on your calendar.","List two overlapping exercises.","Move one to a different day.","What can rows and carries share?","Grip demand","Identical technique",0,2],
+["Film a technique check","Use a fixed camera angle and keep other people out of frame. Compare the first and last repetition locally.","Choose one technique cue.","Write what changed across the set.","What helps comparison?","Moving the camera","A fixed angle",1,10],
+["Build a travel block","Keep a familiar movement pattern when equipment changes. Track substitutions separately until you return.","Create a minimal equipment session.","Choose a return benchmark.","How should you log a new variation?","Separately","As a personal record on the original lift",0,2],
+["Track session density","Compare clean reps per minute for similar work. Include rest in the clock and keep movement quality constant.","Time one repeatable circuit.","Calculate reps divided by minutes.","What belongs in elapsed time?","Only lifting time","Work and rest",1,16],
+["Balance competing goals","Pick one priority skill for the block. Practice it while fresh and log secondary skills separately.","Choose a priority.","Mark a maintenance exercise.","Which skill goes first?","The priority skill","A random finisher",0,19],
+["Write a performance report","Compare your baseline with your retest under matching conditions. Record one improvement, one limitation and one decision.","Summarize your strongest result.","Write the next experiment.","What supports a fair retest?","New equipment and range","The original standard",1,3]
+);
 let open=-1,week=0,feedback='';
 const get=i=>db.learning?.[courses[i].id]||{};
 const done=i=>Object.values(get(i)).filter(v=>v.done).length;
-const allowed=i=>member&&access[courses[i].id]===true;
+const allowed=i=>window.bodyModeFree||!!(member&&access[courses[i].id]);
 function write(k,v){
  if(!allowed(open))return;
  const stats=db.learning??={};const track=stats[courses[open].id]??={};const record=track[week]??={};
  record[k]=v;db.lastCourse=open;save()
 }
 const benefits=[
- ['Plan training around your week','Practice squats, hinges, pushes and pulls','Log sets and build a repeatable routine','Review your first month with weekly quizzes'],
- ['Track two lifts against a baseline','Use the rep calculator to decide when to add weight','Adjust rest and effort between sets','Review meal portions and six weeks of progress'],
- ['Set a measurable skill goal and retest it','Compare weekly training volume and recovery','Plan meals around harder sessions','Build a lighter week and choose your next goal']
+ ['Daily habit checklist, water counter and weekly focus','Plan training around your week','Practice squats, hinges, pushes and pulls','Log sets and build a repeatable routine','Review your first month with weekly quizzes'],
+ ['Seven-day meal planner and interactive shopping list','Track two lifts against a baseline','Use the rep calculator to decide when to add weight','Adjust rest and effort between sets','Review meal portions and six weeks of progress'],
+ ['Two-week habit comparison and personal goal calculator','Set a measurable skill goal and retest it','Compare weekly training volume and recovery','Plan meals around harder sessions','Build a lighter week and choose your next goal']
 ];
-window.courseBenefits=(i,heading=false)=>(heading?'<h4 class=benefit-title>'+courses[i].name+' · '+courses[i].weeks.length+' weeks</h4>':'')+'<ul class=benefits>'+benefits[i].map(v=>'<li>'+v+'</li>').join('')+'</ul>';
+window.courseBenefits=(i,heading=false)=>(heading?'<h4 class=benefit-title>'+courses[i].name+' · '+courses[i].weeks.length+' weeks</h4>':'')+(i?'<p class=accent>Includes '+courses.slice(0,i).map(c=>c.tier).join(' + ')+' · '+courses.slice(0,i+1).reduce((n,c)=>n+c.weeks.length,0)+' total lessons</p>':'')+'<ul class=benefits>'+benefits[i].map(v=>'<li>'+v+'</li>').join('')+'</ul>';
 function card(c,i){
  const n=done(i),total=c.weeks.length;
- return `<article class="coursecard level${i}"><div class="courseart"><small>0${i+1} / ${c.tier}</small><svg viewBox="0 0 280 126" aria-hidden="true">${Array.from({length:14},(_,j)=>i===0?'<path d="M'+(5+j*8)+' 130 L'+(100+j*8)+' 12 L'+(200+j*8)+' 130"/>':i===1?'<ellipse cx="146" cy="67" rx="'+(40+j*7)+'" ry="'+(12+j*3)+'" transform="rotate(-24 146 67)"/>':'<path d="M0 '+(60+j*5)+' Q70 '+(-35+j*5)+' 140 '+(56+j*5)+' T300 '+(50+j*5)+'"/>').join('')}</svg></div><div class=coursecopy><small>${total} weeks · ${c.focus}</small><h2>${c.name}</h2><p>${c.intro}</p>${courseBenefits(i)}<div class=bar><div style="width:${100*n/total}%"></div></div><div class=line><span>${n} / ${total} complete</span><b>₪${c.price} / mo</b></div><button class="${allowed(i)?'primary':'outline'}" data-course=${i}>${allowed(i)?n===total?'Review':n?'Continue':'Start course':'View syllabus'} →</button></div></article>`
+ return `<article class="coursecard level${i}"><div class="courseart"><small>0${i+1} / ${c.tier}</small><svg viewBox="0 0 280 126" aria-hidden="true">${Array.from({length:14},(_,j)=>i===0?'<path d="M'+(5+j*8)+' 130 L'+(100+j*8)+' 12 L'+(200+j*8)+' 130"/>':i===1?'<ellipse cx="146" cy="67" rx="'+(40+j*7)+'" ry="'+(12+j*3)+'" transform="rotate(-24 146 67)"/>':'<path d="M0 '+(60+j*5)+' Q70 '+(-35+j*5)+' 140 '+(56+j*5)+' T300 '+(50+j*5)+'"/>').join('')}</svg></div><div class=coursecopy><small>${total} weeks · ${c.focus}</small><h2>${c.name}</h2><p>${c.intro}</p>${courseBenefits(i)}<div class=bar><div style="width:${100*n/total}%"></div></div><div class=line><span>${n} / ${total} complete</span>${window.bodyModeFree?'<b>Free</b>':'<b>₪'+c.price+' / mo</b>'}</div><button class="${allowed(i)?'primary':'outline'}" data-course=${i}>${allowed(i)?n===total?'Review':n?'Continue':'Start course':'View syllabus'} →</button></div></article>`
 }
 function workbench(i){
  if(i===0){
@@ -56,19 +74,33 @@ function workbench(i){
 }
 function renderCourses(){
  if(open<0){
- main.innerHTML=lead('Courses','Choose a path. Each week combines a short lesson, a practical task and a knowledge check.')+'<div class=coursegrid>'+courses.map(card).join('')+'</div><p class=banner>Course progress and personal notes stay in this browser. Your current membership determines access.</p>'+tools(12,3);
+ main.innerHTML=lead('Courses','Choose a path. Each week combines a short lesson, a practical task and a knowledge check.')+'<div class=coursegrid>'+courses.map(card).join('')+'</div><p class=banner>Course progress and personal notes stay in this browser. '+(window.bodyModeFree?'All levels are free. Sign in to use connected tracking.':'Your current membership determines access.')+'</p>'+tools(12,3);
  main.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{open=+b.dataset.course;week=Math.max(0,courses[open].weeks.findIndex((v,i)=>!get(open)[i]?.done));feedback='';renderCourses();scrollTo(0,0)});return
  }
  const c=courses[open],available=allowed(open),lesson=c.weeks[week],record=get(open)[week]||{};
- main.innerHTML='<div class="line lead"><h2>'+c.name+'</h2><button id=allcourses class=outline>All courses</button></div><details class="panel course-benefits"><summary>What you’ll learn</summary>'+courseBenefits(open)+'</details><div class=lesson-grid><section class="panel syllabus"><small>'+c.tier+' · '+done(open)+' / '+c.weeks.length+'</small>'+c.weeks.map(([title],i)=>`<button class="${week===i?'current':''}" data-week=${i}><span>${get(open)[i]?.done?'✓':String(i+1).padStart(2,'0')}</span>${title}</button>`).join('')+'</section><div>'+(available?panel(lesson[0],`<small>Week ${week+1} · ${c.focus}</small><p>${lesson[1]}</p><h3>Practice</h3>${[2,3].map(i=>`<label class=check><input type=checkbox data-task=${i} ${record[i]?'checked':''}>${lesson[i]}</label>`).join('')}<div class=tools>${btn(lesson[8],names[lesson[8]]+' ↗','link')}</div><h3>${lesson[4]}</h3>${[5,6].map((j,i)=>`<button class="answer ${record.passed&&i===lesson[7]?'right':''}" data-answer=${i}>${lesson[j]}</button>`).join('')}<p role=status id=feedback>${feedback||(record.passed?'Knowledge check passed.':'')}</p><label>My notes<textarea rows=3 maxlength=1200 id=reflection placeholder="What would you repeat or change?">${esc(record.note||'')}</textarea></label><div class="line space"><button id=finish class=primary>${record.done?'Next →':'Complete week ✓'}</button></div>`)+workbench(open):panel(lesson[0],'<p>'+c.intro+'</p><p>'+c.tier+' access is required for lessons and progress tracking.</p>'+btn(member?12:17,member?'Membership':'Sign in','primary')))+'</div></div>';
+ main.innerHTML='<div class="line lead"><h2>'+c.name+'</h2><button id=allcourses class=outline>All courses</button></div><details class="panel course-benefits"><summary>What you’ll learn</summary>'+courseBenefits(open)+'</details><div class=lesson-grid><section class="panel syllabus"><small>'+c.tier+' · '+done(open)+' / '+c.weeks.length+'</small>'+c.weeks.map(([title],i)=>`<button class="${week===i?'current':''}" data-week=${i}><span>${get(open)[i]?.done?'✓':String(i+1).padStart(2,'0')}</span>${title}</button>`).join('')+'</section><div>'+(available?panel(lesson[0],`<small>Week ${week+1} · ${c.focus}</small><p>${lesson[1]}</p><h3>Practice</h3>${[2,3].map(i=>`<label class=check><input type=checkbox data-task=${i} ${record[i]?'checked':''}>${lesson[i]}</label>`).join('')}<div class=tools>${btn(lesson[8],names[lesson[8]]+' ↗','link')}</div><h3>${lesson[4]}</h3>${[5,6].map((j,i)=>`<button class="answer ${record.passed&&i===lesson[7]?'right':''}" data-answer=${i}>${lesson[j]}</button>`).join('')}<p role=status id=feedback>${feedback||(record.passed?'Knowledge check passed.':'')}</p><label>My notes<textarea rows=3 maxlength=1200 id=reflection placeholder="What would you repeat or change?">${esc(record.note||'')}</textarea></label><div class="line space"><button id=finish class=primary>${record.done?'Next →':'Complete week ✓'}</button></div>`)+(member?courses.slice(0,open+1).map((_,idx)=>workbench(idx)).join(''):panel('Training tools','Sign in for free to use the tools with your own training data.'+tools(17))):panel(lesson[0],'<p>'+c.intro+'</p><p>'+c.tier+' access is required for lessons and progress tracking.</p>'+btn(member?12:17,member?'Membership':'Sign in','primary')))+'</div></div>';
+ if(open>0){
+ const back=document.getElementById('allcourses');
+ courses.slice(0,open).forEach((course,i)=>{
+ const button=document.createElement('button');button.className='outline';button.textContent='Review '+course.tier;
+ button.onclick=()=>{open=i;week=0;feedback='';renderCourses()};back.before(button)
+ })
+ }
  document.getElementById('allcourses').onclick=()=>{open=-1;renderCourses()};
  main.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{week=+b.dataset.week;feedback='';renderCourses()});
  if(!available)return;
+ if(window.bodyModeFree){
+  const root=document.createElement('details');root.className='panel';
+  const summary=document.createElement('summary');
+  summary.textContent=(document.documentElement.lang==='ar'?'أدوات المستوى':'Level tools')+' · '+['Habits + water','Habits + meal planner + shopping','All tools + trends + goals'][open];
+  root.append(summary);main.querySelector('.lesson-grid').before(root);
+  window.mountCourseTools(root,open)
+ }
  main.querySelectorAll('[data-task]').forEach(b=>b.onchange=()=>{write(b.dataset.task,b.checked);if(!b.checked)write('done',false)});
  main.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const correct=+b.dataset.answer===lesson[7];if(correct)write('passed',true);feedback=correct?'Correct. Apply this in your next session.':'Try again. Review the lesson above.';renderCourses()});
  document.getElementById('reflection').oninput=e=>write('note',e.target.value);
  document.getElementById('finish').onclick=()=>{const r=get(open)[week]||{};if(!r[2]||!r[3]||!r.passed){toast('Finish both tasks and pass the knowledge check.');return}write('done',true);feedback='';if(++week>=c.weeks.length){toast(done(open)===c.weeks.length?'Course complete.':'Week saved.');open=-1}renderCourses();scrollTo(0,0)};
- if(open===1)document.getElementById('checkreps').onclick=()=>{
+ if(member&&open>=1)document.getElementById('checkreps').onclick=()=>{
  const raw=document.getElementById('repslist').value.trim(),values=raw.split(/[,،\s]+/).map(Number),[lo,hi]=document.getElementById('range').value.split('–').map(Number);
  document.getElementById('decision').textContent=!values.every(n=>Number.isInteger(n)&&n>0&&n<500)?'Enter one positive number per set.':Math.min(...values)>=hi?'All sets reached the top. If this is repeatable with good form, consider the smallest available increase.':Math.min(...values)<lo?'A set fell below the range. Check rest and technique before adding weight.':'Keep the load and add a clean rep when ready.'
  }

@@ -23,3 +23,16 @@ for(const clip of clips) await copyFile(new URL('demos/'+clip,root),new URL('dem
 await copyFile(new URL('_headers',root),new URL('_headers',output));
 
 await import('./iphone-build.mjs');
+
+import {freeAccess} from './netlify/lib/access-mode.mjs';
+import {readFile} from 'node:fs/promises';
+if(freeAccess){
+ const tools=await readFile(new URL('./netlify/lib/course-tools.txt',root),'utf8');
+ for(const f of ['academy.js','connect.js','iphone-connect.js']){
+   const target=new URL(f,output);
+   await writeFile(target,"'use strict';window.bodyModeFree=true;\n"+(f==='academy.js'?tools+'\n':'')+await readFile(target,'utf8'));
+ }
+ for(const [f,route] of Object.entries({'courses.html':'courses','signup.html':'signup','lesson.html':'courses'})){
+   await writeFile(new URL(f,output),`<!doctype html><meta charset=utf-8><script>location.replace((navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html':'/')+'#${route}')</script>`);
+ }
+}

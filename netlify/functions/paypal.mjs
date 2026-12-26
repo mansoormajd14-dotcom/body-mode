@@ -1,13 +1,16 @@
+import {freeAccess} from '../lib/access-mode.mjs';
 import {randomUUID} from 'node:crypto';
 import {paypal,prices,requireOk,entitlement,checkPlan} from '../lib/paypal.mjs';
 const site='https://bodymode.net',base='/v1/billing/subscriptions',project='https://fwqrmzzxfucamfiznqvp.supabase.co';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export const config={path:'/api/paypal/:action'};
-export default async function handler(req){
+export default function handler(req){return handleBilling(req,freeAccess)}
+export async function handleBilling(req,free){
  try{
  const env=process.env,secret=env.SUPABASE_SERVICE_ROLE_KEY,action=new URL(req.url).pathname.split('/').pop();
  requireOk(req.method==='POST'&&['verify','checkout','cancel','webhook'].includes(action),'Invalid action',400);
  requireOk(secret&&env.PAYPAL_WEBHOOK_ID&&env.PAYPAL_LIVE_ENABLED==='true','Live billing is not enabled',503);
+ if(free && action==='checkout')return reply({error:'All courses are free. New subscriptions are disabled.'},409);
  const raw=await req.text();requireOk(raw.length<100000,'Invalid body');
  let body;
  try {body=JSON.parse(raw)} catch {requireOk(false,'Invalid JSON',400)}

@@ -1,0 +1,71 @@
+'use strict';
+window.mountCourseTools=function(root,level){
+ const ar=document.documentElement.lang==='ar', t=(en,arabic)=>ar?arabic:en;
+ const data=db.courseTools??={days:{},basket:[],meals:{},goal:''};
+ const date=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')};
+ const key=date(0), day=data.days[key]??={};
+ const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e};
+ const section=title=>{const box=el('section',null,root);box.className='panel';el('h3',title,box);return box};
+ const input=(parent,label,value,change)=>{
+  const l=el('label',label,parent),x=el('input',null,l);x.value=value||'';x.maxLength=100;x.style.width='100%';
+  x.oninput=()=>{change(x.value);save()};return x
+ };
+ const button=(parent,text,fn)=>{const b=el('button',text,parent);b.type='button';b.className='outline';b.onclick=fn;return b};
+ const check=(parent,text,state,fn)=>{
+  const l=el('label',null,parent);l.className='check';const x=el('input',null,l);x.type='checkbox';x.checked=!!state;
+  el('span',text,l);x.onchange=()=>{fn(x.checked);save();summary()};return l
+ };
+ const basics=section(t('Daily habits','عادات اليوم'));
+ el('small',key+' · '+t('Saved on this device','محفوظ على هذا الجهاز'),basics);
+ input(basics,t('My focus this week','هدفي لهذا الأسبوع'),data.goal,v=>data.goal=v);
+ const habits=[t('Move','الحركة'),t('Plan a meal','تخطيط وجبة'),t('Take a break','استراحة')];
+ habits.forEach((h,i)=>check(basics,h,day[i],v=>day[i]=v));
+ const meter=el('progress',null,basics);meter.max=3;meter.style.width='100%';
+ const status=el('p',null,basics);status.setAttribute('role','status');
+ const water=el('div',null,basics);water.className='tools';
+ const change=n=>{day.cups=Math.max(0,Math.min(99,(day.cups||0)+n));save();summary()};
+ button(water,t('− Cup','− كوب'),()=>change(-1));button(water,t('+ Cup of water','+ كوب ماء'),()=>change(1));
+ let trend;
+ function points(d){return habits.filter((_,i)=>d?.[i]).length}
+ function summary(){
+  meter.value=points(day);status.textContent=meter.value+'/3 '+t('habits','عادات')+' · '+(day.cups||0)+' '+t('cups of water','أكواب ماء');
+  if(!trend)return;
+  trend.replaceChildren();
+  for(const start of [0,7]){
+   const rows=Array.from({length:7},(_,i)=>data.days[date(-start-i)]).filter(Boolean);
+   const score=rows.reduce((n,d)=>n+points(d),0);
+   el('p',t(start?'Previous 7 days':'Last 7 days',start?'الأيام السبعة السابقة':'آخر ٧ أيام')+' · '+score+'/21',trend);
+   const bar=el('progress',null,trend);bar.max=21;bar.value=score;bar.style.width='100%';
+   el('small',rows.filter(d=>points(d)===3).length+' '+t('complete days','أيام مكتملة')+' · '+rows.reduce((n,d)=>n+(d.cups||0),0)+' '+t('cups logged','أكواب مسجّلة'),trend)
+  }
+ }
+ if(level>=1){
+  const meals=section(t('7-day meal planner','مخطط الوجبات الأسبوعي'));
+  const select=el('select',null,meals);select.setAttribute('aria-label',t('Day','اليوم'));
+  for(let i=0;i<7;i++)el('option',date(i),select).value=date(i);
+  const fields=el('div',null,meals);
+  select.onchange=()=>{fields.replaceChildren();const record=data.meals[select.value]??={};
+   [t('Breakfast','الفطور'),t('Lunch','الغداء'),t('Dinner','العشاء')].forEach((name,i)=>input(fields,name,record[i],v=>record[i]=v))};select.onchange();
+  const list=section(t('Shopping list','قائمة المشتريات'));
+  const item=input(list,t('Item and quantity','الصنف والكمية'),'',()=>{});
+  const add=()=>{const name=item.value.trim();if(!name)return;data.basket.push({name});item.value='';save();draw()};
+  button(list,t('Add item','إضافة'),add);item.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  const items=el('div',null,list);
+  function draw(){items.replaceChildren();data.basket.forEach((v,i)=>{const row=el('div',null,items);row.className='line';check(row,v.name,v.done,x=>v.done=x);button(row,t('Remove','حذف'),()=>{data.basket.splice(i,1);save();draw()})})}draw()
+ }
+ if(level>=2){
+  trend=section(t('Two-week comparison','مقارنة أسبوعين'));const graph=el('div',null,trend);trend=graph;
+  const review=section(t('Personal benchmark','مؤشر التقدّم الشخصي'));
+  input(review,t('Metric and unit','المقياس والوحدة'),data.metric,v=>data.metric=v);
+  const fields=[t('Starting value','البداية'),t('Current value','الحالي'),t('Target','الهدف')].map((label,i)=>{
+   const x=input(review,label,data['n'+i],v=>{data['n'+i]=v;update()});x.inputMode='decimal';return x
+  });
+  const answer=el('p',null,review);answer.setAttribute('role','status');
+  function update(){const [a,b,c]=fields.map(x=>Number(x.value.trim().replace(',','.')));
+   answer.textContent=fields.every(x=>x.value.trim())&&[a,b,c].every(Number.isFinite)&&c!==a?
+   Math.round(100*(b-a)/(c-a))+'% '+t('toward target','نحو الهدف')+' · '+t('Change','التغيير')+' '+Number((b-a).toFixed(2)):
+   t('Enter three values with a target different from your start.','أدخل ثلاث قيم بهدف مختلف عن البداية.')}
+  update();input(review,t('Next adjustment','التعديل القادم'),data.next,v=>data.next=v)
+ }
+ summary()
+};

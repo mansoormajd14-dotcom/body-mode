@@ -34,10 +34,12 @@ async function restoreMember(user){
  p=db.p||{...defaults};state=db.current||{logs:{},swaps:{}};until=db.until||0;x=db.x||0;d=db.day??todayIndex();
  if(db.date&&db.date!==current){reset();d=todayIndex();save()}
  if(!member)return;
+ if(window.bodyModeFree){access={beginner:true,pro:true,premium:true};}else{
  const checks=await Promise.all(['beginner','pro','premium'].map(async plan=>{
  const {data,error}=await authClient.rpc('bodymode_can_open_course',{requested_plan:plan});access[plan]=!error&&data===true;return error
  }));
  if(checks.some(Boolean))toast('Course access could not be checked.');
+ }
  const result=await authClient.from('fitness_profiles').select('answers').eq('user_id',member.id).maybeSingle();
  if(result.error){toast('Could not read your fitness profile.');return}
  const a=result.data?.answers;
@@ -153,6 +155,10 @@ function feed(){
  return lead('Community','Live Body Mode feed. Posts and replies are visible to members.')+'<button class=outline onclick="refreshFeed()">Refresh feed</button><p role=status>'+esc(feedError||(loadingFeed?'Loading…':''))+'</p>'+panel('Share an update',form('post','<textarea class=wide aria-label="Message" name=body required maxlength=1200></textarea>','Post to community'))+remotePosts.map(v=>panel(author(v)+' · '+esc(new Date(v.created_at).toLocaleDateString()),'<p translate=no dir=auto>'+esc(v.body)+'</p>'+del(v,false)+remoteReplies.filter(b=>b.post_id===v.id).map(b=>row(author(b)+' · <span translate=no dir=auto>'+esc(b.body)+'</span>',del(b,true))).join('')+form('reply-'+Number(v.id),input('body','Reply','','required maxlength=800'),'Post reply'))).join('')
 }
 function paymentPage(){
+ if(window.bodyModeFree){
+  const levels=lead('Free courses','All three levels are open. Start anywhere and keep your progress.')+'<div class=membership-grid>'+['Beginner','Pro','Premium'].map((name,i)=>panel(name,courseBenefits(i,true)+'<button class=primary onclick="go(11)">Open courses</button>')).join('')+'</div>';
+  return levels+tools(14,0)
+ }
  return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
 }
 function accountPage(){
