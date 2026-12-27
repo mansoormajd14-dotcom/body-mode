@@ -7,11 +7,82 @@ let owner,session,renewing,epoch=0,blockUntil=0,playing=null,updated=0,shown=fal
 const secureRandom=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 const valid=id=>/^[A-Za-z0-9]{22}$/.test(id);
 const msg=e=>e?.message||'Spotify could not complete the request.';
+let deck=null
+function miniDraw(){
+ if(!deck||!deck.isConnected||!deck.querySelector("input"))return
+ const range=deck.querySelector('input'),length=playing?.item?.duration_ms||0
+ range.disabled=!length||!!playing?.actions?.disallows?.seeking
+ range.max=Math.max(1,length-1)
+ if(range!==document.activeElement)range.value=el('sp-progress').value
+ deck.querySelector('time').textContent=el('sp-time').textContent+' / '+displayTime(length)
+}
+function deckState(){
+ if(!deck)return
+ const q=s=>deck.querySelector(s)
+ if(!session){deck.replaceChildren();const b=control('Connect Spotify',()=>{if(confirm('Open Spotify sign-in? Saved sets stay in your history.'))connect.click()});deck.append(b);return}
+ if(!q('strong'))return;const item=playing?.item
+ q('strong').textContent=item?.name||'Choose your soundtrack'
+ q('small').textContent=item?.artists?.map(a=>a.name).join(', ')||'Spotify Connect · Premium'
+ q('a').href=valid(item?.id)?'https://open.spotify.com/track/'+item.id:'https://open.spotify.com/'
+ const url=item?.album?.images?.[1]?.url||item?.album?.images?.[0]?.url
+ const art=q('img')
+ if(/^https:\/\/(i\.scdn\.co|image-cdn-ak\.spotifycdn\.com)\//.test(url)){art.hidden=false;if(art.src!==url)art.src=url}else{art.hidden=true;art.removeAttribute('src')}
+ q('.play').textContent=playing?.is_playing?'Ⅱ Pause':'▶ Play'
+ q('.shuffle').setAttribute('aria-pressed',String(!!playing?.shuffle_state))
+ q('.repeat').textContent='Repeat · '+(playing?.repeat_state||'off')
+ q('.repeat').setAttribute('aria-pressed',String(['context','track'].includes(playing?.repeat_state)))
+ deck.classList.toggle('playing',!!playing?.is_playing)
+ miniDraw()
+}
+window.mountSoundtrack=host=>{
+ deck=host;host.className='work-deck'
+ if(!session||owner!==member?.id){
+ const b=control('Connect Spotify · Premium',()=>{if(confirm('Open Spotify sign-in? Saved sets stay in your history.'))connect.click()})
+ b.disabled=!client_id;host.append(b);b.addEventListener("click",()=>{if(!owner)b.textContent="Sign in first · Retry"})
+ const a=document.createElement('a');a.href='https://open.spotify.com/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open Spotify ↗';host.append(a)
+ return ()=>{if(deck===host)deck=null}
+ }
+ host.innerHTML='<div class="now"><img hidden referrerpolicy="no-referrer" alt=""><div><a target="_blank" rel="noopener noreferrer">SPOTIFY ↗</a><strong></strong><small></small></div><i aria-hidden=true></i></div><div class="timeline"><input type=range min=0 aria-label="Track position"><time></time></div><div class="transport"><button class="prev" aria-label="Previous track">❙◀</button><button class="play"></button><button class="next" aria-label="Next track">▶❙</button><button class="songs">Songs</button></div><details><summary>Mix & devices</summary><button class="shuffle">Shuffle</button><button class="repeat"></button><select aria-label="Spotify playback device"></select><button class="scan">Refresh devices</button><p>Assign a playlist to each stage. Tap its name to start playback.</p><div class="stages"></div></details><output role=status></output>'
+ const q=s=>host.querySelector(s)
+ q('.play').onclick=()=>command(playing?.is_playing?'pause':'play')
+ q('.prev').onclick=()=>command('previous')
+ q('.next').onclick=()=>command('next')
+ q('.songs').onclick=()=>openList(null)
+ q('.shuffle').onclick=()=>command('shuffle',undefined,{state:String(!playing?.shuffle_state)})
+ q('.repeat').onclick=()=>command('repeat',undefined,{state:({off:'context',context:'track',track:'off'})[playing?.repeat_state]||'context'})
+ q('input').onchange=e=>{command('seek',undefined,{position_ms:String(Math.floor(+e.target.value))});e.target.blur()}
+ q('input').oninput=e=>{q('time').textContent=displayTime(+e.target.value)}
+ function refresh(){
+ if(deck!==host||!session)return
+ const select=q('select');select.replaceChildren(...Array.from(devices.options,o=>new Option(o.text,o.value)));select.value=deviceId
+ q('output').textContent=notice.textContent||el('sp-device-note').textContent
+ const stages=q('.stages');stages.replaceChildren()
+ const pins=db.spotifyStages??={}
+ for(const label of ['Warm-up','Working sets','Cooldown']){
+ const choice=document.createElement('select');choice.setAttribute('aria-label',label+' playlist')
+ choice.add(new Option('Choose playlist',''))
+ for(const row of allLists())choice.add(new Option(row.name,row.id))
+ const start=control(label,()=>{if(valid(choice.value))command('play',{context_uri:'spotify:playlist:'+choice.value})})
+ choice.value=pins[label]||'';start.disabled=!choice.value
+ choice.onchange=()=>{pins[label]=choice.value;start.disabled=!choice.value;save()}
+ stages.append(start,choice)
+ }
+ }
+ q('select').onchange=e=>{devices.value=e.target.value;devices.onchange()}
+ q('.scan').onclick=async()=>{await scan();refresh()}
+ const observer=new MutationObserver(refresh)
+ for(const node of [devices,notice,el('spotify-playlists'),el('sp-device-note')])observer.observe(node,{childList:true,subtree:true})
+ refresh();deckState()
+ if(!shown)window.openSpotifyDock()
+ sync()
+ return ()=>{observer.disconnect();if(deck===host)deck=null}
+}
+
 function clear(reason){
  epoch++;revision++;session=null;playing=null;requestNo++;sessionStorage.removeItem(savedKey);sessionStorage.removeItem(pendingKey);
  lists=[];songs=[];pick=null;deviceId='';devices.replaceChildren();el('sp-rows').replaceChildren();el('spotify-playlists').replaceChildren();picker.close();
  el('sp-library').hidden=disconnect.hidden=true;connect.hidden=false;connect.disabled=!owner;status.textContent=reason;
- window.spotifyReady(null)
+ deckState();window.spotifyReady(null)
 }
 auth.onAuthStateChange((event,s)=>{if(owner&&event!=='INITIAL_SESSION'&&s?.user?.id!==owner){owner=null;clear('Sign in again to connect Spotify.')}});
 async function exchange(params){
@@ -58,14 +129,14 @@ function draw(){
  if(!shown)return;
  const length=playing?.item?.duration_ms||0,elapsed=Math.min(length,(playing?.progress_ms||0)+(playing?.is_playing?Date.now()-updated:0));
  el('sp-progress').max=length||1;el('sp-progress').value=elapsed;
- el('sp-time').textContent=displayTime(elapsed);el('sp-length').textContent=displayTime(length)
+ el('sp-time').textContent=displayTime(elapsed);el('sp-length').textContent=displayTime(length);miniDraw()
 }
 function displayState(data){
  playing=data;updated=Date.now();
  el('device-track').textContent=data?.item?.name||'Choose a song';
  el('sp-artist').textContent=[data?.item?.artists?.map(a=>a.name).join(', '),data?.device?.name].filter(Boolean).join(' · ')||'Spotify Connect';
  for(const op of ['play','pause'])document.querySelector('[data-cmd='+op+']').hidden=op==='play'?!!data?.is_playing:!data?.is_playing;
- draw()
+ draw();deckState()
 }
 async function sync(){
  if(!session||!shown||busy||document.hidden)return;
@@ -86,10 +157,10 @@ async function scan(){
  }catch(e){el('sp-device-note').textContent=msg(e)}
 }
 el('sp-rescan').onclick=scan;devices.onchange=()=>{deviceId=devices.value;notice.textContent='Press Play to use the selected device.'};
-async function command(op,body){
+async function command(op,body,params={}){
  if(busy)return;busy=true;issue++;
  try{
- const target=deviceId?'?device_id='+encodeURIComponent(deviceId):'';
+ const query=new URLSearchParams(params);if(deviceId)query.set('device_id',deviceId);const target=query.toString()?'?'+query:'';
  await api('me/player/'+op+target,['previous','next'].includes(op)?'POST':'PUT',body);
  if(!shown)window.openSpotifyDock();picker.close();notice.textContent='Updating playback…';
  if(playing&&['pause','play'].includes(op)&&!body)displayState({...playing,progress_ms:el('sp-progress').value,is_playing:op==='play'});

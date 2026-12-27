@@ -98,7 +98,7 @@ page = page
     <meta http-equiv="Content-Security-Policy"
     content="
       default-src 'self';
-      media-src 'self';
+      media-src 'self' blob:;
       frame-src https://open.spotify.com;
       object-src 'none';
       connect-src 'self'

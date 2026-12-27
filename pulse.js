@@ -12,6 +12,8 @@
       "Progress",
       "Recovery",
       "Score",
+      "Share",
+      "My day",
     ];
   let dialog,
     dispose,
@@ -35,11 +37,13 @@
     if (!member || !authReady || ![0, 1, 3, 4, 5, 15].includes(page)) return;
     const host = document.createElement("section");
     host.className = "pulse-bar";
-    for (const i of page === 5
-      ? [1, 2]
-      : page === 3
-        ? [2, 6, 4]
-        : [0, 1, 2, 10]) {
+    for (const i of page === 0
+      ? [12, ...(db.pulse?.pins || [0, 1, 10])]
+      : page === 5
+        ? [1, 2]
+        : page === 3
+          ? [2, 6, 4]
+          : [0, 1, 2, 10]) {
       let button = document.createElement("button");
       button.textContent = labels[i];
       button.onclick = () => open(i);
@@ -59,6 +63,7 @@
       valid = () => version === stamp && owner === member?.id;
     dialog = document.createElement("dialog");
     dialog.className = "bm-pulse";
+    dialog.dataset.theme = data.theme || "Gold";
     dialog.setAttribute("aria-label", labels[tab]);
     dialog.innerHTML =
       '<header><strong>BODY MODE</strong><button aria-label="Close">×</button></header><nav></nav><h2>' +
@@ -71,7 +76,7 @@
       el = (s) => pop.querySelector(s),
       body = el("section"),
       note = (s) => {
-        if (valid()) el("[role=status]").textContent = s;
+        if (valid()) el("p[role=status]").textContent = s;
       };
     el("header button").onclick = close;
     pop.oncancel = (e) => {
@@ -85,7 +90,23 @@
       a.onclick = () => open(i);
       el("nav").append(a);
     });
+    const jump = document.createElement("select");
+    jump.setAttribute("aria-label", "All tools");
+    labels.forEach((name, i) => jump.add(new Option(name, String(i))));
+    jump.value = String(tab);
+    jump.onchange = () => open(+jump.value);
+    el("header strong").after(jump);
     pop.showModal();
+    pop.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    };
+    el("nav button:disabled")?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+    });
     function persist() {
       save();
       if (!storageOK)
@@ -111,7 +132,7 @@
         }
       };
     }
-    if ([0, 2, 3, 6, 7, 8, 9, 10].includes(tab)) {
+    if ([0, 2, 3, 6, 7, 8, 9, 10, 11, 12].includes(tab)) {
       body.textContent = "Loading your training log…";
       try {
         let all = [];
@@ -145,7 +166,10 @@
       }
     }
     const week = C.report(rows, date);
-    if (tab >= 8)
+    if (tab === 12)
+      mountDay({ body, data, rows, date, persist, open, labels, note });
+    if (tab === 11) mountSquad({ body, rows, date, data, valid, note });
+    if (tab >= 8 && tab <= 10)
       dispose = mountJourney({
         body,
         el,
@@ -320,6 +344,7 @@
           }
         };
     }
+    if (tab === 5) dispose = mountReel(body, note, valid);
     if (tab === 6) {
       body.innerHTML =
         "<p>Sets by primary muscle group over the last seven days. Drag to rotate.</p><div id=muscles></div>" +

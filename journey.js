@@ -573,6 +573,62 @@
         );
         b.disabled = !unlocked;
       }
+      const season = section("Season · " + date.slice(0, 7));
+      const activeDays = s.dates.filter((d) =>
+        d.startsWith(date.slice(0, 7)),
+      ).length;
+      meter(
+        season,
+        "Days logged",
+        activeDays,
+        new Date(+date.slice(0, 4), +date.slice(5, 7), 0).getDate(),
+      );
+      let streak = 0,
+        shield = 0;
+      for (let i = 0; i < 365; i++) {
+        const d = C.day(date, -i);
+        if (s.map.get(d)?.score) streak++;
+        else if (i === 0) continue;
+        else if (!shield && s.map.get(C.day(d, -1))?.score) shield = 1;
+        else break;
+      }
+      add(
+        "p",
+        streak +
+          " active days · " +
+          (shield
+            ? "One gap protected"
+            : "One gap protected automatically if needed") +
+          " · no XP for missed days",
+        season,
+      );
+      if (activeDays >= 7) {
+        data.rewards ??= {};
+        const key = date.slice(0, 7);
+        if (!data.rewards[key])
+          button(
+            "Reveal seasonal title",
+            () => {
+              data.rewards[key] = [
+                "Trailblazer",
+                "Night Owl",
+                "Early Bird",
+                "Unstoppable",
+              ][Math.floor(Math.random() * 4)];
+              save();
+            },
+            season,
+          );
+        else
+          button(
+            "Use title · " + data.rewards[key],
+            () => {
+              data.title = data.rewards[key];
+              save();
+            },
+            season,
+          );
+      } else add("p", "Log seven days to reveal a mystery title.", season);
       const future = section("Letter to yourself · 90 days");
       if (data.letter) {
         add(

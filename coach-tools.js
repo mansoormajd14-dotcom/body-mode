@@ -103,6 +103,7 @@
       return { question, history };
     }
     function change() {
+      if (recognition) endCall();
       reset();
       input.value = "";
       input.accept = ["form", "reps"].includes(field.value)
@@ -116,6 +117,8 @@
     change();
     body.oninput = update;
     function forget() {
+      revision++;
+      if (recognition) endCall();
       memory.enabled = false;
       memory.history = [];
       delete memory.goal;
@@ -194,6 +197,7 @@
       }
     };
     el("#send").onclick = async (e) => {
+      if (callActive) endCall();
       const button = e.currentTarget,
         task = field.value,
         media = visual[task],
@@ -249,9 +253,98 @@
         button.disabled = false;
       }
     };
+    let callActive = false,
+      turns = [];
+    const call = document.createElement("button");
+    call.textContent = "Start voice conversation";
+    el("#dictate").after(call);
+    function endCall() {
+      callActive = false;
+      turns = [];
+      call.textContent = "Start voice conversation";
+      recognition?.abort();
+      window.speechSynthesis?.cancel();
+    }
+    function listen() {
+      if (!valid() || !callActive) return;
+      const rec = (recognition = new Speech());
+      rec.lang = navigator.language;
+      let heard = false;
+      rec.onerror = () => {
+        if (callActive) {
+          endCall();
+          reply.textContent = "Microphone unavailable or no speech detected.";
+        }
+      };
+      rec.onend = () => {
+        if (!heard && callActive && recognition === rec) endCall();
+      };
+      rec.onresult = async (event) => {
+        heard = true;
+        if (!valid() || !callActive || recognition !== rec) return;
+        const question = event.results[0][0].transcript.slice(0, 700);
+        ask.value = question;
+        reply.textContent = "Working…";
+        try {
+          const result = await authClient.functions.invoke("ai-coach", {
+            body: { question, history: turns },
+          });
+          if (!valid() || !callActive || recognition !== rec) return;
+          if (result.error || !result.data?.reply) throw Error();
+          reply.textContent = result.data.reply;
+          turns = [
+            ...turns,
+            { role: "user", content: question },
+            { role: "assistant", content: result.data.reply },
+          ].slice(-6);
+          const voice = new SpeechSynthesisUtterance(result.data.reply);
+          voice.lang = navigator.language;
+          voice.onend = () => {
+            if (recognition === rec) listen();
+          };
+          voice.onerror = () => {
+            if (recognition === rec) endCall();
+          };
+          speechSynthesis.speak(voice);
+        } catch {
+          if (recognition === rec) {
+            endCall();
+            reply.textContent = "Coach unavailable.";
+          }
+        }
+      };
+      try {
+        rec.start();
+        reply.textContent = "Listening…";
+      } catch {
+        endCall();
+      }
+    }
+    call.onclick = () => {
+      if (callActive) {
+        endCall();
+        reply.textContent = "Voice conversation ended.";
+        return;
+      }
+      if (
+        !confirm(
+          "Until you stop, device speech services process audio. Each transcript and up to three previous turns are sent automatically via Supabase to OpenAI. No images or logs are included. Continue?",
+        )
+      )
+        return;
+      callActive = true;
+      call.textContent = "End voice conversation";
+      listen();
+    };
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    call.disabled = !Speech || !window.speechSynthesis;
+    document.addEventListener("visibilitychange", stopHidden);
+    function stopHidden() {
+      if (document.hidden && callActive) endCall();
+    }
     el("#dictate").disabled = !Speech;
     el("#dictate").onclick = () => {
+      if (callActive) endCall();
       if (
         !confirm(
           "Use your device speech service? Audio may be processed by your browser provider.",
@@ -278,6 +371,8 @@
     };
     el("#mute").onclick = () => window.speechSynthesis?.cancel();
     return () => {
+      document.removeEventListener("visibilitychange", stopHidden);
+      endCall();
       reset();
       recognition?.abort();
       window.speechSynthesis?.cancel();

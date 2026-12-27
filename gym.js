@@ -60,6 +60,18 @@
     );
   }
   globalThis.GymTools = { plates, max, alternatives, gear };
+  function ghost(rows, name, date) {
+    const before = Journey.span(rows, date, 30, 30).filter(
+      (r) => r.exercise_name === name,
+    );
+    if (!before.length) return "";
+    const load = before.some((r) => +r.weight_kg > 0);
+    return (
+      "<br>Ghost · Previous 30 days best: " +
+      Math.max(...before.map((r) => Number(load ? r.weight_kg : r.reps))) +
+      (load ? " kg" : " reps")
+    );
+  }
   globalThis.mountGym = ({
     body,
     el,
@@ -334,6 +346,7 @@
           String(id).padStart(2, "0") +
           '.mp4"></video><div class=demo3></div><p>' +
           esc(C.suggestion(last)) +
+          ghost(rows, name, date) +
           '</p><div class=summary></div><button data-log="' +
           id +
           '">Log set</button><button class=next>Next move →</button><details><summary>Swap · Notes · Pump</summary><select aria-label="Swap exercise">' +
@@ -414,6 +427,7 @@
           if (q("form") || busy) return;
           show(j);
           started ??= Date.now();
+          sound?.ready();
           const f = document.createElement("form");
           f.innerHTML =
             "<label>Reps<input type=number name=reps min=1 max=999 required></label><label>Weight in kg<input type=number name=kg min=0 max=1000 step=any required></label><button>Save set</button>";
@@ -447,6 +461,7 @@
                   same.length &&
                   same.every((t) => (kg ? +t.weight_kg < kg : +t.reps < reps));
               rows.unshift(r);
+              sound?.hit(pr);
               log.push(r);
               counts[id] = (counts[id] || 0) + 1;
               q(".summary").textContent =
@@ -485,6 +500,9 @@
     el("#finish").onclick = () => {
       if (busy || !log.length) return note("Log at least one set first.");
       tick();
+      el("#recap").classList.remove("celebrate");
+      void el("#recap").offsetWidth;
+      el("#recap").classList.add("celebrate");
       el("#recap").textContent =
         "SESSION COMPLETE · " +
         el("#elapsed").textContent +
@@ -497,12 +515,23 @@
       start(moves, mode.value);
       el("#recap").scrollIntoView({ block: "nearest" });
     };
+    const sound = globalThis.BMFeedback?.(data);
+    const stopMusic = window.mountSoundtrack?.(el("#soundtrack"));
     saved();
-    const plan = settings.calendar[date];
-    if (plan) start(plan.ids, plan.gear);
-    else build();
+    if (data.quick) {
+      form.elements.time.value = String(data.quick);
+      delete data.quick;
+      mode.value = "home";
+      build();
+    } else {
+      const plan = settings.calendar[date];
+      if (plan) start(plan.ids, plan.gear);
+      else build();
+    }
     return () => {
       clearInterval(timer);
+      stopMusic?.();
+      sound?.close();
       renderId++;
       stop3d?.();
     };

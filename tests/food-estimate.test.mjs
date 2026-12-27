@@ -28,6 +28,10 @@ test("food lookup requires auth, photo consent and validated results", async () 
           },
         });
       assert.equal(JSON.parse(opts.body).store, false);
+      if (JSON.parse(opts.body).messages[0].content.includes("chronological"))
+        return Response.json({
+          choices: [{ message: { content: '{"reply":"Uncertain movement"}' } }],
+        });
       return Response.json({
         choices: [
           {
@@ -60,4 +64,13 @@ test("food lookup requires auth, photo consent and validated results", async () 
     name: "Beans",
     protein: 8,
   });
+  assert.equal(
+    (await post({ image, consent: true, task: "invalid" })).status,
+    400,
+  );
+  assert.deepEqual(
+    await (await post({ image, consent: true, task: "form" })).json(),
+    { reply: "Uncertain movement" },
+  );
+  assert.equal((await post({ image, consent: true })).status, 429);
 });

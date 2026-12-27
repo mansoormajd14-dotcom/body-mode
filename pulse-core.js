@@ -28,7 +28,13 @@
       records = [],
       best = new Map();
     while (days.has(day(date, -streak - (days.has(date) ? 0 : 1)))) streak++;
-    for (const r of [...rows].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const r of [...rows].sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        String(a.completed_at || "").localeCompare(
+          String(b.completed_at || ""),
+        ),
+    )) {
       const m = muscle(r.exercise_name),
         score = Number(r.weight_kg) || 0,
         id = r.exercise_name + "_" + (score ? "load" : "reps"),
