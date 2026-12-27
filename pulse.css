@@ -309,3 +309,36 @@ body.bm-day .bm-pulse :is(input, select) {
     animation: none;
   }
 }
+
+.bm-pulse nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+.bm-pulse nav button {
+  flex: none;
+}
+.bm-pulse .discipline {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+}
+.discipline span {
+  aspect-ratio: 1;
+  background: #8884;
+  border-radius: 3px;
+}
+.discipline .rest {
+  background: #5e9fea;
+}
+.discipline .done {
+  background: #5cd390;
+}
+.discipline .partial {
+  background: #fbc35a;
+}
+.bm-pulse progress {
+  width: 100%;
+  accent-color: #f2be58;
+  display: block;
+}

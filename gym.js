@@ -248,7 +248,15 @@
         }[form.elements.focus.value];
       if (
         !start(
-          ids.slice(0, Math.max(1, Math.floor(+form.elements.time.value / 4))),
+          ids.slice(
+            0,
+            data.easyUntil >= date
+              ? Math.min(
+                  2,
+                  Math.max(1, Math.floor(+form.elements.time.value / 4)),
+                )
+              : Math.max(1, Math.floor(+form.elements.time.value / 4)),
+          ),
           mode.value,
         )
       )
@@ -421,17 +429,15 @@
               r = { exercise_name: name, weight_kg: kg, reps, date: today() };
             try {
               ok(
-                await authClient
-                  .from("workout_sets")
-                  .insert({
-                    user_id: member.id,
-                    session_id: session,
-                    exercise_key: "smart:" + id + ":" + name,
-                    exercise_name: name,
-                    set_number: (counts[id] || 0) + 1,
-                    weight_kg: kg,
-                    reps,
-                  }),
+                await authClient.from("workout_sets").insert({
+                  user_id: member.id,
+                  session_id: session,
+                  exercise_key: "smart:" + id + ":" + name,
+                  exercise_name: name,
+                  set_number: (counts[id] || 0) + 1,
+                  weight_kg: kg,
+                  reps,
+                }),
               );
               if (!valid()) return;
               const same = rows.filter(

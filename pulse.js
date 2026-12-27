@@ -9,6 +9,9 @@
       "Compare photos",
       "3D muscle map",
       "Coach",
+      "Progress",
+      "Recovery",
+      "Score",
     ];
   let dialog,
     dispose,
@@ -32,7 +35,11 @@
     if (!member || !authReady || ![0, 1, 3, 4, 5, 15].includes(page)) return;
     const host = document.createElement("section");
     host.className = "pulse-bar";
-    for (const i of page === 5 ? [1, 2] : page === 3 ? [2, 6, 4] : [0, 1, 2]) {
+    for (const i of page === 5
+      ? [1, 2]
+      : page === 3
+        ? [2, 6, 4]
+        : [0, 1, 2, 10]) {
       let button = document.createElement("button");
       button.textContent = labels[i];
       button.onclick = () => open(i);
@@ -104,7 +111,7 @@
         }
       };
     }
-    if ([0, 2, 3, 6, 7].includes(tab)) {
+    if ([0, 2, 3, 6, 7, 8, 9, 10].includes(tab)) {
       body.textContent = "Loading your training log…";
       try {
         let all = [];
@@ -138,6 +145,19 @@
       }
     }
     const week = C.report(rows, date);
+    if (tab >= 8)
+      dispose = mountJourney({
+        body,
+        el,
+        date,
+        rows,
+        data,
+        persist,
+        tab,
+        open,
+        valid,
+        note,
+      });
     if (tab === 7)
       dispose = mountCoach({
         body,
@@ -281,7 +301,7 @@
     }
     if (tab === 5) {
       body.innerHTML =
-        "<p>Choose two photos from your library. They stay on this device and are cleared from this view when you close it.</p><div class=pulse-compare>" +
+        "<p>Use the same camera height, distance and pose. Choose two photos from your library. They stay on this device and are cleared from this view when you close it.</p><div class=pulse-compare>" +
         ["Before", "After"]
           .map(
             (s) =>
