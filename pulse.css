@@ -507,3 +507,12 @@ body.bm-day .bm-pulse :is(input, select) {
 .bm-pulse nav {
   scrollbar-width: thin;
 }
+
+.bm-focus{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:10px 0 14px;text-align:start;line-height:1.45}
+.bm-focus small{font-size:10px;letter-spacing:.12em;color:#e8bc50}
+.bm-focus strong{font-size:15px}
+.bm-focus span{flex-basis:100%;font-size:13px;color:#b9bec7}
+.bm-switch{margin:16px 0;padding:14px;border:1px solid #e8bc5055;border-radius:16px;text-align:start}
+.bm-switch summary{cursor:pointer;color:#e8bc50;font-weight:700}
+.bm-switch article{padding:16px 0;border-top:1px solid #ffffff24}
+.bm-switch article button{margin:5px 6px 0 0}

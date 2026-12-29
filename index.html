@@ -1366,7 +1366,12 @@ function plan(){
  for(let set=0;set<4;set++)if(state.logs[[i,j,set]]?.done)e.sets=Math.max(e.sets,set+1)
  }
  if(db.recovery?.[today()]?.lighter && i===todayIndex() && e.sets>1 && !state.logs[[i,j,e.sets-1]]?.done)e.sets--;
- if(state.swaps[[i,j]])[e.name,e.instructions,e.other,e.cue]=[e.other,e.cue,e.name,e.instructions]
+ const pick=state.swaps[[i,j]];
+ e.original=e.name;
+ if(typeof pick==='string' && BMDemo.names.includes(pick) && (GymTools.alternatives(BMDemo.names.indexOf(e.name),a.location).includes(BMDemo.names.indexOf(pick)) || GymTools.alternatives(BMDemo.names.indexOf(e.other),a.location).includes(BMDemo.names.indexOf(pick)))){
+   e.name=pick;
+   e.instructions=BMDemo.cues[pick]||window.BodyModeExercises?.get(pick)?.steps?.[0]||'Watch the demonstration before your set.';
+ }else if(pick===true)[e.name,e.instructions,e.other,e.cue]=[e.other,e.cue,e.name,e.instructions]
  }));return week
 }
 function logInput(j,field,input){
@@ -1398,10 +1403,28 @@ async function toggle(j){
  if(state===originState&&d===day&&x===exercise&&page===1){db.timerSeconds=e.rest;until=l.done?Date.now()+e.rest*1000:0;render()}
  else{save();if([0,1,3,4].includes(page))render()}
 }
-function changeExercise(){
+function swapsFor(session,index){
+ const item=session.exercises[index];
+ return GymTools.alternatives(BMDemo.names.indexOf(item.name),session.location,
+   session.exercises.map(move=>BMDemo.names.indexOf(move.name)));
+}
+function swapPanel(session,index){
+ const ids=swapsFor(session,index);
+ if(!ids.length)return '<p class=muted>No exact alternative available with this equipment and workout.</p>';
+ return '<details class="bm-switch"><summary>⇄ Swap exercise · '+ids.length+'</summary><p>'+GymTools.matchNote+'</p>'+
+ ids.map(id=>'<article><b>'+BMDemo.names[id]+'</b>'+GymTools.focus(id)+BMDemo.html(BMDemo.names[id])+
+ '<button class=outline onclick="changeExercise('+id+')">Use this exercise</button></article>').join('')+'</details>';
+}
+function changeExercise(id){
  if([...pendingSets].some(t=>t.startsWith(d+','+x+',')))return;
  if(Object.keys(state.logs).some(k=>k.startsWith(d+','+x+',')&&state.logs[k].done))return;
- state.swaps[[d,x]]=!state.swaps[[d,x]];render()
+ const session=plan()[d];
+ if(!swapsFor(session,x).includes(id))return;
+ const name=BMDemo.names[id];
+ if(name===session.exercises[x].original)delete state.swaps[[d,x]];
+ else state.swaps[[d,x]]=name;
+ for(const k of Object.keys(state.logs))if(k.startsWith(d+','+x+','))delete state.logs[k];
+ until=0;save();render()
 }
 function move(i){x=i;go(1)}
 function render(){
@@ -1454,8 +1477,8 @@ function drawPage(){
  if(page===1){
  const e=list[x],locked=Object.entries(state.logs).some(([k,v])=>k.startsWith(d+','+x+',')&&v.done);
  main.innerHTML=`<div class=line><h2>${days[d]} · <span class=accent>${title(s)}</span></h2><button class=outline onclick="go(0)">All exercises</button></div><div class=bar><div style="width:${done/total*100}%"></div></div>${done} of ${total} sets complete
- <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1><p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
- ${!locked&&!list.some(a=>a.name===e.other)?`<p><button class=outline onclick="changeExercise()">Swap for ${e.other} ⇄</button></p>`:''}
+ <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1>${GymTools.focus(BMDemo.names.indexOf(e.name))}<p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
+ ${locked?'<p class=muted>Swap before logging your first set.</p>':swapPanel(s,x)}
  ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>`}).join('')}
  <div class="line section"><strong id=timer class=accent></strong><button class=outline onclick="until=0;save();clock()">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>`;clock();return
  }
@@ -1465,7 +1488,7 @@ function drawPage(){
  ${week.find(Boolean).type==='full'&&!['auto','full_body'].includes(p.split)?'<p class=notice>Full body covers all muscle groups in your available days.</p>':''}
  <div class=tools><button onclick="go(10)">Exercise library ↗</button><button onclick="go(16)">Rest timer ◷</button></div><div class=week>${week.map((a,i)=>`<button class="day ${a?'':'off'} ${i===d?'chosen':''}" aria-pressed="${i===d}" onclick="choose(${i})"><small>${days[i].slice(0,3)} ${complete(a,i)?'✓':''}</small>${title(a)}</button>`).join('')}</div>
  <div class=hero>${art()}<small>${days[d]} &nbsp; / &nbsp; ${s?fields.goal[1][p.goal]:'Recovery'}</small><h1>${s?title(s):'Rest day'}</h1><p>${s?list.length+' exercises &nbsp; · &nbsp; '+total+' sets &nbsp; · &nbsp; '+fields.location[1][s.location]:'Next up · '+days[next]+' · '+title(week[next])}</p><button class=primary onclick="${s?'move('+Math.max(0,resume)+')':'choose('+next+')'}">${s?(done===total?'Review workout':done?'Resume workout':'Start workout'):'Next workout'} &nbsp; →</button></div>
- ${s?`<div class="line section"><h2>Training exercises</h2><span class=muted>${done} / ${total} sets complete</span></div><p class=notice>${s.guidance}</p><div class=box>${list.map((e,i)=>`<details><summary class=row><small>${Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).every(Boolean)?'✓':'0'+(i+1)}</small><b>${e.name}</b><span>${e.sets} × ${e.reps} reps</span><span>${e.rest} s rest</span><i>+</i></summary><div class=cue>${e.instructions} <div>${BMDemo.html(e.name)}</div><button onclick="move(${i})">Log sets →</button></div></details>`).join('')}</div>`:'<p class=notice>Take a break from lifting. A comfortable walk or light mobility is optional.</p>'}`
+ ${s?`<div class="line section"><h2>Training exercises</h2><span class=muted>${done} / ${total} sets complete</span></div><p class=notice>${s.guidance}</p><div class=box>${list.map((e,i)=>`<details><summary class=row><small>${Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).every(Boolean)?'✓':'0'+(i+1)}</small><b>${e.name}</b><span>${e.sets} × ${e.reps} reps</span><span>${e.rest} s rest</span><i>+</i></summary><div class=cue>${GymTools.focus(BMDemo.names.indexOf(e.name))}${e.instructions} <div>${BMDemo.html(e.name)}</div><button onclick="move(${i})">Swap or log sets →</button></div></details>`).join('')}</div>`:'<p class=notice>Take a break from lifting. A comfortable walk or light mobility is optional.</p>'}`
 }
   const dietMeals = {
     anything: [["Greek yogurt, oats and berries", "Greek yogurt|Oats|Berries"], ["Chicken, brown rice and greens", "Chicken|Brown rice|Leafy greens"], ["Salmon, potatoes and vegetables", "Salmon|Potatoes|Mixed vegetables"]],
@@ -1574,7 +1597,7 @@ function library(){
  const query=document.querySelector('#search').value.toLowerCase(),lib=window.BodyModeExercises;
  const results=BMDemo.names.map(name=>[name,lib.get(name)||{muscles:'',steps:[window.bmText?.(BMDemo.cues[name])||BMDemo.cues[name]],mistakes:[]}]).filter(([name,v])=>(name+' '+(window.bmText?.(name)||name)+' '+v.muscles).toLowerCase().includes(query));
  document.querySelector('#demo-count').textContent='▶  '+results.length+' / '+BMDemo.names.length+'  ·  '+BMDemo.label(3);
- document.querySelector('#results').innerHTML=results.map(([name,v])=>`<details><summary class=row><b>${esc(name)}</b><i>+</i></summary><div class=cue dir=auto>${BMDemo.html(name)}<div></div><strong>${esc(v.muscles)}</strong><ol>${v.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${v.mistakes.length?'<strong>Common mistakes</strong>':''}<ul>${v.mistakes.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></details>`).join('')||'<p class=history>No matches. Try a different exercise or muscle.</p>'
+ document.querySelector('#results').innerHTML=results.map(([name,v])=>`<details><summary class=row><b>${esc(name)}</b><i>+</i></summary><div class=cue dir=auto>${GymTools.focus(BMDemo.names.indexOf(name))}${BMDemo.html(name)}<div></div><strong>${esc(v.muscles)}</strong><ol>${v.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${v.mistakes.length?'<strong>Common mistakes</strong>':''}<ul>${v.mistakes.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div></details>`).join('')||'<p class=history>No matches. Try a different exercise or muscle.</p>'
 }
 main.addEventListener('submit',e=>{
  const f=e.target,k=f.dataset.kind;if(!k)return;e.preventDefault();

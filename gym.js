@@ -17,7 +17,7 @@
     66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78,
   ];
   const gear = {
-    home: bare,
+    home: [...bare, 29],
     travel: [19, 51, 61, 63, 64, 67, 68, 70, 72, 73],
     dumbbells: [1, 4, 14, 18, 21, 33, 36, 39, 41, 42, 43, 47, ...bare],
     gym: families.flat(),
@@ -52,14 +52,50 @@
       ? Math.round(((kg * 36) / (37 - reps)) * 10) / 10
       : null;
   }
-  function alternatives(id, mode, used) {
-    return (
-      families
-        .find((f) => f.includes(id))
-        ?.filter((i) => gear[mode].includes(i) && !used.includes(i)) || []
-    );
+  // IDs follow BMDemo.names. Match the complete primary target set, never EMG or load.
+  const targets = new Map();
+  function target(ids, primary, support) {
+    for (const id of ids) targets.set(id, {primary, support});
   }
-  globalThis.GymTools = { plates, max, alternatives, gear };
+  target([0,1,2,3,7,55,58,59,73,74], "Chest", "Front delts · Triceps");
+  target([54], "Chest", "Front delts");
+  target([4,5,6], "Upper chest", "Front delts · Triceps");
+  target([8,9,10,11], "Lats", "Biceps · Upper back");
+  target([60,76], "Lats", "Upper back · Rear delts");
+  target([12,13,14,15,61], "Mid-back · Lats", "Biceps · Rear delts");
+  target([16,17,18,19,51,68], "Quads · Glutes", "Adductors · Core");
+  target([20,21,22,70], "Hamstrings · Glutes", "Spinal erectors");
+  target([23,24,25,71], "Hamstrings", "Calves");
+  target([26,27], "Quads", "");
+  target([28], "Quads", "Glutes");
+  target([29,30], "Calves", "Soleus");
+  target([31,72], "Calves", "Soleus emphasis");
+  target([32,33,34,35,62], "Front delts", "Triceps · Side delts");
+  target([36,37,38], "Side delts", "Upper traps");
+  target([39,40,41,56,57,75], "Rear delts", "Mid-back · Rotator cuff");
+  target([42,44,45,64], "Biceps", "Brachialis · Forearms");
+  target([43,65,78], "Brachialis · Brachioradialis", "Biceps");
+  target([46,47,66,67], "Triceps", "");
+  target([48,77], "Triceps", "Chest · Front delts");
+  target([49,52], "Core", "Hip flexors");
+  target([53], "Core", "Glutes · Spinal erectors");
+  target([50,69], "Glutes", "Hamstrings");
+  target([63], "Serratus anterior", "Lower traps");
+  function alternatives(id, mode, used = []) {
+    const profile = targets.get(id);
+    if (!profile) return [];
+    return (gear[mode] || []).filter(i => i !== id && !used.includes(i) &&
+      targets.get(i)?.primary === profile.primary &&
+      ![28,49].includes(i) && ![28,49].includes(id) &&
+      ![[3,58],[35,62],[29,30]].some(pair => pair.includes(i) && (pair.includes(id) || pair.some(n => used.includes(n)) || (i === pair[0] && gear[mode].includes(pair[1])))));
+  }
+  function focus(id) {
+    const t = targets.get(id);
+    return t ? '<div class="bm-focus"><small>PRIMARY</small><strong>'+t.primary+'</strong>'+
+      (t.support ? '<span>Also works · '+t.support+'</span>' : '')+'</div>' : '';
+  }
+  const matchNote = "100% primary muscle match · Actual activation varies.";
+  globalThis.GymTools = { plates, max, alternatives, gear, targets, focus, matchNote };
   function ghost(rows, name, date) {
     const before = Journey.span(rows, date, 30, 30).filter(
       (r) => r.exercise_name === name,
@@ -342,7 +378,7 @@
           moves.length +
           "</small><h3>" +
           esc(name) +
-          '</h3><video muted playsinline controls preload=none src="/demos/' +
+          '</h3>'+focus(id)+'<video muted playsinline controls preload=none src="/demos/' +
           String(id).padStart(2, "0") +
           '.mp4"></video><div class=demo3></div><p>' +
           esc(C.suggestion(last)) +
@@ -350,7 +386,7 @@
           '</p><div class=summary></div><button data-log="' +
           id +
           '">Log set</button><button class=next>Next move →</button><details><summary>Swap · Notes · Pump</summary><select aria-label="Swap exercise">' +
-          (options(swap) || "<option>No similar move available</option>") +
+          (options(swap) || "<option>No exact match in this setup</option>") +
           '</select><button class=swap>Swap</button><button class=remove>Remove</button><button class=up>Move up</button><label>Exercise notes<input maxlength=300></label><label>Pump · 1 to 5<select class=pump><option value="">Unrated</option>' +
           [1, 2, 3, 4, 5].map((v) => "<option>" + v + "</option>").join("") +
           "</select></label></details>";
@@ -390,6 +426,15 @@
           ? "Saved sets · " + counts[id]
           : "";
         q(".next").onclick = () => show((j + 1) % moves.length);
+        if (swap.length) {
+          const picker = q("select"), preview = document.createElement("div");
+          picker.after(preview);
+          picker.onchange = () => {
+            const next = Number(picker.value);
+            preview.innerHTML = "<p>"+matchNote+"</p>" + focus(next) + BMDemo.html(names[next]);
+          };
+          picker.onchange();
+        }
         q(".swap").disabled = !swap.length;
         q(".swap").onclick = () => {
           if (!busy) {

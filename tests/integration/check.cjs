@@ -49,7 +49,7 @@ Object.assign(w, {
   page: 0,
   ok: (r) => r.data,
   esc: (x) => x,
-  BMDemo: { names: Array(80).fill("Squat") },
+  BMDemo: { html: name => "<button class=demo-open>"+name+"</button>", names: Array(80).fill("Squat") },
   save() {},
 });
 for (const f of [
