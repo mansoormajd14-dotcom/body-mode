@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {extname} from 'node:path'
-const local=['index.html','preview.css','preview.js']
+const local=['drive.wav','index.html','preview.css','preview.js']
 const allowed=['pulse.css','pulse-core.js','demos.js','foods.js','gym.js','coach-tools.js','fuel.js','journey.js','squad.js','day.js','reel.js','pulse.js','spotify-account.js','motion.js','muscles.js','vendor/barcode.js','vendor/three.js']
 const port=41872
 createServer((req,res)=>{
@@ -9,7 +9,7 @@ createServer((req,res)=>{
  if(req.headers.host!=='127.0.0.1:'+port||!['GET','HEAD'].includes(req.method)||!(allowed.includes(path)||local.includes(path)||/^demos\/[0-7]\d\.mp4$/.test(path))){res.writeHead(404).end();return}
  try{
  const file=readFileSync(new URL((local.includes(path)?'./':'../../public-site/')+path,import.meta.url))
- res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp4':'video/mp4'})[extname(path)])
+ res.setHeader('Content-Type',({'.wav':'audio/wav','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp4':'video/mp4'})[extname(path)])
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'")
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Accept-Ranges','bytes')

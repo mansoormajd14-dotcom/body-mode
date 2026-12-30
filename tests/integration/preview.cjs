@@ -2,7 +2,7 @@ const {JSDOM}=require("jsdom"),fs=require("fs"),assert=require("node:assert/stri
 const w=new JSDOM(fs.readFileSync("tests/preview/index.html","utf8"),{url:"http://127.0.0.1:41872/",runScripts:"outside-only"}).window;
 w.HTMLElement.prototype.scrollIntoView=function(){};
 w.HTMLCanvasElement.prototype.getContext=()=>({createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},arc(){},stroke(){},fillText(){}});
-w.HTMLMediaElement.prototype.pause=function(){};
+w.HTMLMediaElement.prototype.pause=function(){};w.HTMLMediaElement.prototype.load=function(){};
 w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
 const q=s=>w.document.querySelector(s),wait=()=>new Promise(r=>setTimeout(r,35));
 (async()=>{
@@ -10,7 +10,16 @@ for(const tag of w.document.scripts)w.eval(fs.readFileSync(tag.src.endsWith("pre
 await wait();
 q("#start").click();await wait();
 assert.ok(q(".gym-card"));
-assert.ok(q(".work-deck strong"));
+assert.equal(q(".studio-player audio").getAttribute("src"),"/drive.wav");
+const wav=fs.readFileSync("tests/preview/drive.wav");
+assert.equal(wav.toString("ascii",0,4),"RIFF");
+assert.equal(wav.toString("ascii",8,12),"WAVE");
+assert.equal(wav.readUInt32LE(40),wav.length-44);
+assert.ok(wav.subarray(44).some(b=>b!==0));
+assert.equal(q(".studio-player audio").muted,false);
+assert.ok(q(".studio-player audio").volume>0);
+assert.equal(q(".studio-player .next").disabled,true);
+assert.equal(q(".studio-player a").hostname,"open.spotify.com");
 const choose=(s,key)=>{q(s).value=key;q(s).onchange()};
 choose("#energy","Recovery");
 assert.equal(w.document.querySelectorAll(".gym-card").length,2);

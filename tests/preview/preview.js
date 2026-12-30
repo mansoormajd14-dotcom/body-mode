@@ -29,28 +29,50 @@
     metrics:{calories:"Calories",protein:"Protein",fat:"Fat",carbs:"Carbs"},
     esc:value=>{const span=document.createElement("span");span.textContent=String(value);return span.innerHTML},
     authClient:{from:()=>query,functions:{invoke:async()=>({error:true})}},
-    supabaseClient:{auth:{onAuthStateChange(){},getUser:async()=>({data:{user:window.member}})}},
-    BodyModeSpotifyClientId:"demo",spotifyReady(){},toast(){},openSpotifyDock(){window.onDockMode("device")}
   });
-  for(const name of "spotify-connect spotify-disconnect spotify-account-status sp-devices device-status sp-progress sp-time sp-device-note spotify-playlists sp-library sp-length device-track sp-artist sp-rescan spotify-more sp-show sp-pick sp-browse sp-description".split(" ")){
-    const node=document.createElement(name==="sp-devices"?"select":name==="sp-progress"?"input":"div");
-    node.id=name;id("fixtures").append(node);
-  }
-  const playlist="1".repeat(22);
-  let playing=false,track=0;
-  sessionStorage.setItem("bodymode.spotify.session",JSON.stringify({owner:"preview",token:"mock",expiresAt:Date.now()+3600000}));
-  window.fetch=async url=>{
-    const path=String(url).split("?")[0];
-    if(!path.startsWith("https://api.spotify.com/"))throw Error("Online services disabled in preview");
-    if(path.endsWith("/play"))playing=true;
-    if(path.endsWith("/pause"))playing=false;
-    if(path.endsWith("/next"))track++;
-    if(path.endsWith("/previous"))track=Math.max(0,track-1);
-    const data=path.endsWith("/devices")?{devices:[{id:"phone",name:"Preview phone",is_active:true}]}:
-      path.endsWith("/playlists")?{items:[{id:playlist,name:"Training mix"}]}:
-      path.includes("/playlists/")?{items:[]}:
-      {is_playing:playing,item:{name:"Studio demo "+(track+1),duration_ms:180000,artists:[{name:"Silent preview"}],id:playlist},progress_ms:15000,repeat_state:"off"};
-    return {ok:true,status:200,json:async()=>data};
+  window.mountSoundtrack=host=>{
+    host.className="studio-player";
+    host.innerHTML='<small>BODY MODE  /  LOCAL AUDIO</small><strong></strong><audio controls playsinline preload="metadata"></audio><div class="local-actions"><button class="prev" aria-label="Previous track">Previous</button><button class="play">Play</button><button class="next" aria-label="Next track">Next</button></div><output role="status"></output><details><summary>Add music from this device</summary><input aria-label="Local music files" type="file" accept="audio/*" multiple><p>Your files stay on this device and are released when you close the workout.</p></details><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Open Spotify separately ↗</a>';
+    const find=s=>host.querySelector(s),player=find("audio"),status=find("output");
+    let tracks=[{title:"Drive · Original workout loop",url:"/drive.wav"}],index=0,disposed=false;
+    player.volume=0.55;
+    function state(){
+      find(".play").textContent=player.paused?"Play":"Pause";
+      if(player.error)status.textContent="Unable to play this file. Try MP3 or WAV.";
+      else status.textContent=(player.paused?"Paused":"Playing")+" · "+(index+1)+" / "+tracks.length+(player.loop?" · Loop":"");
+    }
+    function play(){
+      if(host.hidden||disposed)return;
+      if(player.muted)player.muted=false;
+      if(!player.volume)player.volume=.55;
+      player.play().catch(e=>{if(!disposed&&e.name!=="AbortError")status.textContent="Playback blocked. Try the audio controls or choose another file."});
+    }
+    function load(i,start){
+      index=(i+tracks.length)%tracks.length;
+      player.src=tracks[index].url;player.loop=tracks.length===1;
+      find("strong").textContent=tracks[index].title;
+      find(".prev").disabled=find(".next").disabled=tracks.length<2;
+      state();if(start)play();
+    }
+    player.onplaying=player.onpause=player.onerror=state;
+    player.onended=()=>load(index+1,true);
+    find(".play").onclick=()=>player.paused?play():player.pause();
+    find(".prev").onclick=()=>load(index-1,true);
+    find(".next").onclick=()=>load(index+1,true);
+    find("input").onchange=e=>{
+      const files=Array.from(e.target.files).filter(f=>f.type.startsWith("audio/"));
+      if(!files.length){status.textContent="Choose an audio file.";return}
+      const first=tracks.length;
+      tracks.push(...files.map(f=>({title:f.name,url:URL.createObjectURL(f)})));
+      load(first,true);e.target.value="";
+    };
+    const observer=new MutationObserver(()=>{if(host.hidden)player.pause()});
+    observer.observe(host,{attributes:true,attributeFilter:["hidden"]});
+    load(0,false);
+    return ()=>{
+      disposed=true;observer.disconnect();player.pause();player.removeAttribute("src");player.load();
+      tracks.slice(1).forEach(t=>URL.revokeObjectURL(t.url));
+    };
   };
   id("stamp").textContent=new Date().toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric"});
   id("start").onclick=()=>openPulse(0);
