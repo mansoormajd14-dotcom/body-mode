@@ -75,9 +75,12 @@ w.sessionStorage.setItem(
   const q = (s) => host.querySelector(s);
   assert.equal(q("strong").textContent, "Test 1");
   const device = q("select");
+  assert.equal(device.value,"phone");
+  assert.equal(device.closest("details"),null);
   device.value = "phone";
   device.onchange({ target: device });
   await pause();
+  assert.equal(w.sessionStorage.getItem("bm.spotify.device.user"),"phone");
   for (const [selector, url] of [
     [".shuffle", "shuffle?state=true&device_id=phone"],
     [".repeat", "repeat?state=context&device_id=phone"],

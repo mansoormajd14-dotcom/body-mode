@@ -2,6 +2,13 @@
 <body><main><header><b>BODY<span>MODE</span></b><small>● &nbsp; LOCAL PREVIEW</small></header>
 <div class=hero><div><small id=stamp></small><h1>Ready to<br><em>move?</em></h1><p id=today></p>
 <button id=start>Start workout &nbsp; ↗</button></div><div class=ring><div><strong id=points></strong><small>DAILY SCORE</small></div></div></div>
+<section id="music"><small>SPOTIFY CONNECT</small>
+<p id="sp-description">Control your playlists during workouts. Open Spotify on a Premium playback device first.</p>
+<button id="spotify-connect" disabled>Connect Spotify</button><button hidden id="spotify-disconnect">Disconnect Spotify</button>
+<p id="spotify-account-status" role="status"></p>
+<div id="sp-library" hidden><button id="sp-browse">My playlists</button><button id="start-music">Workout player</button></div></section>
 <h2>Training studio</h2><div id=tiles></div>
-<footer>Sample data · Saved only in this browser. Workout audio plays locally. Spotify opens separately. Cloud AI, product lookup and online groups are disconnected.<br><button id=reset>Reset sample data</button></footer></main>
-<script src="/pulse-core.js"></script><script src="/demos.js"></script><script src="/foods.js"></script><script src="/gym.js"></script><script src="/coach-tools.js"></script><script src="/fuel.js"></script><script src="/journey.js"></script><script src="/squad.js"></script><script src="/day.js"></script><script src="/reel.js"></script><script src="/pulse.js"></script><script src="/preview.js"></script></body></html>
+<footer>Sample data · Saved only in this browser. Spotify Connect controls playback on your selected Spotify device. Local audio stays on this device. Cloud AI, product lookup and online groups are disconnected.<br><button id=reset>Reset sample data</button></footer></main>
+<dialog id="sp-picker"><button id="sp-close">Close</button><h2 id="sp-title"></h2><button id="sp-back">All playlists</button><button id="sp-playlist-play">Play playlist</button><input type="search" id="sp-search" aria-label="Search library" placeholder="Search loaded playlists or tracks"><p id="sp-info" role="status"></p><div id="sp-rows"></div><button id="sp-more">Load more</button></dialog>
+<div hidden><select id="sp-devices"></select><span id="device-status"></span><span id="sp-device-note"></span><span id="device-track"></span><span id="sp-artist"></span><progress id="sp-progress"></progress><span id="sp-time"></span><span id="sp-length"></span><button id="sp-show"></button><button id="sp-pick"></button><button id="sp-rescan"></button><button id="spotify-more"></button><div id="spotify-playlists"></div></div>
+<script src="/spotify-config.js"></script><script src="/pulse-core.js"></script><script src="/demos.js"></script><script src="/foods.js"></script><script src="/gym.js"></script><script src="/coach-tools.js"></script><script src="/fuel.js"></script><script src="/journey.js"></script><script src="/squad.js"></script><script src="/day.js"></script><script src="/reel.js"></script><script src="/pulse.js"></script><script src="/preview.js"></script><script src="/spotify-account.js"></script></body></html>

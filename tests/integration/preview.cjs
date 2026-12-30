@@ -19,7 +19,7 @@ assert.ok(wav.subarray(44).some(b=>b!==0));
 assert.equal(q(".studio-player audio").muted,false);
 assert.ok(q(".studio-player audio").volume>0);
 assert.equal(q(".studio-player .next").disabled,true);
-assert.equal(q(".studio-player a").hostname,"open.spotify.com");
+assert.equal(q("#spotify-connect").disabled,false);
 const choose=(s,key)=>{q(s).value=key;q(s).onchange()};
 choose("#energy","Recovery");
 assert.equal(w.document.querySelectorAll(".gym-card").length,2);

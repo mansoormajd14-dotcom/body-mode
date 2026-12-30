@@ -30,9 +30,29 @@
     esc:value=>{const span=document.createElement("span");span.textContent=String(value);return span.innerHTML},
     authClient:{from:()=>query,functions:{invoke:async()=>({error:true})}},
   });
-  window.mountSoundtrack=host=>{
+  window.BMStudioSpotify={
+    owner:member.id,
+    localPlayer:host=>{
+      const connect=document.createElement("button");
+      connect.textContent="Connect Spotify";
+      connect.onclick=()=>id("spotify-connect").click();
+      const disconnect=document.createElement("p");
+      disconnect.textContent="Local audio is separate from your Spotify account.";
+      const cleanup=localPlayer(host);host.prepend(connect,disconnect);return cleanup;
+    }
+  };
+  window.openSpotifyDock=()=>window.onDockMode("device");
+  window.toast=message=>{id("spotify-account-status").textContent=message};
+  id("start-music").onclick=()=>openPulse(0);
+  window.spotifyReady=account=>{
+    if(!account){
+      id("sp-description").textContent="Connect your Spotify account to use playlists.";
+      delete db.spotifyStages;save();
+    }
+  };
+  function localPlayer(host){
     host.className="studio-player";
-    host.innerHTML='<small>BODY MODE  /  LOCAL AUDIO</small><strong></strong><audio controls playsinline preload="metadata"></audio><div class="local-actions"><button class="prev" aria-label="Previous track">Previous</button><button class="play">Play</button><button class="next" aria-label="Next track">Next</button></div><output role="status"></output><details><summary>Add music from this device</summary><input aria-label="Local music files" type="file" accept="audio/*" multiple><p>Your files stay on this device and are released when you close the workout.</p></details><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Open Spotify separately ↗</a>';
+    host.innerHTML='<small>BODY MODE  /  LOCAL AUDIO</small><strong></strong><audio controls playsinline preload="metadata"></audio><div class="local-actions"><button class="prev" aria-label="Previous track">Previous</button><button class="play">Play</button><button class="next" aria-label="Next track">Next</button></div><output role="status"></output><details><summary>Add music from this device</summary><input aria-label="Local music files" type="file" accept="audio/*" multiple><p>Your files stay on this device and are released when you close the workout.</p></details>';
     const find=s=>host.querySelector(s),player=find("audio"),status=find("output");
     let tracks=[{title:"Drive · Original workout loop",url:"/drive.wav"}],index=0,disposed=false;
     player.volume=0.55;

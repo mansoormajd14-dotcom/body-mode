@@ -9,3 +9,12 @@
 .studio-player .local-actions .play{background:#f7c963;color:#151515}
 .studio-player a{color:#6ce69c;text-decoration:underline}
 .studio-player output{color:#c4d2da;font-size:13px}
+
+#music{padding:18px;border:1px solid #37684a;border-radius:18px;background:#12241b}
+#music small{color:#65e99a;letter-spacing:2px}
+#spotify-connect,.studio-player button:first-child{background:#1ed760;color:#06160b}
+#music button{margin-right:8px}
+#sp-picker button{cursor:pointer;padding:12px;border-radius:10px;background:#25282a;color:white;border:1px solid #555}
+#sp-picker #sp-playlist-play{background:#1ed760;color:#101510}
+#sp-picker::backdrop{background:#000a}
+#sp-picker input{margin:12px 0}
