@@ -1,4 +1,4 @@
-globalThis.mountReel = (host, note, valid) => {
+globalThis.mountReel = (host, note, valid, summary) => {
   const action = document.createElement("button"),
     canvas = document.createElement("canvas"),
     save = document.createElement("a");
@@ -14,7 +14,9 @@ globalThis.mountReel = (host, note, valid) => {
   canvas.height = 1280;
   canvas.hidden = true;
   action.textContent = "Create private before / after video";
-  host.append(action, canvas, save);
+  const replay=document.createElement("button");
+  replay.textContent="Create monthly highlights video";
+  host.append(action,replay,canvas,save);
   let stream, rec, link, frame;
   function clear() {
     cancelAnimationFrame(frame);
@@ -24,9 +26,11 @@ globalThis.mountReel = (host, note, valid) => {
     save.removeAttribute("href");
     save.textContent = "";
   }
-  action.onclick = async () => {
-    const pics = [...host.querySelectorAll("img")];
-    if (!pics.every((i) => i.naturalWidth))
+  action.onclick=()=>record(false);
+  replay.onclick=()=>record(true);
+  async function record(stats) {
+    const pics = [...host.querySelectorAll(".pulse-compare img")];
+    if (!stats && !pics.every((i) => i.naturalWidth))
       return note("Choose both photos first.");
     if (
       !confirm(
@@ -35,7 +39,7 @@ globalThis.mountReel = (host, note, valid) => {
     )
       return;
     clear();
-    action.disabled = true;
+    replay.disabled = action.disabled = true;
     host.querySelectorAll("input").forEach((f) => (f.disabled = true));
     try {
       const ctx = canvas.getContext("2d"),
@@ -50,7 +54,7 @@ globalThis.mountReel = (host, note, valid) => {
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         if (!valid()) return;
-        action.disabled = false;
+        replay.disabled = action.disabled = false;
         host.querySelectorAll("input").forEach((f) => (f.disabled = false));
         if (!chunks.length) return note("Unable to export video.");
         link = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
@@ -69,7 +73,15 @@ globalThis.mountReel = (host, note, valid) => {
         ctx.font = "bold 36px Arial";
         ctx.fillText("BODY MODE", 36, 88);
         ctx.globalAlpha = Math.min(1, (t % 3) * 3, (3 - (t % 3)) * 3);
-        ctx.drawImage(
+        if(stats){
+          ctx.font="bold 148px Arial";
+          ctx.fillText(String(p?summary.sets:summary.days),36,615,640);
+          ctx.font="bold 64px Arial";
+          ctx.fillStyle="#ffffff";
+          ctx.fillText(p?"SETS LOGGED":"TRAINING DAYS",36,710,640);
+          ctx.fillStyle="#f9c359";
+          ctx.fillRect(36,790,648*Math.min(1,(t%3)/2),12);
+        }else ctx.drawImage(
           i,
           (720 - i.naturalWidth * scale) / 2,
           (1280 - i.naturalHeight * scale) / 2,
@@ -78,7 +90,7 @@ globalThis.mountReel = (host, note, valid) => {
         );
         ctx.globalAlpha = 1;
         ctx.font = "bold 66px Arial";
-        ctx.fillText(p ? "AFTER" : "BEFORE", 36, 1220);
+        ctx.fillText(stats ? summary.month : p ? "AFTER" : "BEFORE", 36, 1220);
         if (t >= 6) {
           rec.stop();
           return;
@@ -89,7 +101,7 @@ globalThis.mountReel = (host, note, valid) => {
       render(start);
     } catch {
       clear();
-      action.disabled = false;
+      replay.disabled = action.disabled = false;
       host.querySelectorAll("input").forEach((f) => (f.disabled = false));
       note("Video export is not supported here.");
     }

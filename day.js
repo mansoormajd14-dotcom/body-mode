@@ -87,6 +87,11 @@ globalThis.mountDay = ({
     () => open(r.rest ? 9 : 0),
     header,
   ).className = "daily-cta";
+  const modes=node("details","");
+  node("summary","Choose today’s mode",modes);
+  for(const mode of ["Normal","Beast","Recovery","Quick","Comeback","Silent"]){
+    action(mode,()=>{data.todayMode={date,mode};persist();open(0)},modes);
+  }
   const journeys = {
     "Build Muscle": [
       "Save a routine",
@@ -178,6 +183,10 @@ globalThis.mountDay = ({
   const theme = node("select", "", settings);
   theme.setAttribute("aria-label", "Theme");
   for (const k of ["Gold", "Mint", "Ice", "OLED"]) theme.add(new Option(k, k));
+  const milestone=s.dates.length;
+  if(milestone>=3)theme.add(new Option("Sunset","Sunset"));
+  if(milestone>=10)theme.add(new Option("Orchid","Orchid"));
+  node("small","Sunset unlocks at 3 logged days · Orchid at 10. You have "+milestone+".",settings);
   theme.value = data.theme || "Gold";
   theme.onchange = () => {
     data.theme = theme.value;

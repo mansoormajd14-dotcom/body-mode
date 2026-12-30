@@ -4,6 +4,15 @@
     d.setUTCDate(d.getUTCDate() + offset);
     return d.toISOString().slice(0, 10);
   };
+  function regions(name) {
+    const id = root.BMDemo?.names.indexOf(name);
+    const label = root.GymTools?.targets.get(id)?.primary;
+    if (!label) return [muscle(name)];
+    const keys = [];
+    for(const [pattern,key] of [[/chest/i,"Chest"],[/Lats|back/,"Back"],[/delts|Serratus/,"Shoulders"],[/Biceps|Triceps|Brach/,"Arms"],[/Quads|Hamstrings|Calves/,"Legs"],[/Glutes/,"Glutes"],[/Core/,"Core"]])
+      if(pattern.test(label))keys.push(key);
+    return keys;
+  }
   const muscle = (name) =>
     /squat|lunge|leg press|calf|leg curl|leg extension/i.test(name)
       ? "Legs"
@@ -42,7 +51,7 @@
       if (best.has(id) && val > best.get(id) && week.includes(r))
         records.push([r.exercise_name, val, score ? "kg" : "reps"]);
       best.set(id, Math.max(val, best.get(id) || 0));
-      if (week.includes(r)) byMuscle[m] = (byMuscle[m] || 0) + 1;
+      if (week.includes(r)) for(const area of regions(r.exercise_name)) byMuscle[area] = (byMuscle[area] || 0) + 1;
     }
     return {
       streak,
@@ -88,5 +97,5 @@
       ". If comfortable, try one extra rep."
     );
   }
-  root.PulseCore = { day, muscle, report, workout, suggestion };
+  root.PulseCore = { day, muscle, regions, report, workout, suggestion };
 })(globalThis);

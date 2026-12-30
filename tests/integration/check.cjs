@@ -111,7 +111,7 @@ const el = (s) => w.document.querySelector(s),
   await click("dialog form button");
   assert.equal(w.db.pulse.sizes[w.today()].Waist, "55");
   await click("nav button:nth-child(6)");
-  assert.equal(w.document.querySelectorAll("[type=file]").length, 2);
+  assert.equal(w.document.querySelectorAll("[type=file]").length, 3);
   for (let i of [8, 9, 10, 11]) {
     await click("nav button:nth-child(" + i + ")");
     assert.ok(el("dialog section").textContent.length > 20);

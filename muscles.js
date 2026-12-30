@@ -21,7 +21,7 @@ export function draw(host, counts) {
       mats.set(
         k,
         new T.MeshStandardMaterial({
-          color: counts[k] ? 0xf4b740 : 0x58616d,
+          color: counts[k] >= 8 ? 0xff7849 : counts[k] >= 4 ? 0xffbe41 : counts[k] ? 0x89d9bf : 0x58616d,
           roughness: 0.48,
         }),
       );

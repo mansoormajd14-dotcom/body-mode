@@ -136,12 +136,24 @@
       m.value = n;
     }
     if (tab === 8) {
+      const report=section("Monthly report · "+date.slice(0,7));
+      const thisMonth=rows.filter(r=>r.date.startsWith(date.slice(0,7)) && r.date<=date);
+      add("article",line(thisMonth),report);
+      const museum=section("Personal records · All logged sessions");
+      const records=new Map();
+      for(const row of rows){
+        const metric=+row.weight_kg?"kg":"reps", key=row.exercise_name+" · "+metric;
+        const value=+row.weight_kg||+row.reps;
+        if(!records.has(key)||records.get(key).value<value)records.set(key,{value,date:row.date});
+      }
+      for(const [key,r] of records)add("p",key+" · "+r.value+" · "+r.date,museum);
+      if(!records.size)add("p","Log a set to start your collection.",museum);
       add("h3", "Last 30 days");
       add("article", line(month));
       add("p", "Previous 30 · " + line(previous));
       const by = {},
         all = [...new Set(rows.map((r) => r.exercise_name))];
-      for (const r of month) (by[C.muscle(r.exercise_name)] ??= []).push(r);
+      for (const r of month) for(const region of C.regions(r.exercise_name))(by[region] ??= []).push(r);
       const volume = section("Muscle volume · 30 days");
       for (const [k, a] of Object.entries(by))
         add("p", k + " · " + line(a), volume);
@@ -176,6 +188,12 @@
             best(filtered.filter((r) => r.date === d)),
             peak,
           );
+        const daily=days.map(day=>best(filtered.filter(r=>r.date===day)));
+        if(daily.length>1&&daily[0]>0){
+          add("p","Strength index · "+Math.round(100*daily.at(-1)/daily[0])+" (first day = 100, best "+unit.trim()+" per day)",out);
+          if(daily.length>=4&&new Set(daily.slice(-4)).size===1)
+            add("p","Same best "+unit.trim()+" on four training days. Check reps and form before assuming a plateau.",out);
+        }
         let last = 0;
         add("h4", "Milestones", out);
         for (const r of filtered.slice().reverse())

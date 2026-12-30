@@ -516,3 +516,18 @@ body.bm-day .bm-pulse :is(input, select) {
 .bm-switch summary{cursor:pointer;color:#e8bc50;font-weight:700}
 .bm-switch article{padding:16px 0;border-top:1px solid #ffffff24}
 .bm-switch article button{margin:5px 6px 0 0}
+
+.bm-pulse[data-theme="Sunset"]{--brand:#ffa673}
+.bm-pulse[data-theme="Orchid"]{--brand:#d1a5ff}
+.bm-pulse [data-energy="Beast"]{--brand:#ff8463}
+.bm-pulse [data-energy="Recovery"]{--brand:#8be2cb}
+.bm-pulse [data-energy="Quick"]{--brand:#92cafc}
+.bm-pulse [data-energy="Comeback"]{--brand:#d7b2ff}
+.bm-pulse .session-tools{padding:14px;border-inline-start:3px solid var(--brand);background:#85858510;border-radius:12px;margin:12px 0}
+.bm-pulse .session-tools p{color:var(--brand);margin-block:6px}
+.bm-pulse .tape-map svg{display:block;margin:auto;max-width:280px;width:100%}
+.bm-pulse .bm-best{box-shadow:inset 0 0 0 2px var(--brand)}
+.bm-pulse .work-deck[hidden],.bm-pulse button[hidden]{display:none}
+.bm-pulse .stages details{grid-column:1/-1}
+.bm-pulse .stages details select{max-width:100%}
+.bm-pulse #muscles canvas{max-width:100%;height:auto!important}

@@ -14,7 +14,26 @@
     const since = PulseCore.day(date, 1 - days);
     return list.filter((m) => m.date >= since && m.date <= date);
   }
-  globalThis.Fuel = { totals, period };
+  // Approximate prepared servings, editable before logging.
+  const dishes=[
+    ["Chicken maqluba",350,550,32,65,18,"rice, chicken, eggplant"],
+    ["Musakhan",250,610,32,53,30,"flatbread, chicken, onion, sumac"],
+    ["Mansaf",350,650,37,65,27,"rice, lamb, jameed"],
+    ["Chicken shawarma wrap",240,490,32,49,18,"flatbread, chicken, pickles"],
+    ["Mujaddara",250,370,13,61,8,"lentils, rice, onion"],
+    ["Foul with olive oil",200,290,15,37,9,"fava beans, olive oil, lemon"],
+    ["Hummus",100,200,8,16,12,"chickpeas, tahini, lemon"],
+    ["Fattoush",180,175,4,22,8,"tomatoes, cucumber, flatbread"],
+    ["Labneh & pita",160,340,15,40,13,"labneh, pita"],
+    ["Lentil soup",300,215,12,32,4,"lentils, carrots, cumin"],
+    ["Shakshuka",260,280,16,14,18,"eggs, tomatoes, peppers"],
+    ["Falafel pita",230,490,17,65,18,"falafel, pita, tahini"]
+  ].map(([name,grams,calories,protein,carbs,fat,ingredients])=>({name,grams,calories,protein,carbs,fat,ingredients}));
+  function closest(pool,target){
+    const distance=m=>keys.reduce((v,k)=>v+(target[k]>0?Math.abs(m[k]-target[k])/target[k]:0),0);
+    return pool.filter(m=>m.name!==target.name).sort((a,b)=>distance(a)-distance(b));
+  }
+  globalThis.Fuel = { totals, period, dishes, closest };
   globalThis.mountFuel = ({ body, el, data, persist, date, note, valid }) => {
     const meals = db.meals || [],
       fuel = (data.fuel ??= { fav: [], cost: {}, reminders: [], checks: {} }),
@@ -48,6 +67,55 @@
       form.scrollIntoView({ block: "center" });
       form.elements.name.focus();
     }
+    const kitchen=document.createElement("details");
+    panel.append(kitchen);
+    kitchen.innerHTML='<summary>Arabic kitchen · Swap & prep</summary><p>Estimates per serving. Recipes vary. Check ingredients, portions and allergies before saving.</p><label>Dish<select id=dish></select></label><label>Your portion (g)<input id=portion type=number min=1 max=2000></label><div id=dishDetails></div><button id=suggest>What can I eat now?</button><div id=remainingMeals></div><label>Prep servings<input id=batch type=number min=1 max=30 value=3></label><button id=prep>Add to prep list</button><div id=prepList></div><label><input type=checkbox id=ramadan> Ramadan schedule</label><div id=fasting></div>';
+    const menu=el("#dish"), portion=el("#portion");
+    dishes.forEach((m,i)=>menu.add(new Option(m.name,i)));
+    function offer(host,m){
+      btn(host,m.name+" · "+m.grams+" g · "+m.calories+" kcal · "+m.protein+" g protein",()=>fill(m));
+    }
+    function refreshDish(){
+      const dish=dishes[+menu.value],out=el("#dishDetails");
+      out.replaceChildren();
+      if(!portion.value||!portion.checkValidity())return;
+      const m={...dish,grams:+portion.value,...totals([dish],dish.grams/+portion.value)};
+      text(out,dish.ingredients+" · tap to review macros before saving");
+      offer(out,m);text(out,"Similar servings by calories and macros");
+      closest(dishes,m).slice(0,3).forEach(v=>offer(out,v));
+    }
+    menu.onchange=()=>{portion.value=dishes[+menu.value].grams;refreshDish()};
+    portion.oninput=refreshDish;menu.onchange();
+    el("#suggest").onclick=()=>{
+      const out=el("#remainingMeals");out.replaceChildren();
+      const left=Object.fromEntries(keys.map(k=>[k,Math.max(0,(+db.targets?.[k]||0)-current[k])]));
+      if(!left.calories)return text(out,"No remaining calorie target available. Choose a dish manually.");
+      const list=closest(dishes.filter(m=>m.calories<=left.calories),left);
+      if(!list.length)text(out,"No whole serving matches. Adjust the portion above.");
+      list.slice(0,3).forEach(m=>offer(out,m));
+    };
+    const prep=fuel.prep??=[];
+    function prepList(){
+      const host=el("#prepList");host.replaceChildren();
+      prep.forEach(([i,count],j)=>{
+        const dish=dishes[i];text(host,count+" × "+dish.name+" · "+count*dish.grams+" g total");
+        btn(host,"Remove "+dish.name,()=>{prep.splice(j,1);persist();prepList()});
+      });
+      if(prep.length)text(host,"Shopping list · "+[...new Set(prep.flatMap(([i])=>dishes[i].ingredients.split(", ")))].join(", "));
+    }
+    el("#prep").onclick=()=>{const n=el("#batch");if(n.value&&n.reportValidity()){prep.push([+menu.value,+n.value]);prepList();persist()}};
+    prepList();
+    function schedule(){
+      const host=el("#fasting");host.replaceChildren();
+      if(!fuel.ramadan)return;
+      text(host,"Enter your own local times. These are planning notes, not prayer times.");
+      for(const label of ["Suhoor","Iftar","Training"]){
+        const field=document.createElement("input");field.type="time";field.value=fuel[label]||"";
+        field.setAttribute("aria-label",label);field.onchange=()=>{fuel[label]=field.value;persist()};text(host,label);host.append(field);
+      }
+    }
+    el("#ramadan").checked=!!fuel.ramadan;
+    el("#ramadan").onchange=e=>{fuel.ramadan=e.target.checked;schedule();persist()};schedule();
     for (const k of keys) {
       const target = +db.targets?.[k],
         ring = document.createElement("div");

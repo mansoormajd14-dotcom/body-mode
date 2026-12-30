@@ -282,6 +282,75 @@
         render();
       }
     };
+    const controls = document.createElement("div");
+    controls.className = "session-tools";
+    el("#warm").before(controls);
+    const presets = {
+      Normal:[null,60,"Follow your usual plan"],
+      Beast:[null,90,"Focus on technique · no need to increase load"],
+      Recovery:[2,120,"Easy effort · stop well before fatigue"],
+      Quick:[3,30,"Short session · extend rest as needed"],
+      Comeback:[2,90,"One easy set per move to start"],
+      Silent:[null,60,"No sounds or vibration"]
+    };
+    controls.innerHTML = '<label>Today’s mode<select id=energy>'+Object.keys(presets).map(n=>'<option>'+n+'</option>').join("")+'</select></label><p id=intent></p><label>Target sets per move<input type=number id=setGoal min=1 max=10 value=3></label><details><summary>Gym profiles & session rescue</summary><input id=profileName aria-label="Gym name" maxlength=35 placeholder="Gym name"><button id=storeGym>Save current equipment & moves</button><div id=profiles></div><label>Minutes left<input type=number id=remaining min=1 max=120 value=10></label><button id=rescue>Shorten remaining workout</button><button id=restore hidden>Restore full list</button><p id=rescueNote></p></details>';
+    const profiles=settings.profiles??=[];
+    function drawProfiles(){
+      el("#profiles").replaceChildren();
+      profiles.forEach((item,i)=>{
+        const button=document.createElement("button"), remove=document.createElement("button");
+        button.textContent=item.title+" · "+item.gear;
+        button.onclick=()=>start(item.ids,item.gear);
+        remove.textContent="Remove";remove.onclick=()=>{profiles.splice(i,1);persist();drawProfiles()};
+        el("#profiles").append(button,remove);
+      });
+    }
+    drawProfiles();
+    el("#storeGym").onclick=()=>{
+      const title=el("#profileName").value.trim();
+      if(!title||!moves.length)return note("Name your gym and add a move first.");
+      profiles.push({title,gear:mode.value,ids:moves.slice()});persist();drawProfiles();
+    };
+    let original;
+    function shorten(limit){
+      if(busy||el("#session form"))return note("Finish editing the set first.");
+      original??=moves.slice();
+      const pending=original.filter(i=>!counts[i]);
+      moves=original.filter(i=>counts[i]||pending.slice(0,limit).includes(i));
+      active=Math.max(0,moves.findIndex(i=>!counts[i]));
+      el("#restore").hidden=false;
+      el("#rescueNote").textContent=(original.length-moves.length)+" moves set aside · saved sets kept.";
+      render();
+    }
+    el("#rescue").onclick=()=>{
+      const field=el("#remaining");
+      if(field.value&&field.checkValidity())shorten(Math.max(1,Math.floor(+field.value/4)));
+      else note("Choose 1–120 minutes.");
+    };
+    el("#restore").onclick=()=>{
+      if(!original||busy||el("#session form"))return;
+      moves=[...new Set([...moves,...original])];original=null;el("#restore").hidden=true;el("#rescueNote").textContent="";render();
+    };
+    function energy(){
+      const key=el("#energy").value,[limit,delay,hint]=presets[key];
+      body.dataset.energy=key;
+      const music=el("#soundtrack details");
+      if(music)music.open=key!=="Normal"&&key!=="Silent";
+      el("#soundtrack").hidden=musicLog.hidden=key==="Silent";
+      if(key!=="Normal"||body.dataset.lastMode!=="Normal")el("#delay").value=delay;body.dataset.lastMode=key;el("#intent").textContent=hint;
+      el("#setGoal").value=key==="Comeback"?1:key==="Recovery"||key==="Quick"?2:3;
+      if(limit)shorten(limit);
+      else if(original)el("#restore").click();
+    }
+    if(data.todayMode?.date===date && Object.hasOwn(presets,data.todayMode.mode))
+      el("#energy").value=data.todayMode.mode;
+    el("#energy").onchange=()=>{
+      if(busy||el("#session form")){
+        el("#energy").value=body.dataset.energy;
+        return note("Finish editing your set first.");
+      }
+      data.todayMode={date,mode:el("#energy").value};persist();energy();
+    };
     function build() {
       let ids = C.workout(
         30,
@@ -322,7 +391,7 @@
       settings.equipment = g;
       persist();
       el("#addmove").innerHTML = options(gear[g]);
-      moves = ids.slice();
+      moves = ids.slice();original=null;el("#restore").hidden=true;el("#rescueNote").textContent="";
       counts = {};
       log = [];
       active = 0;
@@ -330,7 +399,7 @@
       started = null;
       session = crypto.randomUUID();
       tick();
-      render();
+      render();energy();
       return true;
     }
     mode.value = settings.equipment;
@@ -425,10 +494,26 @@
         q(".summary").textContent = counts[id]
           ? "Saved sets · " + counts[id]
           : "";
+        const wait=document.createElement("button");
+        wait.textContent="Machine busy · Move to end";
+        wait.disabled=j===moves.length-1;
+        wait.onclick=()=>{
+          if(busy||el("#session form"))return note("Finish editing the set first.");
+          moves.push(...moves.splice(j,1));active=j;render();show(j);
+        };
+        q(".next").after(wait);
         q(".next").onclick = () => show((j + 1) % moves.length);
         if (swap.length) {
           const picker = q("select"), preview = document.createElement("div");
-          picker.after(preview);
+          const filter=document.createElement("select");
+          filter.setAttribute("aria-label","Movement preference");
+          filter.innerHTML="<option>All matches</option><option>Supported or machine</option><option>Bodyweight</option><option>Lower skill demand</option>";
+          filter.onchange=()=>{
+            const ids=swap.filter(i=>!filter.selectedIndex||(filter.selectedIndex===1?[2,6,8,9,12,13,17,23,24,26,27,31,34,40,55].includes(i):filter.selectedIndex===2?gear.home.includes(i):[2,6,7,8,9,12,13,17,19,23,24,26,29,30,31,34,40,55,69,73].includes(i)));
+            picker.innerHTML=options(ids)||"<option>No match</option>";q(".swap").disabled=!ids.length;
+            if(ids.length)picker.onchange();else preview.replaceChildren();
+          };
+          picker.before(filter);picker.after(preview);
           picker.onchange = () => {
             const next = Number(picker.value);
             preview.innerHTML = "<p>"+matchNote+"</p>" + focus(next) + BMDemo.html(names[next]);
@@ -438,13 +523,17 @@
         q(".swap").disabled = !swap.length;
         q(".swap").onclick = () => {
           if (!busy) {
-            moves[j] = +q("select").value;
+            const next=+q('[aria-label="Swap exercise"]').value;
+            if(!swap.includes(next))return;
+            if(original)original=original.map(i=>i===id?next:i);
+            moves[j] = next;
             render();
           }
         };
         q(".remove").disabled = moves.length === 1;
         q(".remove").onclick = () => {
           if (!busy) {
+            if(original)original=original.filter(i=>i!==id);
             moves.splice(j, 1);
             active = Math.min(active, moves.length - 1);
             render();
@@ -472,7 +561,11 @@
           if (q("form") || busy) return;
           show(j);
           started ??= Date.now();
-          sound?.ready();
+          if(body.dataset.energy!=="Silent")sound?.ready();
+          if((counts[id]||0)+1===+el("#setGoal").value){
+            q(".summary").textContent="Final planned set · Stay controlled";
+            if(body.dataset.energy!=="Silent")sound?.hit(false);
+          }
           const f = document.createElement("form");
           f.innerHTML =
             "<label>Reps<input type=number name=reps min=1 max=999 required></label><label>Weight in kg<input type=number name=kg min=0 max=1000 step=any required></label><button>Save set</button>";
@@ -506,7 +599,9 @@
                   same.length &&
                   same.every((t) => (kg ? +t.weight_kg < kg : +t.reps < reps));
               rows.unshift(r);
-              sound?.hit(pr);
+              if(body.dataset.energy!=="Silent")sound?.hit(pr);
+              if(pr){card.classList.add("bm-best");note("★ New personal record · "+name);}
+              else if(j===moves.length-1)note("Last exercise · finish with control.");
               log.push(r);
               counts[id] = (counts[id] || 0) + 1;
               q(".summary").textContent =
@@ -562,6 +657,24 @@
     };
     const sound = globalThis.BMFeedback?.(data);
     const stopMusic = window.mountSoundtrack?.(el("#soundtrack"));
+    const musicLog=document.createElement("details");
+    musicLog.innerHTML='<summary>Workout music · My top songs</summary><p>Log a song manually for this workout. Counts reflect your entries on this device only.</p><input maxlength=90 aria-label="Song and artist" placeholder="Song and artist"><button>Count one play</button><ol></ol><button>Clear music log</button>';
+    el("#soundtrack").after(musicLog);
+    const songs=settings.songs??=[];
+    function ranking(){
+      const list=musicLog.querySelector("ol");list.replaceChildren();
+      for(const entry of songs.slice().sort((a,b)=>b.plays-a.plays).slice(0,10)){
+        const li=document.createElement("li");li.textContent=entry.title+" × "+entry.plays;list.append(li);
+      }
+    }
+    musicLog.querySelector("button").onclick=()=>{
+      const input=musicLog.querySelector("input"),title=input.value.trim();if(!title)return;
+      const item=songs.find(v=>v.title.toLowerCase()===title.toLowerCase());
+      if(item)item.plays++;else songs.push({title,plays:1});
+      input.value="";persist();ranking();
+    };
+    musicLog.lastChild.onclick=()=>{if(confirm("Clear your local song counts?")){songs.length=0;persist();ranking()}};
+    ranking();
     saved();
     if (data.quick) {
       form.elements.time.value = String(data.quick);

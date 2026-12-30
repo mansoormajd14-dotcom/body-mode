@@ -13,6 +13,7 @@ create table public.bm_squad_members (
  alias uuid not null default gen_random_uuid() unique,
  accepted boolean not null default false,
  active_until timestamptz,
+ track_id text check(track_id ~ '^[0-9A-Za-z]{22}$'),
  days int not null default 0 check(days between 0 and 7),
  updated timestamptz not null default now(),
  primary key(squad,uid)
@@ -27,9 +28,11 @@ revoke all on public.bm_cheers from public,anon,authenticated;
 alter table public.bm_squads enable row level security;
 alter table public.bm_squad_members enable row level security;
 revoke all on public.bm_squads,public.bm_squad_members from public,anon,authenticated;
+alter table public.bm_squads add column if not exists streak_days integer not null default 0;
+alter table public.bm_squads add column if not exists last_checkin date;
 create function public.bm_team(action text, room uuid default null, target uuid default null, value int default 0)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare mine uuid; me uuid:=auth.uid(); team public.bm_squads; result jsonb;
+declare utc_day date := (now() at time zone 'UTC')::date; mine uuid; me uuid:=auth.uid(); team public.bm_squads; result jsonb;
 begin
  if me is null then raise exception 'Login required'; end if;
  if action='list' then
@@ -66,10 +69,31 @@ begin
   elsif action='remove' then delete from public.bm_squad_members where squad=room and alias=target and uid<>me;
   elsif action='rotate' then update public.bm_squads set invite=gen_random_uuid(),expires=now()+interval '7 days' where id=room returning * into team;end if;
  end if;
+ -- A single aggregate, with no member history. The room row is locked above.
+ if action='checkin' and team.last_checkin is distinct from utc_day then
+   update public.bm_squads set streak_days=case when last_checkin=utc_day-1 then streak_days+1 else 1 end,
+     last_checkin=utc_day where id=room returning * into team;
+ end if;
  if action='score' then update public.bm_squad_members set days=value,updated=now() where uid=me and squad=room;
  elsif action='live' then update public.bm_squad_members set active_until=case when value=1 then now()+interval '30 minutes' else null end where uid=me and squad=room;end if;
- select jsonb_agg(jsonb_build_object('alias',alias,'cheers',(select count(*) from public.bm_cheers where recipient=alias),'me',uid=me,'accepted',accepted,'live',coalesce(active_until>now(),false),'days',case when updated>now()-interval '7 days' then days else 0 end,'updated',updated)) into result from public.bm_squad_members where squad=room and (accepted or team.owner_id=me);
- return jsonb_build_object('goal',team.goal,'event',team.event_at,'invite',case when team.owner_id=me and team.expires>now() then team.invite end,'members',result);
+ select jsonb_agg(jsonb_build_object('alias',alias,'track',track_id,'cheers',(select count(*) from public.bm_cheers where recipient=alias),'me',uid=me,'accepted',accepted,'live',coalesce(active_until>now(),false),'days',case when updated>now()-interval '7 days' then days else 0 end,'updated',updated)) into result from public.bm_squad_members where squad=room and (accepted or team.owner_id=me);
+ return jsonb_build_object('streak',case when team.last_checkin>=utc_day-1 then team.streak_days else 0 end,
+ 'checked',coalesce(team.last_checkin=utc_day,false),'goal',team.goal,'event',team.event_at,'invite',case when team.owner_id=me and team.expires>now() then team.invite end,'members',result);
 end $$;
 revoke all on function public.bm_team(text,uuid,uuid,int) from public,anon;
 grant execute on function public.bm_team(text,uuid,uuid,int) to authenticated;
+
+
+-- One optional Spotify track link per accepted member. Leaving clears the pick.
+create function public.bm_team_pick(room_id uuid, track text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Login required'; end if;
+  if track is not null and track !~ '^[0-9A-Za-z]{22}$' then raise exception 'Invalid track'; end if;
+  update public.bm_squad_members set track_id=track where squad=room_id and uid=auth.uid() and accepted;
+  if not found then raise exception 'Access denied'; end if;
+  return true;
+end
+$$;
+revoke all on function public.bm_team_pick(uuid,text) from public,anon;
+grant execute on function public.bm_team_pick(uuid,text) to authenticated;

@@ -52,6 +52,9 @@
     main.prepend(host);
   }
   window.pulseHub = hub;
+  window.openPulse = (tab) => {
+    if (member && authReady && Number.isInteger(tab) && labels[tab]) return open(tab);
+  };
   const num = (k, label, max = 9999, min = 0) =>
     `<label>${label}<input required type=number step=any min="${min}" max="${max}" name="${k}"></label>`;
   async function open(tab) {
@@ -132,7 +135,7 @@
         }
       };
     }
-    if ([0, 2, 3, 6, 7, 8, 9, 10, 11, 12].includes(tab)) {
+    if ([0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].includes(tab)) {
       body.textContent = "Loading your training log…";
       try {
         let all = [];
@@ -294,6 +297,17 @@
           .map((k) => num(k, k + " (cm)", 350, 1))
           .join("") +
         "<button>Save measurements</button></form>";
+      const map=document.createElement("div");
+      map.className="tape-map";
+      map.innerHTML='<svg viewBox="0 0 220 215" role="img" aria-label="Body measurements"><circle cx="68" cy="23" r="17" fill="currentColor"/><path fill="currentColor" d="M43 44Q68 38 93 44L115 118 103 122 86 78 83 101 91 127 86 209 69 209 68 139 64 209 48 209 44 127 52 101 49 78 33 122 21 118Z"/>'+["Chest","Waist","Hips"].map((k,i)=>'<g transform="translate(0 '+(63+30*i)+')"><path stroke="#f2b840" stroke-width="3" d="M40 0H130"/><text x="135" y="5" fill="currentColor">'+k+'</text></g>').join("")+'</svg>';
+      body.prepend(map);
+      for(const k of ["Upper arm","Thigh","Calf"]){
+        const label=document.createElement("label");
+        label.textContent=k+" (cm, optional)";
+        label.innerHTML+='<input type=number step=any min=1 max=350 name="'+k+'">';
+        el("form button").before(label);
+      }
+      for(const input of el("form").querySelectorAll("input"))input.value=data.sizes?.[date]?.[input.name]||"";
       for (const [day, v] of Object.entries(data.sizes || {})
         .sort()
         .reverse()) {
@@ -306,7 +320,7 @@
           v.Chest +
           " · Hips " +
           v.Hips +
-          " cm ";
+          " cm "+["Upper arm","Thigh","Calf"].filter(k=>v[k]).map(k=>k+" "+v[k]+" cm").join(" · ");
         let b = document.createElement("button");
         b.textContent = "Remove";
         b.onclick = () => {
@@ -344,12 +358,32 @@
           }
         };
     }
-    if (tab === 5) dispose = mountReel(body, note, valid);
+    if (tab === 5) {
+      const month=date.slice(0,7);
+      const stop=mountReel(body,note,valid,{month,...Journey.summary(rows.filter(r=>r.date.startsWith(month)&&r.date<=date))});
+      const strip=document.createElement("details");
+      strip.innerHTML='<summary>Transformation timeline · Choose photos</summary><p>In selection order. Photos stay in this view only.</p><input aria-label="Timeline photos" type=file multiple accept="image/*"><input aria-label="Timeline position" type=range min=0 max=0 value=0><output></output><img alt="Selected progress photo">';
+      body.append(strip);
+      const [files,slider]=strip.querySelectorAll("input"),image=strip.querySelector("img");
+      let url;
+      slider.oninput=()=>{
+        if(url)URL.revokeObjectURL(url);
+        image.removeAttribute("src");
+        const f=files.files[+slider.value];
+        if(f&&f.type.startsWith("image/"))image.src=url=URL.createObjectURL(f);
+        strip.querySelector("output").textContent=f?(+slider.value+1)+" of "+files.files.length:"";
+      };
+      files.onchange=()=>{slider.max=Math.max(0,files.files.length-1);slider.value=0;slider.oninput()};
+      dispose=()=>{if(url)URL.revokeObjectURL(url);stop?.()};
+    }
     if (tab === 6) {
       body.innerHTML =
-        "<p>Sets by primary muscle group over the last seven days. Drag to rotate.</p><div id=muscles></div>" +
-        Object.entries(week.byMuscle)
-          .map(([k, v]) => "<article>" + esc(k) + " · " + v + " sets</article>")
+        "<p>Last 7 days · Each set counts toward every primary region. Drag to rotate.</p><p>Grey 0 · Mint 1–3 · Gold 4–7 · Orange 8+ sets</p><div id=muscles></div>" +
+        ["Chest","Back","Shoulders","Arms","Core","Glutes","Legs"].map(k=> {
+            const count=week.byMuscle[k]||0;
+            const demos=BMDemo.names.filter(n=>C.regions(n).includes(k)).slice(0,4);
+            return '<details><summary>'+k+' · '+count+(count===1?' set':' sets')+'</summary>'+demos.map(n=>'<article>'+esc(n)+BMDemo.html(n)+'</article>').join("")+'</details>';
+          })
           .join("");
       try {
         const map = await import("/muscles.js");

@@ -101,6 +101,9 @@ w.sessionStorage.setItem(
     JSON.parse(calls.at(-1)[1].body).context_uri,
     "spotify:playlist:" + id,
   );
+  const mood=q('[aria-label="Beast playlist"]');
+  mood.value=id;mood.onchange();
+  assert.equal(w.db.spotifyStages.Beast,id);
   w.document.querySelector("#spotify-disconnect").click();
   assert.equal(q("strong"), null);
   stop();

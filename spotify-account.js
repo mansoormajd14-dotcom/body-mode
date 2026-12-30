@@ -58,15 +58,27 @@ window.mountSoundtrack=host=>{
  q('output').textContent=notice.textContent||el('sp-device-note').textContent
  const stages=q('.stages');stages.replaceChildren()
  const pins=db.spotifyStages??={}
- for(const label of ['Warm-up','Working sets','Cooldown']){
+ const extra=document.createElement('details'),title=document.createElement('summary')
+ title.textContent='Workout playlists · Mood & Gym DJ';extra.append(title)
+ for(const label of ['Warm-up','Working sets','Cooldown','Upper body','Lower body','Full body','Beast','Recovery','Quick','Comeback']){
  const choice=document.createElement('select');choice.setAttribute('aria-label',label+' playlist')
  choice.add(new Option('Choose playlist',''))
  for(const row of allLists())choice.add(new Option(row.name,row.id))
  const start=control(label,()=>{if(valid(choice.value))command('play',{context_uri:'spotify:playlist:'+choice.value})})
  choice.value=pins[label]||'';start.disabled=!choice.value
  choice.onchange=()=>{pins[label]=choice.value;start.disabled=!choice.value;save()}
- stages.append(start,choice)
+ const group=label==='Warm-up'||label==='Working sets'||label==='Cooldown'?stages:extra
+ group.append(start,choice)
+ if(group===extra){
+   const share=control('Share '+label,async()=>{
+     if(!valid(choice.value))return
+     const url='https://open.spotify.com/playlist/'+choice.value
+     try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);q('output').textContent='Playlist link copied.'}}catch(e){if(e.name!=='AbortError')q('output').textContent='Unable to share.'}
+   })
+   group.append(share)
  }
+ }
+ stages.append(extra)
  }
  q('select').onchange=e=>{devices.value=e.target.value;devices.onchange()}
  q('.scan').onclick=async()=>{await scan();refresh()}

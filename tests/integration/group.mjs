@@ -36,9 +36,11 @@ try {
   await login(a);
   const room = await rpc("create", null, null, 7),
     invite = (await rpc("view", room)).invite;
+  const pick=track=>db.query("select public.bm_team_pick($1,$2)",[room,track]);
   await login(b);
   await assert.rejects(db.query("select * from public.bm_squad_members"));
   await rpc("join", null, invite);
+  await assert.rejects(pick("a".repeat(22)));
   await assert.rejects(rpc("view", room));
   await login(a);
   const alias = (await rpc("view", room)).members.find((m) => !m.me).alias;
@@ -46,6 +48,14 @@ try {
   await login(b);
   let team = await rpc("score", room, null, 4);
   assert.equal(team.invite, null);
+  await assert.rejects(pick("https://example.com"));
+  await pick("a".repeat(22));
+  assert.equal((await rpc("view",room)).members.find(m=>m.me).track,"a".repeat(22));
+  await pick(null);
+  assert.equal((await rpc("view",room)).members.find(m=>m.me).track,null);
+  assert.equal(team.streak,0);
+  assert.equal((await rpc("checkin",room)).streak,1);
+  assert.equal((await rpc("checkin",room)).streak,1);
   assert.equal(team.members.find((m) => m.me).days, 4);
   const mine = team.members.find((m) => !m.me).alias;
   assert.equal(
@@ -59,6 +69,7 @@ try {
   await login(a);
   assert.ok((await rpc("event", room, null, 2)).event);
   await login(c);
+  await assert.rejects(rpc("checkin",room));
   await assert.rejects(rpc("view", room));
   await assert.rejects(rpc("accept", room, alias));
   await login(a);

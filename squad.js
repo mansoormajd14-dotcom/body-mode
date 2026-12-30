@@ -164,6 +164,20 @@
         partner,
       );
     click("Clear partner session", () => session.replaceChildren(), partner);
+    const match=add("details","");
+    add("summary","1v1 · Training days this week",match);
+    add("p","Compare the last seven days with a friend on this device. Their score is not saved.",match);
+    const other=add("input","",match);other.type="number";other.min=0;other.max=7;other.required=true;other.placeholder="Friend’s days (0–7)";
+    const result=add("output","",match);
+    click("Compare",()=>{if(other.reportValidity())result.textContent=days+" vs "+other.value+" · "+(days===+other.value?"Draw":days>+other.value?"You lead":"Friend leads")},match);
+    const send=add("details","");
+    add("summary","Send a workout · Spot me",send);
+    for(const item of data.gym?.templates||[]){
+      const routine=item.ids.map(i=>BMDemo.names[i]).join(" → ");
+      add("p",routine,send);click("Share this routine",()=>share("Body Mode · "+routine),send);
+    }
+    if(!data.gym?.templates?.length)add("p","Save a Smart workout template to share it here.",send);
+    click("Ask a partner to spot me",()=>share("Can you spot me for my next set? Please confirm before I start."),send);
     if (!window.BodyModeSquadsEnabled) {
       add("p", "Private squads are not enabled on this build.");
       return;
@@ -217,6 +231,30 @@
         "Group goal · " + total + " / " + team.goal + " training days",
         panel,
       );
+      if(Number.isInteger(team.streak)){
+        add("p","Team streak · "+team.streak+" days. One check-in from anyone each UTC day keeps it going.",panel);
+        if(!team.checked)click("Check in for the team",()=>view(t,"checkin"),panel);
+      }
+      const dj=add("details","",panel);
+      add("summary","Gym DJ · Team picks",dj);
+      add("p","Share one Spotify track with this group. A new pick replaces yours. Open tracks individually in Spotify.",dj);
+      for(const m of team.members.filter(m=>m.accepted&&/^[a-zA-Z0-9]{22}$/.test(m.track||""))){
+        const link=add("a",(m.me?"Your":m.alias.slice(0,6)+"’s")+" track ↗",add("p","",dj));
+        link.href="https://open.spotify.com/track/"+m.track;link.target="_blank";link.rel="noopener noreferrer";
+      }
+      const url=add("input","",dj);url.placeholder="https://open.spotify.com/track/…";url.maxLength=400;
+      async function publish(track){
+        const res=await authClient.rpc("bm_team_pick",{room_id:t.room,track});
+        if(!valid())return;
+        if(res.error)throw Error("Could not update your pick.");
+        await view(t);
+      }
+      click("Share track with squad",()=>{
+        const match=url.value.trim().match(/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})(?:\?.*)?$/);
+        if(!match)return note("Paste a Spotify track link.");
+        return publish(match[1]);
+      },dj);
+      click("Remove my pick",()=>publish(null),dj);
       if (team.event)
         add("p", "Meetup · " + new Date(team.event).toLocaleString(), panel);
       if (t.owner)
