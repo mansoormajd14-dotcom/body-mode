@@ -531,3 +531,9 @@ body.bm-day .bm-pulse :is(input, select) {
 .bm-pulse .stages details{grid-column:1/-1}
 .bm-pulse .stages details select{max-width:100%}
 .bm-pulse #muscles canvas{max-width:100%;height:auto!important}
+
+.bm-pulse .set-progress{display:grid;gap:10px;margin:12px 0}
+.bm-pulse .set-progress progress{width:100%;accent-color:var(--brand)}
+.bm-pulse #prepList label{display:flex;align-items:center;gap:10px;min-height:38px}
+.bm-pulse #prepList input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand)}
+.bm-pulse #prepList label:has(:checked){text-decoration:line-through;opacity:.72}

@@ -97,13 +97,37 @@
     const prep=fuel.prep??=[];
     function prepList(){
       const host=el("#prepList");host.replaceChildren();
-      prep.forEach(([i,count],j)=>{
-        const dish=dishes[i];text(host,count+" × "+dish.name+" · "+count*dish.grams+" g total");
+      const batches=[];
+      prep.forEach(([i,count,grams],j)=>{
+        const dish=dishes[i], size=grams||dish.grams;
+        const serving={...dish,grams:size,...totals([dish],dish.grams/size)};
+        batches.push(totals([dish],dish.grams/(size*count)));
+        text(host,count+" × "+dish.name+" · "+size+" g each · "+count*size+" g total");
+        btn(host,"Review one portion · "+serving.calories+" kcal",()=>fill(serving));
         btn(host,"Remove "+dish.name,()=>{prep.splice(j,1);persist();prepList()});
       });
-      if(prep.length)text(host,"Shopping list · "+[...new Set(prep.flatMap(([i])=>dishes[i].ingredients.split(", ")))].join(", "));
+      const ingredients=[...new Set(prep.flatMap(([i])=>dishes[i].ingredients.split(", ")))];
+      const checked=fuel.purchased??={};
+      for(const item of Object.keys(checked))if(!ingredients.includes(item))delete checked[item];
+      if(!prep.length)return;
+      const total=totals(batches);
+      text(host,"Batch estimate · "+total.calories+" kcal · "+total.protein+" g protein · "+total.carbs+" g carbs · "+total.fat+" g fat");
+      const heading=text(host,"");
+      const update=()=>heading.textContent="Shopping list · "+ingredients.filter(item=>checked[item]).length+" / "+ingredients.length;
+      update();
+      for(const item of ingredients){
+        const label=document.createElement("label"),box=document.createElement("input");
+        box.type="checkbox";box.checked=!!checked[item];
+        box.onchange=()=>{checked[item]=box.checked;update();persist()};
+        label.append(box," "+item);host.append(label);
+      }
     }
-    el("#prep").onclick=()=>{const n=el("#batch");if(n.value&&n.reportValidity()){prep.push([+menu.value,+n.value]);prepList();persist()}};
+    el("#prep").onclick=()=>{
+      const n=el("#batch");
+      if(!n.value||!portion.value)return note("Enter servings and portion weight.");
+      if(!n.reportValidity()||!portion.reportValidity())return;
+      prep.push([+menu.value,+n.value,+portion.value]);prepList();persist();
+    };
     prepList();
     function schedule(){
       const host=el("#fasting");host.replaceChildren();

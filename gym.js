@@ -191,10 +191,41 @@
           ? "Skip · " + clock(Math.ceil((rest - Date.now()) / 1000))
           : "Start rest";
     };
+    const extraRest=document.createElement("button");
+    extraRest.textContent="+15 s";
+    extraRest.setAttribute("aria-label","Add 15 seconds of rest");
+    extraRest.onclick=()=>{rest=Math.max(rest,Date.now())+15000;tick();checkpoint()};
+    el("#rest").after(extraRest);
+    const tracker=document.createElement("article");
+    tracker.className="set-progress";
+    tracker.innerHTML='<strong></strong><progress aria-label="Planned sets completed"></progress><button>Next unfinished move →</button>';
+    el("#session").before(tracker);
+    const target=()=>Math.max(1,Math.min(10,Math.floor(+el("#setGoal").value||1)));
+    function progress(){
+      const goal=target(),total=goal*moves.length;
+      const done=moves.reduce((n,id)=>n+Math.min(goal,counts[id]||0),0);
+      tracker.querySelector("strong").textContent=done+" / "+total+" planned sets";
+      const bar=tracker.querySelector("progress");
+      bar.max=total||1;bar.value=done;
+      tracker.querySelector("button").disabled=done===total;
+    }
+    tracker.querySelector("button").onclick=()=>{
+      for(let step=1;step<=moves.length;step++){
+        const i=(active+step)%moves.length;
+        if((counts[moves[i]]||0)<target()){show(i);break;}
+      }
+    };
+    function checkpoint(){
+      if(!valid()||!log.length)return;
+      settings.resume={session,date,started,rest,active,ids:moves.slice(),gear:mode.value,
+        method:el("#method").selectedIndex,goal:target(),delay:el("#delay").value,
+        time:form.elements.time.value,mode:el("#energy").value,original:original?.slice()};
+      persist();
+    }
     const timer = setInterval(tick, 1000);
     el("#rest").onclick = () => {
       rest = rest > Date.now() ? 0 : Date.now() + 1000 * +el("#delay").value;
-      tick();
+      tick();checkpoint();
     };
     const calc = () => {
       el("#plates").textContent = plates(
@@ -215,7 +246,7 @@
       show(active);
     };
     function show(i) {
-      active = i;
+      active = i;checkpoint();
       const cards = [...el("#session").children];
       cards.forEach((a, j) => {
         a.classList.toggle("current", i === j);
@@ -294,6 +325,8 @@
       Silent:[null,60,"No sounds or vibration"]
     };
     controls.innerHTML = '<label>Today’s mode<select id=energy>'+Object.keys(presets).map(n=>'<option>'+n+'</option>').join("")+'</select></label><p id=intent></p><label>Target sets per move<input type=number id=setGoal min=1 max=10 value=3></label><details><summary>Gym profiles & session rescue</summary><input id=profileName aria-label="Gym name" maxlength=35 placeholder="Gym name"><button id=storeGym>Save current equipment & moves</button><div id=profiles></div><label>Minutes left<input type=number id=remaining min=1 max=120 value=10></label><button id=rescue>Shorten remaining workout</button><button id=restore hidden>Restore full list</button><p id=rescueNote></p></details>';
+    el("#setGoal").onchange=()=>{el("#setGoal").value=target();progress();checkpoint()};
+    el("#delay").onchange=checkpoint;
     const profiles=settings.profiles??=[];
     function drawProfiles(){
       el("#profiles").replaceChildren();
@@ -341,6 +374,7 @@
       el("#setGoal").value=key==="Comeback"?1:key==="Recovery"||key==="Quick"?2:3;
       if(limit)shorten(limit);
       else if(original)el("#restore").click();
+      progress();checkpoint();
     }
     if(data.todayMode?.date===date && Object.hasOwn(presets,data.todayMode.mode))
       el("#energy").value=data.todayMode.mode;
@@ -387,6 +421,7 @@
           !confirm("Start a new session? Saved sets stay in your history."))
       )
         return false;
+      if(log.length && settings.resume?.session===session)delete settings.resume;
       mode.value = g;
       settings.equipment = g;
       persist();
@@ -412,6 +447,7 @@
       if (!busy) render();
     };
     function render() {
+      progress();checkpoint();
       stop3d?.();
       stop3d = null;
       renderId++;
@@ -569,7 +605,17 @@
           const f = document.createElement("form");
           f.innerHTML =
             "<label>Reps<input type=number name=reps min=1 max=999 required></label><label>Weight in kg<input type=number name=kg min=0 max=1000 step=any required></label><button>Save set</button>";
-          f.elements.kg.value = last?.weight_kg || 0;
+          const previous=rows.find(row=>row.exercise_name===name);
+          f.elements.kg.value = previous?.weight_kg || 0;
+          if(previous){
+            const repeat=document.createElement("button");
+            repeat.type="button";repeat.textContent="Copy last · "+previous.reps+" × "+previous.weight_kg+" kg";
+            repeat.onclick=()=>{f.elements.reps.value=previous.reps;f.elements.kg.value=previous.weight_kg};
+            f.append(repeat);
+          }
+          const cancel=document.createElement("button");
+          cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>{if(!busy)f.remove()};
+          f.append(cancel);
           card.append(f);
           f.onsubmit = async (e) => {
             e.preventDefault();
@@ -604,6 +650,7 @@
               else if(j===moves.length-1)note("Last exercise · finish with control.");
               log.push(r);
               counts[id] = (counts[id] || 0) + 1;
+              progress();checkpoint();
               q(".summary").textContent =
                 (pr ? "★ Personal best! · " : "") +
                 "Set " +
@@ -620,7 +667,7 @@
                 (method === 1 && j % 2 === 0 && other < moves.length)
                   ? 0
                   : Date.now() + 1000 * +el("#delay").value;
-              tick();
+              tick();checkpoint();
               busy = false;
               if (method === 1 && other < moves.length) show(other);
               if (method === 2 && kg > 0) {
@@ -651,6 +698,7 @@
         " sets · " +
         el("#volume").textContent +
         " kg lifted";
+      delete settings.resume;
       log = [];
       start(moves, mode.value);
       el("#recap").scrollIntoView({ block: "nearest" });
@@ -676,7 +724,35 @@
     musicLog.lastChild.onclick=()=>{if(confirm("Clear your local song counts?")){songs.length=0;persist();ranking()}};
     ranking();
     saved();
-    if (data.quick) {
+    const resume=settings.resume;
+    const history=resume?.date===date && resume.session ? rows.filter(r=>r.session_id===resume.session) : [];
+    if(history.length && data.quick){
+      if(confirm("Start a quick session instead of resuming? Your logged sets stay in history.")){
+        delete settings.resume;
+      }else delete data.quick;
+    }
+    if(history.length && gear[resume.gear] && resume.ids?.length &&
+       resume.ids.every(id=>gear[resume.gear].includes(id)) && !data.quick){
+      form.elements.time.value=resume.time;
+      el("#method").selectedIndex=resume.method;
+      el("#energy").value="Normal";
+      start(resume.ids,resume.gear);
+      session=resume.session;started=resume.started;rest=resume.rest;
+      active=Math.min(resume.active,moves.length-1);
+      log=history.slice().reverse();
+      for(const row of log){
+        const id=names.indexOf(row.exercise_name);
+        counts[id]=Math.max(counts[id]||0,+row.set_number||1);
+      }
+      original=resume.original;
+      el("#restore").hidden=!original;
+      el("#energy").value=resume.mode;
+      body.dataset.energy=resume.mode;
+      musicLog.hidden=el("#soundtrack").hidden=resume.mode==="Silent";
+      el("#setGoal").value=resume.goal;el("#delay").value=resume.delay;
+      el("#intent").textContent="Resumed today’s workout · "+log.length+" saved sets";
+      tick();render();
+    } else if (data.quick) {
       form.elements.time.value = String(data.quick);
       delete data.quick;
       mode.value = "home";

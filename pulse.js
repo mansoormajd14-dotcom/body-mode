@@ -143,7 +143,7 @@
           const part = ok(
             await authClient
               .from("workout_sets")
-              .select("exercise_name,reps,weight_kg,completed_at,id")
+              .select("exercise_name,reps,weight_kg,completed_at,id,session_id,set_number")
               .eq("user_id", owner)
               .order("completed_at", { ascending: false })
               .order("id", { ascending: false })
@@ -242,6 +242,29 @@
             "</p>"
           );
         }).join("");
+    }
+    if (tab === 2) {
+      const prior=C.report(rows,C.day(date,-7));
+      const compare=document.createElement("article");
+      compare.className="set-progress";
+      compare.innerHTML='<strong>Weekly training goal</strong><label>Days per week<select id=weeklyDays></select></label><progress aria-label="Training day progress"></progress><output></output><strong>Compared with the previous 7 days</strong>';
+      const select=compare.querySelector("select");
+      for(let n=1;n<=7;n++)select.add(new Option(String(n),String(n)));
+      select.value=String(data.weeklyDays||3);
+      function updateGoal(){
+        const goal=+select.value,bar=compare.querySelector("progress");
+        bar.max=goal;bar.value=Math.min(goal,week.days);
+        compare.querySelector("output").textContent=week.days+" / "+goal+" days · "+
+          (week.days>=goal?"Goal reached":(goal-week.days)+" remaining");
+      }
+      select.onchange=()=>{data.weeklyDays=+select.value;persist();updateGoal()};
+      updateGoal();
+      for(const [key,label] of [["days","Training days"],["sets","Sets"],["volume","Kg lifted"]]){
+        const line=document.createElement("div"),delta=week[key]-prior[key];
+        line.textContent=label+" · "+prior[key].toLocaleString()+" → "+week[key].toLocaleString()+" ("+(delta>0?"+":"")+delta.toLocaleString()+")";
+        compare.append(line);
+      }
+      body.querySelector(".pulse-stat").after(compare);
     }
     if (tab === 3) {
       const challenge = data.challenge;

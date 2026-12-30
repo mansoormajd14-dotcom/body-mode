@@ -117,7 +117,11 @@ const el = (s) => w.document.querySelector(s),
     assert.ok(el("dialog section").textContent.length > 20);
   }
   await click("nav button:nth-child(13)");
+  let prompted=false;
+  w.confirm=message=>{prompted=message.includes("quick session");return true};
   await click(".brief-grid+ h3+div button");
+  assert.equal(prompted,true);
+  assert.equal(w.db.pulse.gym.resume,undefined);
   assert.equal(el("[name=time]").value, "5");
   assert.equal(w.document.querySelectorAll("video").length, 1);
   await click("nav button:nth-child(13)");
