@@ -168,6 +168,7 @@
         }
       }
     }
+    body.replaceChildren();
     const week = C.report(rows, date);
     if (tab === 12)
       mountDay({ body, data, rows, date, persist, open, labels, note });

@@ -24,6 +24,7 @@ q("#restore").click();assert.equal(w.document.querySelectorAll(".gym-card").leng
 await w.openPulse(1);q("#prep").click();assert.match(q("#prepList").textContent,/rice/);q("#ramadan").click();assert.equal(w.document.querySelectorAll("#fasting input").length,3);
 q("#suggest").click();assert.ok(q("#remainingMeals button"));
 for(const i of [2,3,4,5,7,8,9,10,11,12])await w.openPulse(i);
+assert.ok(!q("dialog").textContent.includes("Loading your training log"));
 q(".brief + details button:nth-of-type(6)").click();await wait();
 assert.equal(q("#energy").value,"Silent");assert.ok(q("#soundtrack").hidden);
 choose("#energy","Normal");
