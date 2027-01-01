@@ -82,6 +82,15 @@ for(const native of [false,true]){
  w.BMDemo={names:[],html:()=>''};
  w.GymTools={focus:()=>'',alternatives:()=>[]};
  run("member={id:'demo'};access={beginner:true};d=plan().findIndex(Boolean);x=0;state.logs[[d,x,0]]={done:true,reps:9,kg:22.5,day:d};go(1)");
+ const estimates=run('workoutRemaining({exercises:[{sets:3,rest:60}]},d)');
+ assert.equal(estimates.left,2);
+ assert.equal(estimates.minutes,3);
+ const interrupted=run('d');
+ run('choose((d+1)%7);go(0)');
+ clickInline(doc.querySelector('.unfinished-days button'));
+ assert.equal(run('d'),interrupted);
+ assert.equal(run('page'),1);
+ assert.equal(run('x'),0);
  const second=doc.querySelectorAll('#record1 input');
  second[0].value='7';
  second[0].dispatchEvent(new w.Event('input'));

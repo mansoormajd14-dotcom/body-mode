@@ -1505,6 +1505,43 @@ function changeExercise(id){
  until=0;save();render()
 }
 function move(i){x=i;go(1)}
+function workoutRemaining(session,day){
+ let first=-1,left=0,logged=0,seconds=0,lastRest=0;
+ session.exercises.forEach((exercise,i)=>{
+  for(let j=0;j<exercise.sets;j++){
+   if(state.logs[[day,i,j]]?.done){logged++;continue}
+   if(first<0)first=i;
+   left++;
+   lastRest=Math.max(0,Number(exercise.rest)||0);
+   seconds+=40+lastRest
+  }
+ });
+ const rest=day===d?Math.max(0,(until-Date.now())/1000):0;
+ return {first,left,logged,minutes:left?Math.ceil((seconds-lastRest+rest)/60):0}
+}
+function resumeDay(day){
+ const session=plan()[day];
+ if(!session)return;
+ const remaining=workoutRemaining(session,day);
+ if(remaining.first<0)return;
+ if(d!==day)until=0;
+ d=day;move(remaining.first)
+}
+function unfinishedDays(week){
+ const rows=[];
+ week.forEach((session,day)=>{
+  if(!session||day===d)return;
+  const pending=workoutRemaining(session,day);
+  if(!pending.logged||!pending.left)return;
+  rows.push('<button class="outline jump-open" onclick="resumeDay('+day+')">Resume '+days[day]+' · '+pending.left+(pending.left===1?' set left · ~':' sets left · ~')+pending.minutes+' min →</button>')
+ });
+ return rows.length?'<section class="panel unfinished-days"><small>In progress this week</small>'+rows.join('')+'</section>':''
+}
+function timeLeft(session,day){
+ const remaining=workoutRemaining(session,day);
+ if(!remaining.left)return '<p class="accent">All sets complete ✓</p>';
+ return '<details class="time-left"><summary>About '+remaining.minutes+' min left · '+remaining.left+(remaining.left===1?' set':' sets')+'</summary><p>Estimate at opening based on 40 seconds per unfinished set, planned rests between sets and any current rest. Setup time varies.</p></details>'
+}
 function render(){
  document.body.dataset.screen=routes[page];
  drawPage();
@@ -1562,7 +1599,7 @@ function drawPage(){
  const e=list[x],locked=Object.entries(state.logs).some(([k,v])=>k.startsWith(d+','+x+',')&&v.done);
  main.innerHTML=`<div class=line><h2>${days[d]} · <span class=accent>${title(s)}</span></h2><button class=outline onclick="go(0)">All exercises</button></div><div class=bar><div style="width:${done/total*100}%"></div></div>${done} of ${total} sets complete
  <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1>${GymTools.focus(BMDemo.names.indexOf(e.name))}<p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
- <div id="past-sets"></div>
+ ${timeLeft(s,d)}<div id="past-sets"></div>
  ${locked?'<p class=muted>Swap before logging your first set.</p>':swapPanel(s,x)}
  ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>${!l.done&&!pending&&previousSet(j)?'<button class="copy-set outline" onclick="copySet('+j+')">Use last set · Fill empty fields for set '+(j+1)+'</button>':''}`}).join('')}
  <div class="rest-strip section"><strong id=timer role=timer class=accent></strong><button class=outline onclick="extendRest()">+15 s</button><button id=skip-rest class=outline onclick="startRest(0)">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>
@@ -1570,11 +1607,12 @@ function drawPage(){
  document.getElementById('past-sets').innerHTML=historyCard(e.name);clock();return
  }
  let next=(d+[1,2,3,4,5,6,7].find(j=>week[(d+j)%7]))%7;
- const resume=list.findIndex((e,i)=>Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).some(v=>!v));
+ const resume=s?workoutRemaining(s,d).first:-1;
  main.innerHTML=`<div class=line><h2>${fields.split[1][p.split]} <span class=accent>· ${p.days} days</span></h2><button class=outline onclick="go(2)">Edit plan ↗</button></div>
  ${week.find(Boolean).type==='full'&&!['auto','full_body'].includes(p.split)?'<p class=notice>Full body covers all muscle groups in your available days.</p>':''}
  <div class=tools><button onclick="go(10)">Exercise library ↗</button><button onclick="go(16)">Rest timer ◷</button></div><div class=week>${week.map((a,i)=>`<button class="day ${a?'':'off'} ${i===d?'chosen':''}" aria-pressed="${i===d}" onclick="choose(${i})"><small>${days[i].slice(0,3)} ${complete(a,i)?'✓':''}</small>${title(a)}</button>`).join('')}</div>
  <div class=hero>${art()}<small>${days[d]} &nbsp; / &nbsp; ${s?fields.goal[1][p.goal]:'Recovery'}</small><h1>${s?title(s):'Rest day'}</h1><p>${s?list.length+' exercises &nbsp; · &nbsp; '+total+' sets &nbsp; · &nbsp; '+fields.location[1][s.location]:'Next up · '+days[next]+' · '+title(week[next])}</p><button class=primary onclick="${s?'move('+Math.max(0,resume)+')':'choose('+next+')'}">${s?(done===total?'Review workout':done?'Resume workout':'Start workout'):'Next workout'} &nbsp; →</button></div>
+ ${s?timeLeft(s,d):''}${unfinishedDays(week)}
  ${s?`<div class="line section"><h2>Training exercises</h2><span class=muted>${done} / ${total} sets complete</span></div><p class=notice>${s.guidance}</p><div class=box>${list.map((e,i)=>`<details><summary class=row><small>${Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).every(Boolean)?'✓':'0'+(i+1)}</small><b>${e.name}</b><span>${e.sets} × ${e.reps} reps</span><span>${e.rest} s rest</span><i>+</i></summary><div class=cue>${GymTools.focus(BMDemo.names.indexOf(e.name))}${e.instructions} <div>${BMDemo.html(e.name)}</div><button onclick="move(${i})">Swap or log sets →</button></div></details>`).join('')}</div>`:'<p class=notice>Take a break from lifting. A comfortable walk or light mobility is optional.</p>'}`
 }
   const dietMeals = {

@@ -131,3 +131,8 @@ header nav #music-shortcut[aria-pressed=true]{background:#ffda86;color:#181309;b
  .workspace .foodline{grid-template-columns:minmax(0,1fr) 75px 44px;gap:6px}
  .preferences #motion-toggle{min-width:40px;min-height:44px}
 }
+.time-left{margin:12px 0;color:#b4e7ce;font-variant-numeric:tabular-nums}
+.time-left summary{display:list-item;cursor:pointer;min-height:44px;padding:12px 0;font-weight:700}
+.time-left p{font-size:14px;color:#cac9c0;line-height:1.5}
+.unfinished-days{margin-block:14px}
+.unfinished-days .jump-open{text-align:start;line-height:1.4}

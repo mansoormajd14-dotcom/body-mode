@@ -152,6 +152,7 @@ connect.onclick=async()=>{
  try{
  if(!client_id)throw Error('Spotify configuration is missing. Reload Body Mode and try again.');
  status.textContent='Opening Spotify…';
+ sessionStorage.removeItem('bm.spotify.callback');
  const account=studio?.owner||(await auth?.getUser())?.data?.user?.id;
  if(!account||(!studio&&account!==member?.id))throw Error('Sign in to Body Mode again, then reconnect Spotify.');
  owner=account;
@@ -275,15 +276,18 @@ el('sp-more').onclick=loadPage;el('spotify-more').onclick=()=>{pick=null;loadPag
 el('sp-show').onclick=()=>{window.openSpotifyDock();sync()};
 el('sp-pick').onclick=()=>{if(pick&&songs.length)picker.showModal();else openList(null)};
 window.browseSpotify=el('sp-browse').onclick=()=>openList(null);
-const query=new URLSearchParams(sessionStorage.getItem('bm.spotify.callback')||'');sessionStorage.removeItem('bm.spotify.callback');
+const query=new URLSearchParams(sessionStorage.getItem('bm.spotify.callback')||'');
 try{
  owner=studio?.owner||(await auth.getUser()).data?.user?.id;
  if(!owner){status.textContent='Sign in to Body Mode to connect Spotify.';return}
  const saved=JSON.parse(sessionStorage.getItem(savedKey)||'null');
  if(query.has('code')||query.has('error')){
- const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');sessionStorage.removeItem(pendingKey);
- if(!pending||pending.state!==query.get('state')||pending.owner!==owner||Date.now()-pending.started>600000)throw Error('Spotify sign-in expired. Please reconnect.');
- if(query.has('error'))throw Error('Spotify authorization was declined.');
+ const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');
+ sessionStorage.removeItem('bm.spotify.callback');
+ if(!pending||!pending.state||pending.state!==query.get('state')||pending.owner!==owner||!Number.isFinite(pending.started)||Date.now()<pending.started||Date.now()-pending.started>600000)throw Error('Spotify sign-in expired. Please reconnect.');
+ sessionStorage.removeItem(pendingKey);
+ if(query.has('error'))throw Error('Spotify authorization was declined. Tap Connect Spotify to try again.');
+ if(!query.get('code'))throw Error('Spotify did not return a sign-in code. Please reconnect.');
  const ver=epoch;const sessionData=await exchange({grant_type:'authorization_code',code:query.get('code'),redirect_uri,code_verifier:pending.verifier});
  if(epoch!==ver||sessionData.owner!==owner)return;storeSession(sessionData)
  }else if(saved?.owner===owner&&saved.token)session=saved;

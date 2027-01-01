@@ -1,5 +1,28 @@
-<!doctype html><meta charset=utf-8><title>Spotify · Body Mode</title><body style="background:#10100f;color:#ffe09a;font:18px Arial;padding:30px">Returning to Body Mode…<script>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Spotify · Body Mode</title>
+<body style="background:#10100f;color:#ffe09a;font:18px system-ui;padding:30px">
+<p id="message">Returning to Body Mode…</p>
+<a id="return" hidden style="color:inherit;padding:12px 0">Return to Body Mode</a>
+<script>
 const params=new URLSearchParams(location.search);
-if(params.has('code')||params.has('error'))sessionStorage.setItem('bm.spotify.callback',location.search);
-location.replace(navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html#music':'/#music')
+const state=params.get('state')||'';
+if(/^ios1\.[a-f0-9]{64}$/.test(state)&&(params.has('code')||params.has('error'))){
+ // The system browser and the original app do not share session storage.
+ const result=new URLSearchParams({state});
+ const field=params.has('error')?'error':'code';
+ result.set(field,params.get(field));
+ const link=document.getElementById('return');
+ link.href='net.bodymode.app.spotify://return?'+result;
+ link.hidden=false;
+ history.replaceState(null,'','/music.html');
+ location.replace(link.href);
+}else{
+ try{
+  if(params.has('code')||params.has('error'))sessionStorage.setItem('bm.spotify.callback',location.search);
+  location.replace(navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html#music':'/#music');
+ }catch{
+  document.getElementById('message').textContent='Allow website storage, then reconnect Spotify from Music.';
+  const link=document.getElementById('return');link.href='/#music';link.hidden=false;
+ }
+}
 </script>
