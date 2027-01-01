@@ -151,10 +151,11 @@ html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
   <path d="M286 62 150 279h91l-15 171 137-228h-95z" fill="#e8bc50"/>
 </svg><span>BODY <strong>MODE</strong></span></div><button id="menu" aria-label="Menu" aria-controls="bm-menu" aria-expanded="false" onclick="setMenu(!document.body.classList.contains('open'))">Menu ☰</button><div class="links"></div><button id=music-shortcut onclick="go(8)" aria-label="Choose music" hidden>♫ Music</button><div class=local>Local</div></nav></header><div class="workspace"><aside id="bm-menu"></aside><div class=content-area><main></main><section id="music-hub" hidden>
 <div class=lead><h2 class=accent>Workout music</h2><p>Choose something to play, then return to your workout. Your player stays on screen.</p></div>
-<section id="spotify-account" class="panel music-start">
+<div id="music-guest" class="panel" hidden><p>Play files from your device or sign in to connect Spotify.</p><div class=tools><button onclick="go(17)">Sign in</button><button onclick="go(15)">Home</button></div></div>
+<div id="music-account-tools" hidden><section id="spotify-account" class="panel music-start">
 <small>Spotify Connect</small><h2 id="spotify-account-title">Your library</h2>
 <p id="sp-description">Sign in to choose songs from your playlists here. Full playback uses your Spotify Premium device.</p>
-<div class="tools"><button id="spotify-connect" class="primary" disabled>Connect Spotify</button><button id="spotify-disconnect" hidden>Disconnect Spotify</button><button id="music-return">Back to workout →</button></div>
+<div class="tools"><button id="spotify-connect" class="primary" disabled>Connect Spotify</button><button id="spotify-disconnect" hidden>Disconnect Spotify</button><button id="music-return">Go back →</button></div>
 <p id="spotify-account-status" role="status"></p>
 <div id="sp-library" hidden><div class="line"><select aria-label="Spotify playback device" id="sp-devices"></select><button class=outline id="sp-rescan">Refresh</button></div><p id=sp-device-note></p>
 <div class=tools><button id="sp-show">Show mini player</button><button id="sp-browse">Choose a song</button></div>
@@ -166,7 +167,7 @@ html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
 <section class=panel><h3>My shortcuts</h3><p>Paste a Spotify link to save it in this browser. Saved playlists appear first in Songs when connected. Preview uses Spotify’s embedded player and may play only a clip.</p>
 <form id=spotify-form><label for=shortcut-name>Shortcut name (optional)</label><input id=shortcut-name maxlength=60 placeholder="My workout playlist" style="margin:8px 0 15px"><label for=spotify-url>Profile, playlist, album or song link</label><div class="line space"><input id=spotify-url placeholder="https://open.spotify.com/…" required><button class=primary>Save</button></div></form>
 <div class=tools><button id=spotify-default>Preview Beast Mode</button></div><p id=spotify-status role=status></p>
-<div id=profile-result></div><div id=saved-music></div></section><section class=panel><h3>Music from your device</h3><input type=file accept="audio/*" multiple onchange="queueFiles(this.files)" aria-label="Choose songs"><div id=queue></div></section></section></div></div><section id=music-dock hidden aria-label="Persistent music player">
+<div id=profile-result></div><div id=saved-music></div></section></div><section class=panel><h3>Music from your device</h3><input type=file accept="audio/*" multiple onchange="queueFiles(this.files)" aria-label="Choose songs"><div id=queue></div></section></section></div></div><section id=music-dock hidden aria-label="Persistent music player">
 <div class=dockbar><button onclick="go(8)" class=accent>♫ Music</button><a id=spotify-open target=_blank rel="noopener noreferrer" hidden>Spotify ↗</a><button id=expand-music hidden>Expand</button><button id=mini-size hidden aria-label="Compact player" aria-pressed="false">⌄</button><button id=music-close aria-label="Close player">✕</button></div>
 <iframe hidden id=spotify-player title="Spotify player" height=80 allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin"></iframe>
 <div id=device-player hidden>
@@ -1441,12 +1442,16 @@ function drawPage(){
  if(list.length&&!list[x])x=0;
  save();
  navigation();
- const musicVisible=!!member&&page===8;
+ const musicVisible=page===8;
+ document.querySelector('#music-account-tools').hidden=!member;
+ document.querySelector('#music-guest').hidden=!!member;
  main.hidden=musicVisible;
  document.querySelector('#music-hub').hidden=!musicVisible;
- document.querySelector('#music-shortcut').hidden=!member;
+ const shortcut=document.querySelector('#music-shortcut');
+ shortcut.hidden=false;
+ shortcut.setAttribute('aria-pressed',String(musicVisible));
  document.body.classList.toggle('guest',!member);
- if(musicVisible){main.replaceChildren();drawQueue();window.refreshMusic?.();return}
+ if(musicVisible){main.replaceChildren();drawQueue();if(member)window.refreshMusic?.();return}
  if(connectedView())return;
  if(page>=4){extra(week);return}
  const completed=Object.values(state.logs).filter(l=>l.done),done=completed.filter(l=>l.day===d).length;
@@ -1616,7 +1621,9 @@ function startRest(sec){db.timerSeconds=sec;until=sec?Date.now()+1000*sec:0;save
 function tick(){const t=document.querySelector('#standalone');if(t){const n=Math.max(0,Math.ceil((until-Date.now())/1000));t.style.setProperty('--remaining',Math.min(1,n/Math.max(1,db.timerSeconds||n))+'turn');t.classList.toggle('counting',n>0);for(const b of main.querySelectorAll('.bm-preset')){const active=n>0&&Number(b.dataset.seconds)===db.timerSeconds;if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active))}t.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}}
 setInterval(tick,250);
 function backup(){save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,p,day:d,current:state},null,2)],{type:'application/json'}));a.download='BodyMode-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function route(){const index=routes.indexOf(location.hash.slice(1));page=index<0?4:index;setMenu(false);render()}
+function route(){const [routeName,plan]=location.hash.slice(1).split('/');
+ if(routeName==='courses')window.courseFromLink(plan);
+ const index=routes.indexOf(routeName);page=index<0?4:index;setMenu(false);render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 window.onpopstate=route;main.innerHTML=lead('Connecting to Body Mode…');boot()
 

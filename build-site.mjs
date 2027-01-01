@@ -33,7 +33,10 @@ if(freeAccess){
    await writeFile(target,"'use strict';window.bodyModeFree=true;\n"+(f==='academy.js'?tools+'\n':'')+await readFile(target,'utf8'));
  }
  for(const [f,route] of Object.entries({'courses.html':'courses','signup.html':'signup','lesson.html':'courses'})){
-   await writeFile(new URL(f,output),`<!doctype html><meta charset=utf-8><script>location.replace((navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html':'/')+'#${route}')</script>`);
+   await writeFile(new URL(f,output),`<!doctype html><meta charset=utf-8><script>location.replace((navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html':'/')+'#${route}'+(function(){
+     const plan=new URLSearchParams(location.search).get('plan');
+     return '${route}'==='courses'&&['beginner','pro','premium'].includes(plan)?'/'+plan:'';
+   })())</script>`);
  }
 }
 

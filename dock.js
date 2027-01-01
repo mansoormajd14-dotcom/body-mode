@@ -31,7 +31,9 @@ window.musicMode=next=>{
 };
 el('music-close').onclick=()=>window.musicMode('off');
 expand.onclick=()=>{if(frame.height==='80'){frame.height='352';expand.textContent='Minimize'}else compact()};
-el('music-return').onclick=()=>{compact();go(1)};
+el('music-return').onclick=()=>{compact();
+ const previous=window.lastMusicPage;
+ go(Number.isInteger(previous)&&previous>=0&&previous<routes.length&&previous!==8?previous:4)};
 function parse(raw){
  let url;try{url=new URL(raw.trim())}catch{return null}
  if(url.origin!=='https://open.spotify.com')return null;

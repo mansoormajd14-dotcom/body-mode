@@ -1,5 +1,5 @@
 {
   "private":true,
-  "scripts":{"test":"cd ../.. && node build-site.mjs && node tests/integration/check.cjs && node tests/integration/spotify.cjs && node tests/integration/preview.cjs && node tests/integration/group.mjs"},
+  "scripts":{"test":"cd ../.. && node build-site.mjs && node tests/integration/mobile.cjs && node tests/integration/check.cjs && node tests/integration/spotify.cjs && node tests/integration/preview.cjs && node tests/integration/group.mjs"},
   "devDependencies":{"jsdom":"26.1.0","@electric-sql/pglite":"0.6.4"}
 }

@@ -180,7 +180,7 @@ function feed(){
 }
 function paymentPage(){
  if(window.bodyModeFree){
-  const levels=lead('Free courses','All three levels are open. Start anywhere and keep your progress.')+'<div class=membership-grid>'+['Beginner','Pro','Premium'].map((name,i)=>panel(name,courseBenefits(i,true)+'<button class=primary onclick="go(11)">Open courses</button>')).join('')+'</div>';
+  const levels=lead('Free courses','All three levels are open. Start anywhere and keep your progress.')+'<div class=membership-grid>'+['Beginner','Pro','Premium'].map((name,i)=>panel(name,courseBenefits(i,true)+'<button class=primary onclick="chooseCourse('+i+')">Open '+name+'</button>')).join('')+'</div>';
   return levels+tools(14,0)
  }
  return lead('Membership','Online checkout is currently unavailable.')+'<div class=membership-grid>'+['beginner','pro','premium'].map((plan,i)=>panel(['Beginner','Pro','Premium'][i],courseBenefits(i,true)+(access[plan]?'<p class=accent>Live course access ✓</p>':''))).join('')+'</div>'+tools(11,14)
@@ -261,7 +261,7 @@ function connectedView(){
  if(page===12){main.innerHTML=paymentPage();return true}
  if(page===9){main.innerHTML=feed();refreshFeed();return true}
  if(page===20){main.innerHTML=lead('Connection','The connected edition needs internet access. Local workout history stays on this device.')+tools(4,14);return true}
- const required=[6,19].includes(page)?'premium':[0,1,2,5,10,16].includes(page)?'beginner':null;
+ const required=page===3?'pro':[6,19].includes(page)?'premium':[0,1,2,5,10,16].includes(page)?'beginner':null;
  if(required&&!access[required]){main.innerHTML=lead('Course access required','Your original Body Mode account needs '+required+' access for this page.')+tools(11,14);return true}
  return false
 }

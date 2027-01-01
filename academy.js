@@ -72,10 +72,21 @@ function workbench(i){
  const logged=Object.values(state.logs).filter(l=>l.done),sessions=new Set(logged.map(l=>l.day)),checks=Object.entries(db.recovery||{}).filter(([date])=>date>=monday()&&date<=today());
  return panel('Your week so far',row('Days with logged sets',sessions.size+' / '+p.days)+row('Completed sets',logged.length)+row('External volume',Math.round(logged.reduce((n,l)=>n+Number(l.reps||0)*Number(l.kg||0),0))+' kg')+row('Recovery check-ins',checks.length)+row('Skill sessions',(db.skills||[]).filter(l=>l.date>=monday()).length)+tools(3,6,19))
 }
+function selectLevel(i){
+ open=i;
+ week=i<0?0:Math.max(0,courses[i].weeks.findIndex((v,j)=>!get(i)[j]?.done));
+ feedback='';
+}
+window.chooseCourse=i=>{
+ if(!Number.isInteger(i)||!courses[i])return;
+ selectLevel(i);
+ go(11);
+};
+window.courseFromLink=plan=>selectLevel(courses.findIndex(c=>c.id===plan));
 function renderCourses(){
  if(open<0){
  main.innerHTML=lead('Courses','Choose a path. Each week combines a short lesson, a practical task and a knowledge check.')+'<div class=coursegrid>'+courses.map(card).join('')+'</div><p class=banner>Course progress and personal notes stay in this browser. '+(window.bodyModeFree?'All levels are free. Sign in to use connected tracking.':'Your current membership determines access.')+'</p>'+tools(12,3);
- main.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{open=+b.dataset.course;week=Math.max(0,courses[open].weeks.findIndex((v,i)=>!get(open)[i]?.done));feedback='';renderCourses();scrollTo(0,0)});return
+ main.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{window.chooseCourse(+b.dataset.course)});return
  }
  const c=courses[open],available=allowed(open),lesson=c.weeks[week],record=get(open)[week]||{};
  main.innerHTML='<div class="line lead"><h2>'+c.name+'</h2><button id=allcourses class=outline>All courses</button></div><details class="panel course-benefits"><summary>What you’ll learn</summary>'+courseBenefits(open)+'</details><div class=lesson-grid><section class="panel syllabus"><small>'+c.tier+' · '+done(open)+' / '+c.weeks.length+'</small>'+c.weeks.map(([title],i)=>`<button class="${week===i?'current':''}" data-week=${i}><span>${get(open)[i]?.done?'✓':String(i+1).padStart(2,'0')}</span>${title}</button>`).join('')+'</section><div>'+(available?panel(lesson[0],`<small>Week ${week+1} · ${c.focus}</small><p>${lesson[1]}</p><h3>Practice</h3>${[2,3].map(i=>`<label class=check><input type=checkbox data-task=${i} ${record[i]?'checked':''}>${lesson[i]}</label>`).join('')}<div class=tools>${btn(lesson[8],names[lesson[8]]+' ↗','link')}</div><h3>${lesson[4]}</h3>${[5,6].map((j,i)=>`<button class="answer ${record.passed&&i===lesson[7]?'right':''}" data-answer=${i}>${lesson[j]}</button>`).join('')}<p role=status id=feedback>${feedback||(record.passed?'Knowledge check passed.':'')}</p><label>My notes<textarea rows=3 maxlength=1200 id=reflection placeholder="What would you repeat or change?">${esc(record.note||'')}</textarea></label><div class="line space"><button id=finish class=primary>${record.done?'Next →':'Complete week ✓'}</button></div>`)+(member?courses.slice(0,open+1).map((_,idx)=>workbench(idx)).join(''):panel('Training tools','Sign in for free to use the tools with your own training data.'+tools(17))):panel(lesson[0],'<p>'+c.intro+'</p><p>'+c.tier+' access is required for lessons and progress tracking.</p>'+btn(member?12:17,member?'Membership':'Sign in','primary')))+'</div></div>';
@@ -108,6 +119,6 @@ function renderCourses(){
 window.academy=renderCourses;
 window.courseResume=()=>{
  const i=db.lastCourse;if(i==null||!courses[i]||!allowed(i))return;
- const c=courses[i],b=document.createElement('button');b.className='course-resume';b.textContent=c.name+' · '+done(i)+' / '+c.weeks.length+' weeks  →';b.onclick=()=>{open=i;week=Math.max(0,c.weeks.findIndex((w,j)=>!get(i)[j]?.done));feedback='';go(11)};main.querySelector('.hero')?.after(b)
+ const c=courses[i],b=document.createElement('button');b.className='course-resume';b.textContent=c.name+' · '+done(i)+' / '+c.weeks.length+' weeks  →';b.onclick=()=>{window.chooseCourse(i)};main.querySelector('.hero')?.after(b)
 }
 })();

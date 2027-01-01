@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><title>Spotify · Body Mode</title><body style="background:#10100f;color:#ffe09a;font:18px Arial;padding:30px">Returning to Body Mode…<script>
 const params=new URLSearchParams(location.search);
 if(params.has('code')||params.has('error'))sessionStorage.setItem('bm.spotify.callback',location.search);
-location.replace('/#music')
+location.replace(navigator.userAgent.includes('BodyModeIOS/')?'/iphone.html#music':'/#music')
 </script>
