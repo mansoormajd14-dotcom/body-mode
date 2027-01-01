@@ -149,9 +149,9 @@ html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
   <rect width="512" height="512" rx="112" fill="#0b0b0b"/>
   <circle cx="256" cy="256" r="198" fill="#151515" stroke="#e8bc50" stroke-width="12"/>
   <path d="M286 62 150 279h91l-15 171 137-228h-95z" fill="#e8bc50"/>
-</svg><span>BODY <strong>MODE</strong></span></div><button id="menu" aria-label="Menu" aria-controls="bm-menu" aria-expanded="false" onclick="setMenu(!document.body.classList.contains('open'))">Menu ☰</button><div class="links"></div><button id=music-shortcut onclick="go(8)" aria-label="Choose music" hidden>♫ Music</button><div class=local>Local</div></nav></header><div class="workspace"><aside id="bm-menu"></aside><div class=content-area><main></main><section id="music-hub" hidden>
+</svg><span>BODY <strong>MODE</strong></span></div><button id="menu" aria-label="Menu" aria-controls="bm-menu" aria-expanded="false" onclick="setMenu(!document.body.classList.contains('open'))">Menu ☰</button><div class="links"></div><button id=music-shortcut onclick="go(8)" aria-label="Choose music" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span>Music</span></button><div class=local>Local</div></nav></header><div class="workspace"><aside id="bm-menu"></aside><div class=content-area><main></main><section id="music-hub" hidden>
 <div class=lead><h2 class=accent>Workout music</h2><p>Choose something to play, then return to your workout. Your player stays on screen.</p></div>
-<div id="music-guest" class="panel" hidden><p>Play files from your device or sign in to connect Spotify.</p><div class=tools><button onclick="go(17)">Sign in</button><button onclick="go(15)">Home</button></div></div>
+<div id="music-guest" class="panel" hidden><p>Play files from your device or sign in to connect Spotify.</p><div class=tools><button class="primary" onclick="signInForMusic()">Sign in to Body Mode</button><button onclick="go(15)">Home</button></div></div>
 <div id="music-account-tools" hidden><section id="spotify-account" class="panel music-start">
 <small>Spotify Connect</small><h2 id="spotify-account-title">Your library</h2>
 <p id="sp-description">Sign in to choose songs from your playlists here. Full playback uses your Spotify Premium device.</p>
@@ -162,7 +162,7 @@ html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
 <div id="spotify-playlists"></div><button id="spotify-more" class=outline hidden>Load more playlists</button></div></section>
 <section class="panel"><small>Full songs · Spotify Premium</small><h3 style="margin-top:12px">Playback device</h3>
 <p>Keep Spotify running on your device. Choose a playlist here or tap Songs during a workout. If your device is missing, open Spotify and tap Refresh here.</p>
-<div class=tools><a class=primary style="display:inline-block;color:#17130c" href="spotify:collection:tracks">Open Spotify app ↗</a><a class=outline href="https://open.spotify.com/collection/tracks" target=_blank rel="noopener noreferrer">Web player ↗</a></div>
+<div class=tools><a class=primary style="display:inline-block;color:#17130c" href="https://open.spotify.com/collection/tracks" target="_blank" rel="noopener noreferrer">Open Spotify ↗</a></div>
 </section>
 <section class=panel><h3>My shortcuts</h3><p>Paste a Spotify link to save it in this browser. Saved playlists appear first in Songs when connected. Preview uses Spotify’s embedded player and may play only a clip.</p>
 <form id=spotify-form><label for=shortcut-name>Shortcut name (optional)</label><input id=shortcut-name maxlength=60 placeholder="My workout playlist" style="margin:8px 0 15px"><label for=spotify-url>Profile, playlist, album or song link</label><div class="line space"><input id=spotify-url placeholder="https://open.spotify.com/…" required><button class=primary>Save</button></div></form>
@@ -1354,7 +1354,13 @@ function setMenu(on){
  document.getElementById('menu').setAttribute('aria-expanded',String(on));
  if(on)window.scrollTo(0,0);
 }
-function go(i){if(i===8&&page!==8)window.lastMusicPage=page;setMenu(false);if(i!==page)history.pushState({i},'', '#'+routes[i]);page=i;render();window.scrollTo(0,0)}
+function signInForMusic(){
+ try{sessionStorage.setItem('bm.music.login',String(Date.now()))}catch{}
+ go(17)
+}
+function go(i){
+ if(![17,18].includes(i))try{sessionStorage.removeItem('bm.music.login')}catch{}
+ if(i===8&&page!==8)window.lastMusicPage=page;setMenu(false);if(i!==page)history.pushState({i},'', '#'+routes[i]);page=i;render();window.scrollTo(0,0)}
 function choose(i){d=i;x=until=0;render()}
 function clock(){let t=document.querySelector('#timer');if(t)t.textContent=until>Date.now()?'Rest · '+Math.ceil((until-Date.now())/1000)+' s':'Ready for your next set'}
 setInterval(clock,300)
@@ -1615,7 +1621,15 @@ let queue=[],playing=-1;
 const player=document.querySelector('#player');
 function queueFiles(files){if(!files.length)return;queue.forEach(q=>URL.revokeObjectURL(q.url));queue=Array.from(files,f=>({name:f.name,url:URL.createObjectURL(f)}));playAt(0)}
 function playAt(i){if(!queue[i])return;playing=i;window.musicMode("local");player.src=queue[i].url;player.hidden=false;player.play().catch(()=>toast('Press play or try another audio file'));drawQueue()}
-function drawQueue(){const q=document.querySelector('#queue');if(q)q.innerHTML=(queue.length?'<div class=tools><button onclick="playAt((playing+queue.length-1)%queue.length)">← Previous</button><button onclick="playAt((playing+1)%queue.length)">Next →</button><button onclick="player.pause();player.hidden=true;player.removeAttribute(\'src\');player.load();queue.forEach(t=>URL.revokeObjectURL(t.url));queue=[];window.musicMode("off");drawQueue()">Clear queue</button></div>':'')+queue.map((f,i)=>row(esc(f.name),`<button onclick="playAt(${i})">${i===playing?'Replay':'Play'}</button>`)).join('')}
+function clearMusicQueue(){
+ if(!player.hidden)window.musicMode('off');
+ player.removeAttribute('src');player.load();
+ queue.forEach(track=>URL.revokeObjectURL(track.url));
+ queue=[];playing=-1;
+ document.querySelector('#music-hub input[type=file]').value='';
+ drawQueue()
+}
+function drawQueue(){const q=document.querySelector('#queue');if(q)q.innerHTML=(queue.length?'<div class=tools><button onclick="playAt((playing+queue.length-1)%queue.length)">← Previous</button><button onclick="playAt((playing+1)%queue.length)">Next →</button><button onclick="clearMusicQueue()">Clear queue</button></div>':'')+queue.map((f,i)=>row(esc(f.name),`<button onclick="playAt(${i})">${i===playing?'Replay':'Play'}</button>`)).join('')}
 player.onended=()=>playAt(playing+1);
 function startRest(sec){db.timerSeconds=sec;until=sec?Date.now()+1000*sec:0;save();tick()}
 function tick(){const t=document.querySelector('#standalone');if(t){const n=Math.max(0,Math.ceil((until-Date.now())/1000));t.style.setProperty('--remaining',Math.min(1,n/Math.max(1,db.timerSeconds||n))+'turn');t.classList.toggle('counting',n>0);for(const b of main.querySelectorAll('.bm-preset')){const active=n>0&&Number(b.dataset.seconds)===db.timerSeconds;if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active))}t.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}}

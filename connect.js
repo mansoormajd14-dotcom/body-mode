@@ -390,7 +390,12 @@ async function boot(){
    }catch(e){billing={status:e.message}}
   }else billing={status:'Sign in to verify your payment.'}
  }
- const result=bodyModeSocial.finish(initialURL,!!user);
+ let result=bodyModeSocial.finish(initialURL,!!user);
+ if(user&&!new URL(initialURL).searchParams.has('paypal')){
+  const loginTime=Number(sessionStorage.getItem('bm.music.login'));
+  sessionStorage.removeItem('bm.music.login');
+  if(Date.now()-loginTime<900000&&loginTime<=Date.now()&&(!location.hash||result==='dashboard'||location.hash==='#home'))result='music';
+ }
  if(result)history.replaceState({},'','/#'+result);
  if(user&&!returned&&checkoutPlans.includes(sessionStorage.getItem(checkoutKey))&&(result==='dashboard'||!location.hash))history.replaceState({},'','/#billing');
  if(!user&&!location.hash)history.replaceState({},'','/#home');

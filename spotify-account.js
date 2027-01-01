@@ -107,13 +107,15 @@ window.mountSoundtrack=host=>{
 function clear(reason){
  epoch++;revision++;session=null;playing=null;requestNo++;sessionStorage.removeItem(savedKey);sessionStorage.removeItem(pendingKey);
  lists=[];songs=[];pick=null;deviceId='';devices.replaceChildren();el('sp-rows').replaceChildren();el('spotify-playlists').replaceChildren();picker.close();
- el('sp-library').hidden=disconnect.hidden=true;connect.hidden=false;connect.disabled=!owner;status.textContent=reason;
+ el('sp-library').hidden=disconnect.hidden=true;connect.hidden=false;connect.disabled=false;status.textContent=reason;
  deckState();window.spotifyReady(null)
 }
 auth?.onAuthStateChange((event,s)=>{if(owner&&event!=='INITIAL_SESSION'&&s?.user?.id!==owner){owner=null;clear('Sign in again to connect Spotify.')}});
 async function exchange(params){
  const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id,...params})});
- if(!res.ok){if(res.status===400&&params.refresh_token)clear('Please reconnect Spotify.');throw Error('Spotify could not renew or start the session. Try connecting again.')}
+ if(!res.ok){
+ if(res.status===400&&params.code)throw Error('Spotify sign-in expired or the return link was rejected. Tap Connect Spotify to try again.');
+ if(res.status===400&&params.refresh_token)clear('Please reconnect Spotify.');throw Error('Spotify could not renew or start the session. Try connecting again.')}
  const r=await res.json();if(!r.access_token||!Number.isFinite(r.expires_in))throw Error('Spotify returned an incomplete session.');
  return {owner,token:r.access_token,refresh:r.refresh_token||params.refresh_token,expiresAt:Date.now()+r.expires_in*1000}
 }
@@ -139,9 +141,20 @@ async function api(path,method='GET',body,retry=true){
  if(res.status===204||method!=='GET')return null;
  return res.json()
 }
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&!session){
+  connect.disabled=false;
+  status.textContent='Spotify sign-in did not finish. Tap Connect Spotify to retry.'
+ }
+});
 connect.onclick=async()=>{
  connect.disabled=true;
  try{
+ if(!client_id)throw Error('Spotify configuration is missing. Reload Body Mode and try again.');
+ status.textContent='Opening Spotify…';
+ const account=studio?.owner||(await auth?.getUser())?.data?.user?.id;
+ if(!account||(!studio&&account!==member?.id))throw Error('Sign in to Body Mode again, then reconnect Spotify.');
+ owner=account;
  const verifier=secureRandom(),state=secureRandom(),hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
  const code_challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
  sessionStorage.setItem(pendingKey,JSON.stringify({owner,verifier,state,started:Date.now()}));
@@ -265,7 +278,7 @@ window.browseSpotify=el('sp-browse').onclick=()=>openList(null);
 const query=new URLSearchParams(sessionStorage.getItem('bm.spotify.callback')||'');sessionStorage.removeItem('bm.spotify.callback');
 try{
  owner=studio?.owner||(await auth.getUser()).data?.user?.id;
- if(!owner)return;
+ if(!owner){status.textContent='Sign in to Body Mode to connect Spotify.';return}
  const saved=JSON.parse(sessionStorage.getItem(savedKey)||'null');
  if(query.has('code')||query.has('error')){
  const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');sessionStorage.removeItem(pendingKey);
@@ -283,5 +296,5 @@ try{
    if(!document.querySelector('dialog[open]'))await window.openPulse(0)
  }
  }
-}catch(e){status.textContent=msg(e)}finally{connect.disabled=!owner}
+}catch(e){status.textContent=msg(e)}finally{connect.disabled=false}
 })();

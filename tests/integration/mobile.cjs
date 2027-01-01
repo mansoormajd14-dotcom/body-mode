@@ -4,11 +4,21 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const read=file=>fs.readFileSync('public-site/'+file,'utf8');
 for(const native of [false,true]){
+ // The first navigation must follow callback storage, even in WKWebView.
+ const events=[];
+ const context=vm.createContext({
+   navigator:{userAgent:native?'BodyModeIOS/1.0':'Mobile'},
+   URLSearchParams,
+   location:{search:'?code=fixture&state=demo',hash:'',replace:url=>events.push(url)},
+   sessionStorage:{setItem:(key,value)=>events.push([key,value])}
+ });
+ for(const [,script] of read('music.html').matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(script,context);
+ assert.deepEqual(events,[['bm.spotify.callback','?code=fixture&state=demo'],native?'/iphone.html#music':'/#music']);
  const file=native?'iphone.html':'index.html';
  const dom=new JSDOM(read(file),{url:'https://bodymode.net/'+file,runScripts:'outside-only'});
  const w=dom.window,doc=w.document;
  const run=code=>vm.runInContext(code,dom.getInternalVMContext());
- Object.assign(w,{supabaseClient:{},scrollTo(){},ResizeObserver:class{observe(){}}});
+ Object.assign(w,{supabaseClient:{},bodyModeSocial:{refresh(){}},scrollTo(){},ResizeObserver:class{observe(){}}});
  run(read('academy.js'));
  run(read(native?'iphone-connect.js':'connect.js'));
  run(read('dock.js'));
@@ -19,6 +29,42 @@ for(const native of [false,true]){
  assert.equal(el('music-hub').hidden,false);
  assert.equal(el('music-account-tools').hidden,true);
  assert.ok(el('music-hub').querySelector('input[type=file]').closest('[hidden]')===null);
+ const clickInline=button=>run(button.getAttribute('onclick'));
+ const revoked=[];
+ w.URL.createObjectURL=f=>'blob:'+f.name;
+ w.URL.revokeObjectURL=url=>revoked.push(url);
+ w.HTMLMediaElement.prototype.play=async()=>{};
+ w.HTMLMediaElement.prototype.pause=()=>{};
+ w.HTMLMediaElement.prototype.load=()=>{};
+ run("queueFiles([{name:'one'},{name:'two'}])");
+ const controls=()=>el('queue').querySelectorAll('button');
+ clickInline(controls()[1]);
+ assert.equal(el('player').src,'blob:two');
+ clickInline(controls()[0]);
+ assert.equal(el('player').src,'blob:one');
+ clickInline(controls()[2]);
+ assert.deepEqual(revoked,['blob:one','blob:two']);
+ assert.equal(controls().length,0);
+ assert.ok(el('music-dock').hidden);
+ run('go(11)');
+ assert.equal(doc.querySelector('progress').max,30);
+ doc.querySelector('[data-course="1"]').click();
+ doc.querySelector('[data-week="2"]').click();
+ el('bookmark-lesson').click();
+ doc.querySelectorAll('[data-task]').forEach(box=>box.click());
+ el('allcourses').click();
+ const summary=doc.querySelector('.learning-summary');
+ assert.match(summary.textContent,/Take the knowledge check/);
+ assert.equal(summary.querySelector('[data-lesson]').dataset.lesson,'2');
+ summary.querySelector('details button').click();
+ assert.equal(el('bookmark-lesson').getAttribute('aria-pressed'),'true');
+ el('bookmark-lesson').click();
+ el('allcourses').click();
+ assert.equal(doc.querySelector('.learning-summary details'),null);
+ for(const route of [15,11,12,8,17,18]){
+   run('go('+route+')');
+   for(const b of doc.querySelectorAll('[onclick]'))new vm.Script('(function(event){'+b.getAttribute('onclick')+'})');
+ }
  for(const [i,name] of ['Beginner','Pro','Premium'].entries()){
    run('go(12)');
    const button=doc.querySelectorAll('.membership-grid button')[i];

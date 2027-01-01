@@ -272,7 +272,12 @@ async function boot(){
  const user=session?ok(await authClient.auth.getUser()).user:null;
  await restoreMember(user);authReady=true;
  authClient.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||event==='SIGNED_IN'&&member&&s?.user.id!==member.id){sessionStorage.removeItem('bodymode.spotify.session');location.replace('/#login');location.reload()}});
- const result=bodyModeSocial.finish(initialURL,!!user);
+ let result=bodyModeSocial.finish(initialURL,!!user);
+ if(user&&!new URL(initialURL).searchParams.has('paypal')){
+  const loginTime=Number(sessionStorage.getItem('bm.music.login'));
+  sessionStorage.removeItem('bm.music.login');
+  if(Date.now()-loginTime<900000&&loginTime<=Date.now()&&(!location.hash||result==='dashboard'||location.hash==='#home'))result='music';
+ }
  if(result)history.replaceState({},'','/#'+result);
  if(!user&&!location.hash)history.replaceState({},'','/#home');
  route();

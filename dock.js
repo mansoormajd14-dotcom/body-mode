@@ -5,7 +5,7 @@ window.lastMusicPage=Number(sessionStorage.getItem('bm.music.return'))||0;
 function shortcut(v){
  const a=document.createElement('a');a.href='spotify:'+v.type+':'+v.id;a.textContent='Desktop ↗';
  const b=document.createElement('a');b.href=v.url;b.target='_blank';b.rel='noopener noreferrer';b.textContent='Web ↗';
- return [a,b]
+ return navigator.userAgent.includes('BodyModeIOS/')?[b]:[a,b]
 }
 const setHeight=()=>document.body.style.setProperty('--player-height',(dock.offsetHeight+26)+'px');
 new ResizeObserver(setHeight).observe(dock);

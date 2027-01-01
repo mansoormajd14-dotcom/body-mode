@@ -216,6 +216,8 @@ for (const f of await readdir(out)) {
   if (
     !f.endsWith('.html') ||
     [
+      // Spotify must save its callback before any portal redirect.
+      'music.html',
       'privacy.html',
       'support.html',
       'iphone.html',

@@ -83,13 +83,44 @@ window.chooseCourse=i=>{
  go(11);
 };
 window.courseFromLink=plan=>selectLevel(courses.findIndex(c=>c.id===plan));
+function learningSummary(){
+ const lessons=[];
+ courses.forEach((course,i)=>{
+  if(!allowed(i))return;
+  course.weeks.forEach(([title],j)=>{
+   const r=get(i)[j]||{};
+   const steps=Number(!!r[2])+Number(!!r[3])+Number(!!r.passed);
+   lessons.push({i,j,r,steps,label:course.tier+' · Week '+(j+1)+' · '+title})
+  })
+ });
+ if(!lessons.length)return '';
+ const pending=lessons.filter(item=>!item.r.done);
+ const saved=lessons.filter(item=>item.r.bookmarked);
+ const next=pending.find(x=>x.i===db.lastCourse&&x.steps)
+  ||pending.find(x=>x.steps)||pending.find(x=>x.i===db.lastCourse)||pending[0];
+ const link=item=>`<button class="outline lesson-jump" data-level="${item.i}" data-lesson="${item.j}">${item.label} →</button>`;
+ const count=lessons.length-pending.length;
+ let hint='All weeks complete. Revisit any lesson below.';
+ if(next){
+  const left=2-Number(!!next.r[2])-Number(!!next.r[3]);
+  hint=left===2&&!next.steps?'Start with the two practice tasks.':left?left+' practice task'+(left===1?'':'s')+' left.':!next.r.passed?'Practice complete. Take the knowledge check.':'All tasks passed. Mark this week complete.';
+ }
+ return '<section class="panel learning-summary"><small>'+count+' of '+lessons.length+' weeks complete</small><progress aria-label="Course progress" max="'+lessons.length+'" value="'+count+'"></progress><h3>'+(next?'Your next step':'Course review')+'</h3><p>'+hint+'</p>'+(next?link(next):'')+
+ (saved.length?'<details><summary>Saved lessons ('+saved.length+')</summary>'+saved.map(link).join('')+'</details>':'')+'</section>'
+}
+function showLesson(i,j){
+ if(!allowed(i)||!courses[i]?.weeks[j])return;
+ open=i;week=j;feedback='';renderCourses();
+ document.getElementById('bookmark-lesson')?.scrollIntoView?.({block:'center'})
+}
 function renderCourses(){
  if(open<0){
- main.innerHTML=lead('Courses','Choose a path. Each week combines a short lesson, a practical task and a knowledge check.')+'<div class=coursegrid>'+courses.map(card).join('')+'</div><p class=banner>Course progress and personal notes stay in this browser. '+(window.bodyModeFree?'All levels are free. Sign in to use connected tracking.':'Your current membership determines access.')+'</p>'+tools(12,3);
+ main.innerHTML=lead('Courses','Choose a path. Each week combines a short lesson, a practical task and a knowledge check.')+learningSummary()+'<div class=coursegrid>'+courses.map(card).join('')+'</div><p class=banner>Course progress and personal notes stay in this browser. '+(window.bodyModeFree?'All levels are free. Sign in to use connected tracking.':'Your current membership determines access.')+'</p>'+tools(12,3);
+ main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>showLesson(+b.dataset.level,+b.dataset.lesson));
  main.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{window.chooseCourse(+b.dataset.course)});return
  }
  const c=courses[open],available=allowed(open),lesson=c.weeks[week],record=get(open)[week]||{};
- main.innerHTML='<div class="line lead"><h2>'+c.name+'</h2><button id=allcourses class=outline>All courses</button></div><details class="panel course-benefits"><summary>What you’ll learn</summary>'+courseBenefits(open)+'</details><div class=lesson-grid><section class="panel syllabus"><small>'+c.tier+' · '+done(open)+' / '+c.weeks.length+'</small>'+c.weeks.map(([title],i)=>`<button class="${week===i?'current':''}" data-week=${i}><span>${get(open)[i]?.done?'✓':String(i+1).padStart(2,'0')}</span>${title}</button>`).join('')+'</section><div>'+(available?panel(lesson[0],`<small>Week ${week+1} · ${c.focus}</small><p>${lesson[1]}</p><h3>Practice</h3>${[2,3].map(i=>`<label class=check><input type=checkbox data-task=${i} ${record[i]?'checked':''}>${lesson[i]}</label>`).join('')}<div class=tools>${btn(lesson[8],names[lesson[8]]+' ↗','link')}</div><h3>${lesson[4]}</h3>${[5,6].map((j,i)=>`<button class="answer ${record.passed&&i===lesson[7]?'right':''}" data-answer=${i}>${lesson[j]}</button>`).join('')}<p role=status id=feedback>${feedback||(record.passed?'Knowledge check passed.':'')}</p><label>My notes<textarea rows=3 maxlength=1200 id=reflection placeholder="What would you repeat or change?">${esc(record.note||'')}</textarea></label><div class="line space"><button id=finish class=primary>${record.done?'Next →':'Complete week ✓'}</button></div>`)+(member?courses.slice(0,open+1).map((_,idx)=>workbench(idx)).join(''):panel('Training tools','Sign in for free to use the tools with your own training data.'+tools(17))):panel(lesson[0],'<p>'+c.intro+'</p><p>'+c.tier+' access is required for lessons and progress tracking.</p>'+btn(member?12:17,member?'Membership':'Sign in','primary')))+'</div></div>';
+ main.innerHTML='<div class="line lead"><h2>'+c.name+'</h2><button id=allcourses class=outline>All courses</button></div><details class="panel course-benefits"><summary>What you’ll learn</summary>'+courseBenefits(open)+'</details><div class=lesson-grid><section class="panel syllabus"><small>'+c.tier+' · '+done(open)+' / '+c.weeks.length+'</small>'+c.weeks.map(([title],i)=>`<button class="${week===i?'current':''}" data-week=${i}><span>${get(open)[i]?.done?'✓':String(i+1).padStart(2,'0')}</span>${title}</button>`).join('')+'</section><div>'+(available?panel(lesson[0],`<small>Week ${week+1} · ${c.focus}</small><div class=tools><button class=outline id=bookmark-lesson aria-pressed="${!!record.bookmarked}">${record.bookmarked?"★ Saved":"☆ Save lesson"}</button></div><p>${lesson[1]}</p><h3>Practice</h3>${[2,3].map(i=>`<label class=check><input type=checkbox data-task=${i} ${record[i]?'checked':''}>${lesson[i]}</label>`).join('')}<div class=tools>${btn(lesson[8],names[lesson[8]]+' ↗','link')}</div><h3>${lesson[4]}</h3>${[5,6].map((j,i)=>`<button class="answer ${record.passed&&i===lesson[7]?'right':''}" data-answer=${i}>${lesson[j]}</button>`).join('')}<p role=status id=feedback>${feedback||(record.passed?'Knowledge check passed.':'')}</p><label>My notes<textarea rows=3 maxlength=1200 id=reflection placeholder="What would you repeat or change?">${esc(record.note||'')}</textarea></label><div class="line space"><button id=finish class=primary>${record.done?'Next →':'Complete week ✓'}</button></div>`)+(member?courses.slice(0,open+1).map((_,idx)=>workbench(idx)).join(''):panel('Training tools','Sign in for free to use the tools with your own training data.'+tools(17))):panel(lesson[0],'<p>'+c.intro+'</p><p>'+c.tier+' access is required for lessons and progress tracking.</p>'+btn(member?12:17,member?'Membership':'Sign in','primary')))+'</div></div>';
  if(open>0){
  const back=document.getElementById('allcourses');
  courses.slice(0,open).forEach((course,i)=>{
@@ -97,9 +128,16 @@ function renderCourses(){
  button.onclick=()=>{open=i;week=0;feedback='';renderCourses()};back.before(button)
  })
  }
- document.getElementById('allcourses').onclick=()=>{open=-1;renderCourses()};
- main.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{week=+b.dataset.week;feedback='';renderCourses()});
+ document.getElementById('allcourses').onclick=()=>{open=-1;renderCourses();scrollTo(0,0)};
+ main.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{if(available)showLesson(open,+b.dataset.week);else{week=+b.dataset.week;feedback='';renderCourses()}});
  if(!available)return;
+ const bookmark=document.getElementById('bookmark-lesson');
+ bookmark.onclick=()=>{
+  const saved=bookmark.getAttribute('aria-pressed')!=='true';
+  write('bookmarked',saved);
+  bookmark.setAttribute('aria-pressed',String(saved));
+  bookmark.textContent=saved?'★ Saved':'☆ Save lesson'
+ };
  if(window.bodyModeFree){
   const root=document.createElement('details');root.className='panel';
   const summary=document.createElement('summary');
