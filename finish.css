@@ -113,3 +113,9 @@ header nav #music-shortcut[aria-pressed=true]{background:#ffda86;color:#181309;b
  #music-hub #spotify-connect{width:100%}
  #music-hub .tools>button{flex:1 1 auto}
 }
+.rest-strip:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#1a221e;border:1px solid #466356;border-radius:18px;margin-bottom:14px}
+.rest-strip strong{flex:1 1 100px;font-variant-numeric:tabular-nums;color:#afe6c8}
+.rest-strip button,.session button.copy-set{min-height:44px;border-radius:14px;padding:10px 14px}
+.rest-strip button:disabled{opacity:.45}
+.session button.copy-set{margin:4px 0 12px;color:#ffda86;font-size:13px;white-space:normal}
+@media(max-width:450px){.rest-strip strong{flex-basis:100%}.rest-strip button{flex:1}.session button.copy-set{width:100%}}

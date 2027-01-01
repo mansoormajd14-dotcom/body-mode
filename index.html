@@ -151,6 +151,11 @@ html:not(.quiet) .workspace .week button:nth-child(n+5){animation-delay:.12s}
   <path d="M286 62 150 279h91l-15 171 137-228h-95z" fill="#e8bc50"/>
 </svg><span>BODY <strong>MODE</strong></span></div><button id="menu" aria-label="Menu" aria-controls="bm-menu" aria-expanded="false" onclick="setMenu(!document.body.classList.contains('open'))">Menu ☰</button><div class="links"></div><button id=music-shortcut onclick="go(8)" aria-label="Choose music" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span>Music</span></button><div class=local>Local</div></nav></header><div class="workspace"><aside id="bm-menu"></aside><div class=content-area><main></main><section id="music-hub" hidden>
 <div class=lead><h2 class=accent>Workout music</h2><p>Choose something to play, then return to your workout. Your player stays on screen.</p></div>
+<section class="rest-strip" id="music-rest" hidden>
+ <strong id="music-countdown" role="timer"></strong>
+ <button class="outline" onclick="extendRest()">+15 s</button>
+ <button class="primary" onclick="go(1)">Workout →</button>
+</section>
 <div id="music-guest" class="panel" hidden><p>Play files from your device or sign in to connect Spotify.</p><div class=tools><button class="primary" onclick="signInForMusic()">Sign in to Body Mode</button><button onclick="go(15)">Home</button></div></div>
 <div id="music-account-tools" hidden><section id="spotify-account" class="panel music-start">
 <small>Spotify Connect</small><h2 id="spotify-account-title">Your library</h2>
@@ -1361,9 +1366,44 @@ function signInForMusic(){
 function go(i){
  if(![17,18].includes(i))try{sessionStorage.removeItem('bm.music.login')}catch{}
  if(i===8&&page!==8)window.lastMusicPage=page;setMenu(false);if(i!==page)history.pushState({i},'', '#'+routes[i]);page=i;render();window.scrollTo(0,0)}
-function choose(i){d=i;x=until=0;render()}
-function clock(){let t=document.querySelector('#timer');if(t)t.textContent=until>Date.now()?'Rest · '+Math.ceil((until-Date.now())/1000)+' s':'Ready for your next set'}
+function choose(i){if(i===d)return;d=i;x=until=0;render()}
+function extendRest(){
+ const now=Date.now();
+ db.timerSeconds=(until>now?Number(db.timerSeconds)||0:0)+15;
+ until=Math.max(until,now)+15000;
+ save();clock();tick()
+}
+function clock(){
+ const seconds=Math.ceil((until-Date.now())/1000);
+ const text=seconds>0?'Rest · '+seconds+' s':'Ready for your next set';
+ const timer=document.getElementById('timer');
+ if(timer&&timer.textContent!==text)timer.textContent=text;
+ const skip=document.getElementById('skip-rest');
+ if(skip)skip.disabled=seconds<=0;
+ const strip=document.getElementById('music-rest');
+ if(!strip)return;
+ strip.hidden=!(member&&page===8&&until&&seconds>-60);
+ if(!strip.hidden){
+  const counter=document.getElementById('music-countdown');
+  if(counter.textContent!==text)counter.textContent=text
+ }
+}
 setInterval(clock,300)
+function previousSet(j){
+ for(let i=j-1;i>=0;i--){
+  const entry=state.logs[[d,x,i]];
+  if(entry?.done&&entry.reps>0)return entry
+ }
+}
+function copySet(j){
+ const previous=previousSet(j);
+ const row=document.getElementById('record'+j);
+ if(!previous||!row||state.logs[[d,x,j]]?.done||pendingSets.has([d,x,j].join(',')))return;
+ const [reps,kg]=row.querySelectorAll('input');
+ if(!reps.value){reps.value=previous.reps;logInput(j,'reps',reps)}
+ if(!kg.value&&previous.kg!=null){kg.value=previous.kg;logInput(j,'kg',kg)}
+ reps.focus();reps.select()
+}
 const title=a=>a?labels[a.type]+' '+a.variant:'Rest';
 function plan(){
  if(state.keepOrder==null)state.keepOrder=!!(Object.keys(state.logs).length||Object.keys(state.swaps).length);
@@ -1437,7 +1477,7 @@ function move(i){x=i;go(1)}
 function render(){
  document.body.dataset.screen=routes[page];
  drawPage();
- decorateScreen();window.pulseHub?.();
+ clock();decorateScreen();window.pulseHub?.();
 }
 function drawPage(){
  window.captureMealDraft?.();
@@ -1490,8 +1530,8 @@ function drawPage(){
  main.innerHTML=`<div class=line><h2>${days[d]} · <span class=accent>${title(s)}</span></h2><button class=outline onclick="go(0)">All exercises</button></div><div class=bar><div style="width:${done/total*100}%"></div></div>${done} of ${total} sets complete
  <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1>${GymTools.focus(BMDemo.names.indexOf(e.name))}<p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
  ${locked?'<p class=muted>Swap before logging your first set.</p>':swapPanel(s,x)}
- ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>`}).join('')}
- <div class="line section"><strong id=timer class=accent></strong><button class=outline onclick="until=0;save();clock()">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>`;clock();return
+ ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>${!l.done&&!pending&&previousSet(j)?'<button class="copy-set outline" onclick="copySet('+j+')">Use last set · Fill empty fields for set '+(j+1)+'</button>':''}`}).join('')}
+ <div class="rest-strip section"><strong id=timer role=timer class=accent></strong><button class=outline onclick="extendRest()">+15 s</button><button id=skip-rest class=outline onclick="startRest(0)">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>`;clock();return
  }
  let next=(d+[1,2,3,4,5,6,7].find(j=>week[(d+j)%7]))%7;
  const resume=list.findIndex((e,i)=>Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).some(v=>!v));
@@ -1631,7 +1671,7 @@ function clearMusicQueue(){
 }
 function drawQueue(){const q=document.querySelector('#queue');if(q)q.innerHTML=(queue.length?'<div class=tools><button onclick="playAt((playing+queue.length-1)%queue.length)">← Previous</button><button onclick="playAt((playing+1)%queue.length)">Next →</button><button onclick="clearMusicQueue()">Clear queue</button></div>':'')+queue.map((f,i)=>row(esc(f.name),`<button onclick="playAt(${i})">${i===playing?'Replay':'Play'}</button>`)).join('')}
 player.onended=()=>playAt(playing+1);
-function startRest(sec){db.timerSeconds=sec;until=sec?Date.now()+1000*sec:0;save();tick()}
+function startRest(sec){db.timerSeconds=sec;until=sec?Date.now()+1000*sec:0;save();clock();tick()}
 function tick(){const t=document.querySelector('#standalone');if(t){const n=Math.max(0,Math.ceil((until-Date.now())/1000));t.style.setProperty('--remaining',Math.min(1,n/Math.max(1,db.timerSeconds||n))+'turn');t.classList.toggle('counting',n>0);for(const b of main.querySelectorAll('.bm-preset')){const active=n>0&&Number(b.dataset.seconds)===db.timerSeconds;if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active))}t.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}}
 setInterval(tick,250);
 function backup(){save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,p,day:d,current:state},null,2)],{type:'application/json'}));a.download='BodyMode-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
