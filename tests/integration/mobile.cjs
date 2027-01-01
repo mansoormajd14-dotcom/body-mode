@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const read=file=>fs.readFileSync('public-site/'+file,'utf8');
+(async()=>{
 for(const native of [false,true]){
  // The first navigation must follow callback storage, even in WKWebView.
  const events=[];
@@ -79,7 +80,7 @@ for(const native of [false,true]){
    run('member=null');
  }
  w.BMDemo={names:[],html:()=>''};
- w.GymTools={focus:()=>''};
+ w.GymTools={focus:()=>'',alternatives:()=>[]};
  run("member={id:'demo'};access={beginner:true};d=plan().findIndex(Boolean);x=0;state.logs[[d,x,0]]={done:true,reps:9,kg:22.5,day:d};go(1)");
  const second=doc.querySelectorAll('#record1 input');
  second[0].value='7';
@@ -88,6 +89,29 @@ for(const native of [false,true]){
  assert.equal(second[0].value,'7');
  assert.equal(second[1].value,'22.5');
  assert.equal(run('state.logs[[d,x,1]].done'),undefined);
+ run(`db.history=[{date:'2026-12-21',logs:{
+   '1,4,0':{name:'Unrelated',done:true,reps:1},
+   '2,1,0':{name:plan()[d].exercises[0].name,done:true,reps:4,kg:12},
+   '4,3,0':{name:plan()[d].exercises[0].name,done:true,reps:11,kg:24},
+   '4,3,1':{name:plan()[d].exercises[0].name,done:false,reps:99}
+ }}];state.logs={};render()`);
+ assert.equal(doc.querySelectorAll('.last-row').length,1);
+ clickInline(doc.querySelector('.last-row button'));
+ assert.equal(run('state.logs[[d,x,0]].reps'),11);
+ assert.equal(run('state.logs[[d,x,0]].kg'),24);
+ assert.equal(run('state.logs[[d,x,0]].done'),undefined);
+ let failSave;
+ w.supabaseClient.from=()=>({insert(){return this},select(){return this},single:()=>new Promise((_,reject)=>{failSave=reject})});
+ const saving=run('toggle(0)');
+ run('go(8);go(1)');
+ assert.equal(doc.querySelector('#record0 button').disabled,true);
+ failSave(Error('Test offline'));
+ await saving;
+ assert.equal(doc.querySelector('#record0 button').disabled,false);
+ assert.equal(run('state.logs[[d,x,0]].done'),undefined);
+ run('x=plan()[d].exercises.length-1;render()');
+ clickInline(doc.querySelector('.jump-open'));
+ assert.equal(run('x'),0);
  run('startRest(60)');
  const deadline=run('until');
  run('choose(d);go(8)');
@@ -108,3 +132,4 @@ for(const native of [false,true]){
  dom.window.close();
  console.log(file+' music and course routing OK');
 }
+})().catch(error=>{console.error(error);process.exit(1)});

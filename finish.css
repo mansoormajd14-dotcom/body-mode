@@ -119,3 +119,15 @@ header nav #music-shortcut[aria-pressed=true]{background:#ffda86;color:#181309;b
 .rest-strip button:disabled{opacity:.45}
 .session button.copy-set{margin:4px 0 12px;color:#ffda86;font-size:13px;white-space:normal}
 @media(max-width:450px){.rest-strip strong{flex-basis:100%}.rest-strip button{flex:1}.session button.copy-set{width:100%}}
+.last-workout{margin-block:16px;border:1px solid #514732;background:#211f19;border-radius:16px;padding:0 14px 10px}
+.last-workout summary{min-height:44px;padding:14px 0 6px;cursor:pointer;font-weight:700;color:#ffe1a0}
+.last-workout small{display:block;margin:6px 0 12px;color:#c3beb3}
+.last-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #ffffff18;font-variant-numeric:tabular-nums}
+.last-row button,.jump-open{min-height:44px;border-radius:14px}
+.jump-open{margin-top:12px;width:100%;white-space:normal}
+@media(max-width:800px),(pointer:coarse){
+ .workspace .tools button,.workspace .tools a,.workspace .cue button,.workspace .foodline button,.demo-view button,.workspace button.link{min-height:44px;min-width:44px}
+ .workspace .tools a{display:inline-flex;align-items:center}
+ .workspace .foodline{grid-template-columns:minmax(0,1fr) 75px 44px;gap:6px}
+ .preferences #motion-toggle{min-width:40px;min-height:44px}
+}

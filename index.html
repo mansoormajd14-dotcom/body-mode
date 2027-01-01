@@ -1389,20 +1389,47 @@ function clock(){
  }
 }
 setInterval(clock,300)
+// Archived plans are newest first. Match by exercise, not by its position in a new plan.
+function lastSessionFor(name){
+ for(const block of db.history||[]){
+  const matches=Object.entries(block.logs||{}).filter(([key,l])=>
+   /^\d+,\d+,\d+$/.test(key)&&l?.done&&l.name===name&&Number.isInteger(l.reps)&&l.reps>=1&&l.reps<=999);
+  if(!matches.length)continue;
+  const day=Math.max(...matches.map(([k])=>Number(k.split(',')[0])));
+  const sets=new Map();
+  for(const [k,l] of matches){
+   const [loggedDay,,set]=k.split(',').map(Number);
+   if(loggedDay===day)sets.set(set,l)
+  }
+  return {date:block.date,sets}
+ }
+}
+function historyCard(name){
+ const previous=lastSessionFor(name);
+ if(!previous)return '';
+ const lines=[...previous.sets].sort(([a],[b])=>a-b).map(([i,l])=>{
+  const editable=document.getElementById('record'+i);
+  const weight=Number.isFinite(l.kg)&&l.kg>0?' × '+l.kg+' kg':'';
+  const canFill=editable&&!editable.querySelector('input').disabled&&Array.from(editable.querySelectorAll('input')).some((field,n)=>!field.value&&(n===0||l.kg!=null));
+  return '<div class="last-row"><span>Set '+(i+1)+' · '+l.reps+' reps'+weight+'</span>'+(canFill?'<button type="button" class="outline" onclick="copySet('+i+',true)">Fill set '+(i+1)+'</button>':'')+'</div>'
+ });
+ return '<details class="last-workout"><summary>Previous workout · '+previous.sets.size+(previous.sets.size===1?' set':' sets')+'</summary><small>Week of '+esc(previous.date||'unknown')+' · Only blank fields will be filled.</small>'+lines.join('')+'</details>'
+}
 function previousSet(j){
  for(let i=j-1;i>=0;i--){
   const entry=state.logs[[d,x,i]];
   if(entry?.done&&entry.reps>0)return entry
  }
 }
-function copySet(j){
- const previous=previousSet(j);
+function copySet(j,fromHistory=false){
+ const previous=fromHistory?lastSessionFor(plan()[d].exercises[x].name)?.sets.get(j):previousSet(j);
  const row=document.getElementById('record'+j);
  if(!previous||!row||state.logs[[d,x,j]]?.done||pendingSets.has([d,x,j].join(',')))return;
  const [reps,kg]=row.querySelectorAll('input');
  if(!reps.value){reps.value=previous.reps;logInput(j,'reps',reps)}
- if(!kg.value&&previous.kg!=null){kg.value=previous.kg;logInput(j,'kg',kg)}
- reps.focus();reps.select()
+ if(!kg.value&&Number.isFinite(previous.kg)&&previous.kg>=0&&previous.kg<=2000){kg.value=previous.kg;logInput(j,'kg',kg)}
+ row.scrollIntoView?.({block:'center'});
+ reps.focus({preventScroll:true});reps.select()
 }
 const title=a=>a?labels[a.type]+' '+a.variant:'Rest';
 function plan(){
@@ -1443,7 +1470,11 @@ async function toggle(j){
  const result=ok(await authClient.from('workout_sets').insert({user_id:member.id,session_id:state.sessions[d],exercise_key:[p.split,d,x,e.name].join(':'),exercise_name:e.name,set_number:j+1,weight_kg:Number(l.kg||0),reps:Number(l.reps)}).select('id').single());
  l.remoteId=result.id;
  }else if(l.remoteId){ok(await authClient.from('workout_sets').delete().eq('id',l.remoteId).eq('user_id',member.id))}
-  }catch(err){message(err);return}finally{
+  }catch(err){
+   pendingSets.delete(token);
+   if(!button.isConnected&&state===originState&&page===1&&d===day&&x===exercise)render();
+   message(err);return
+  }finally{
  pendingSets.delete(token);button.disabled=false;controls.forEach(input=>input.disabled=!!l.done)
  }
  Object.assign(l,{name:e.name,day,done:!l.done});
@@ -1526,12 +1557,17 @@ function drawPage(){
  main.innerHTML=`<div class=line><h2 class=accent>Weekly progress</h2><button class=outline onclick="go(0)">Training →</button></div><p class=muted>Week of ${current} · Sets sync with your account. This view shows this device’s history.</p><div class=stats><article class=box><b>${week.filter(complete).length} / ${p.days}</b>Workouts</article><article class=box><b>${completed.length}</b>Sets logged</article><article class=box><b>${+volume.toFixed(2)}</b>Volume (kg)</article></div><div class=tools><a class=link target="_blank" rel="noopener" href="/exercises.html#training-progress">Open cloud history and records ↗</a></div>${records()}<h2 class=section>Training log</h2><div class=box>${history(state.logs)||'<div class=history>Complete a set to see your reps and weights here.</div>'}</div>${(db.history||[]).map(h=>`<details class="box section"><summary class=row>Previous plan · ${h.date}<i>+</i></summary>${history(h.logs)}</details>`).join('')}`;return
  }
  if(page===1){
+ const nextOpen=list.map((_,i)=>(x+i+1)%list.length).find(i=>i!==x&&
+  Array.from({length:list[i].sets},(_,j)=>!state.logs[[d,i,j]]?.done).some(Boolean));
  const e=list[x],locked=Object.entries(state.logs).some(([k,v])=>k.startsWith(d+','+x+',')&&v.done);
  main.innerHTML=`<div class=line><h2>${days[d]} · <span class=accent>${title(s)}</span></h2><button class=outline onclick="go(0)">All exercises</button></div><div class=bar><div style="width:${done/total*100}%"></div></div>${done} of ${total} sets complete
  <div class="box session"><small class=accent>Exercise ${x+1} / ${list.length}</small><h1>${e.name}</h1>${GymTools.focus(BMDemo.names.indexOf(e.name))}<p>${e.instructions}</p><p class=muted>${s.guidance}</p><div>${BMDemo.html(e.name)}</div><b>${e.reps} reps &nbsp; · &nbsp; ${e.rest} s rest</b>
+ <div id="past-sets"></div>
  ${locked?'<p class=muted>Swap before logging your first set.</p>':swapPanel(s,x)}
  ${Array.from({length:e.sets},(_,j)=>{const l=state.logs[[d,x,j]]||{},pending=pendingSets.has([d,x,j].join(','));return `<div class=record id=record${j}><b>${j+1}</b><label>Reps<input type=number required min=1 max=999 step=1 value="${l.reps??''}" placeholder="${e.reps}" oninput="logInput(${j},'reps',this)" ${l.done||pending?'disabled':''}></label><label>Kg (optional)<input type=number min=0 max=2000 step=any placeholder="0" value="${l.kg??''}" oninput="logInput(${j},'kg',this)" ${l.done||pending?'disabled':''}></label><button class="${l.done?'done':'primary'}" onclick="toggle(${j})" ${pending?'disabled':''}>${pending?'Saving…':l.done?'Undo ✓':'Log set'}</button></div>${!l.done&&!pending&&previousSet(j)?'<button class="copy-set outline" onclick="copySet('+j+')">Use last set · Fill empty fields for set '+(j+1)+'</button>':''}`}).join('')}
- <div class="rest-strip section"><strong id=timer role=timer class=accent></strong><button class=outline onclick="extendRest()">+15 s</button><button id=skip-rest class=outline onclick="startRest(0)">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>`;clock();return
+ <div class="rest-strip section"><strong id=timer role=timer class=accent></strong><button class=outline onclick="extendRest()">+15 s</button><button id=skip-rest class=outline onclick="startRest(0)">Skip rest</button></div></div><div class=line><button class=outline onclick="move(${x-1})" ${x?'':'disabled'}>← Previous</button><button class=primary onclick="${x===list.length-1?'go(0)':'move('+(x+1)+')'}">${x===list.length-1?'Back to week':'Next exercise'} →</button></div>
+ ${nextOpen!=null&&nextOpen!==x+1?'<button class="outline jump-open" onclick="move('+nextOpen+')">Next unfinished · '+esc(list[nextOpen].name)+' →</button>':''}`;
+ document.getElementById('past-sets').innerHTML=historyCard(e.name);clock();return
  }
  let next=(d+[1,2,3,4,5,6,7].find(j=>week[(d+j)%7]))%7;
  const resume=list.findIndex((e,i)=>Array.from({length:e.sets},(_,j)=>state.logs[[d,i,j]]?.done).some(v=>!v));
